@@ -32,7 +32,7 @@ Shorts verticais (TikTok, Reels, YouTube Shorts) que **contam a história de uma
 - `scripts/`: ferramentas (tempos da música, quadros de conferência, checagem de quadros com defeito).
 
 ## Passo a passo
-0. **Roteiro primeiro:** o Claude entrega o roteiro (cenas + texto para postar) e só anima depois do seu ok. Regras completas em `CLAUDE.md`.
+0. **Roteiro primeiro:** o Claude entrega o roteiro (cenas + texto para postar) e só anima depois do seu ok. Antes de aprovar, ele pede o áudio da música e o áudio do roteiro (`audio/<nome>/`). Regras completas em `CLAUDE.md`.
 1. Escolher a música e entender do que ela fala.
 2. Escrever o roteiro em `roteiros/<musica>.md`: 6 a 12 cenas, uma frase curta por cena, com palavras próprias.
 3. Marcar os tempos de cada cena na música (batidas/versos).

@@ -9,7 +9,11 @@
    - **Descrição:** texto da postagem (1-3 linhas).
    - **Hashtags:** 5-8 hashtags.
    Mostre os três no chat também, e faça commit + push do roteiro antes de animar.
-4. Depois da aprovação: anime, renderize, confira e faça commit + push no GitHub (`origin`).
+4. **Antes da aprovação, peça os dois áudios** e espere recebê-los:
+   - o áudio da música (o trecho que vai tocar), em `audio/<nome>/musica.*`;
+   - o áudio do roteiro (o usuário lendo o Texto da narração), em `audio/<nome>/narracao.*`.
+   Os tempos de cenas e legendas são marcados em cima desses áudios. Áudio não vai para o git.
+5. Depois da aprovação e dos áudios: anime, renderize, confira e faça commit + push no GitHub (`origin`).
 
 ## Estilo de animação (padrão)
 - **Bonecos 2D chapados num mundo 3D** (three.js + Remotion), personalizados para cada história: cenário, luz, câmera e bonecos próprios.

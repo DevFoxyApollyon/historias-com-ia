@@ -5,3 +5,8 @@ referencias/**/*.mp4
 *.mov
 .remotion/
 edicoes/*/quadros/
+*.mp3
+*.wav
+*.m4a
+*.ogg
+*.aac

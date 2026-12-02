@@ -15,6 +15,13 @@
    Os tempos de cenas e legendas são marcados em cima desses áudios. Áudio não vai para o git.
 5. Depois da aprovação e dos áudios: anime, renderize, confira e faça commit + push no GitHub (`origin`).
 
+## Entrega: sempre duas versões
+- `out/<nome>/<nome>_com_musica.mp4`: narração + música por baixo (música ~-16 dB sob a voz, sobe no final).
+- `out/<nome>/<nome>_sem_musica.mp4`: só a narração (a música entra pelo app).
+- Como: renderize o vídeo mudo uma vez, renderize o áudio duas vezes (composição `<Nome>Audio` com `musica: true/false`,
+  `--codec aac`) e junte com o ffmpeg do Remotion: `-map 0:v:0 -map 1:a:0 -c copy`. Exemplo completo: `videos/lovely3d/`.
+- Os áudios vão em `templates/public/<nome>/` (fora do git) para o Remotion ler.
+
 ## Estilo de animação (padrão)
 - **Bonecos 2D chapados num mundo 3D** (three.js + Remotion), personalizados para cada história: cenário, luz, câmera e bonecos próprios.
 - Partir de `templates/src/videos/pisa/` (2D em 3D) e copiar para `templates/src/videos/<nome>/`. Guia do estilo: `referencias/estudo-estilo/STYLE_BIBLE.md`.

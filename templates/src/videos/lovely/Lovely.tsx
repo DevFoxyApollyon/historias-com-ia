@@ -10,15 +10,15 @@ const INK = "#1c1420";
 const FONT = "'Segoe UI', 'Arial Black', Arial, sans-serif";
 
 // ---------- tempos (segundos) ----------
-const SCENES: [number, number][] = [
+const SCENES0: [number, number][] = [
   [0, 4.5], [4.5, 8], [8, 12.5], [12.5, 18], [18, 23], [23, 28], [28, 33], [33, 39.5], [39.5, 45], [45, 51], [51, 56],
 ];
-const LABELS: [number, number, string][] = [
+const LABELS0: [number, number, string][] = [
   [0.4, 4.5, "TODA NOITE."], [4.6, 8, "TÁ TUDO BEM?"], [11, 12.5, "MENTIRA."], [12.8, 18, "PRESA."],
   [18.3, 23, "SEM SAÍDA."], [23.3, 28, "DO OUTRO LADO."], [28.3, 33, "ELE TAMBÉM."], [33.3, 39.5, "LOVELY = “LINDO”."],
   [39.8, 42.4, "VOCÊ TAMBÉM?"], [42.5, 45, "TAMBÉM."], [45.3, 51, "JUNTOS."], [51.4, 56, "E VOCÊ?"],
 ];
-const SUBS: [number, string][] = [
+const SUBS0: [number, string][] = [
   [0.3, "Toda noite,"], [1.5, "ela some"], [2.6, "dentro do próprio quarto."],
   [4.6, "O celular vibra:"], [6.2, "alguém perguntando dela."],
   [8.3, "Ela responde"], [9.6, "o de sempre:"], [11, "“tô ótima”."],
@@ -383,7 +383,7 @@ const SceneBed: React.FC<{ close?: boolean }> = ({ close }) => {
   );
 };
 
-const ScenePhone: React.FC = () => {
+export const ScenePhone: React.FC<{ reply?: number }> = ({ reply = 2.5 }) => {
   const t = useCurrentFrame();
   const { fps } = useVideoConfig();
   const pop = (at: number) => spring({ frame: t - s(at), fps, config: { damping: 14 } });
@@ -397,7 +397,7 @@ const ScenePhone: React.FC = () => {
       </g>
     );
   };
-  const typing = t > s(1.5) && t < s(2.4);
+  const typing = t > s(reply - 1.0) && t < s(reply - 0.1);
   return (
     <Cam keys={[{ t: 0, x: 540, y: 960, k: 1.0 }, { t: 4.5, x: 540, y: 960, k: 1.07 }]}>
       <Stage bg="#b8662f">
@@ -417,7 +417,7 @@ const ScenePhone: React.FC = () => {
             {[0, 1, 2].map((i) => <circle key={i} cx={-80 + i * 30} cy={0} r={9} fill="#fff" opacity={0.4 + 0.6 * ((Math.floor(t / 5) + i) % 3 === 0 ? 1 : 0)} />)}
           </g>
         )}
-        {bubble(2.5, 1000, "tô ótima :)", true)}
+        {bubble(reply, 1000, "tô ótima :)", true)}
         <rect x={300} y={1380} width={480} height={56} rx={28} fill="#2a2d3a" />
       </Stage>
     </Cam>
@@ -540,7 +540,9 @@ const SceneEnd: React.FC = () => {
 };
 
 // ---------- texto na tela ----------
-const TextLayer: React.FC = () => {
+type TextData = { labels: [number, number, string][]; subs: [number, string][]; scenes: [number, number][]; card: [number, number]; total: number };
+export const TextLayer: React.FC<{ data?: TextData }> = ({ data }) => {
+  const { labels: LABELS, subs: SUBS, scenes: SCENES, card, total } = data ?? { labels: LABELS0, subs: SUBS0, scenes: SCENES0, card: [18.5, 22] as [number, number], total: 56 };
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
   const sec = f / fps;
@@ -549,13 +551,13 @@ const TextLayer: React.FC = () => {
   let subStart = 0;
   for (let i = 0; i < SUBS.length; i++) {
     const [a, txt] = SUBS[i];
-    const sceneEnd = SCENES.find(([x, y]) => a >= x && a < y)?.[1] ?? 56;
+    const sceneEnd = SCENES.find(([x, y]) => a >= x && a < y)?.[1] ?? total;
     const next = i + 1 < SUBS.length ? Math.min(SUBS[i + 1][0], sceneEnd) : sceneEnd;
     if (sec >= a && sec < next) { sub = txt; subStart = a; }
   }
   const labelPop = label ? spring({ frame: f - Math.round(label[0] * fps), fps, config: { damping: 12, stiffness: 220 } }) : 0;
   const subPop = sub ? clamp01((f - Math.round(subStart * fps)) / 4) : 0;
-  const np = spring({ frame: f - s(18.5), fps, config: { damping: 15 } }) - spring({ frame: f - s(22), fps, config: { damping: 15 } });
+  const np = spring({ frame: f - s(card[0]), fps, config: { damping: 15 } }) - spring({ frame: f - s(card[1]), fps, config: { damping: 15 } });
   return (
     <AbsoluteFill style={{ fontFamily: FONT, pointerEvents: "none" }}>
       <div style={{ position: "absolute", top: 54, left: 44, color: "#fff", fontSize: 24, fontWeight: 800, letterSpacing: 1.5, opacity: 0.92,
@@ -595,7 +597,7 @@ const SCENE_COMPONENTS: React.FC[] = [
 
 export const LovelyShort: React.FC = () => (
   <AbsoluteFill style={{ background: "#000" }}>
-    {SCENES.map(([a, b], i) => {
+    {SCENES0.map(([a, b], i) => {
       const C = SCENE_COMPONENTS[i];
       return (
         <Sequence key={i} from={s(a)} durationInFrames={s(b) - s(a)}>

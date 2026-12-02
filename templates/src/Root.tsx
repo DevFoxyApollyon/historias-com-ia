@@ -2,12 +2,15 @@ import React from "react";
 import { Composition } from "remotion";
 import { PisaShort, PISA_FRAMES } from "./videos/pisa/Pisa";
 import { BridgeShort, BRIDGE_FRAMES } from "./videos/bridge/Bridge";
+import { LovelyM, LovelyMAudio, LOVELYM_FRAMES } from "./videos/lovelym/LovelyM";
 import { Lovely3D, Lovely3DAudio, LOVELY3D_FRAMES } from "./videos/lovely3d/Lovely3D";
 import { LovelyShort, LOVELY_FRAMES } from "./videos/lovely/Lovely";
 import { DumontShort, DUMONT_FRAMES } from "./videos/dumont3d/Dumont";
 // Cada desenho novo: copie templates/pisa/ (2D) ou templates/dumont3d/ (3D) para src/videos/<nome>/, renomeie e registre aqui.
 export const Root: React.FC = () => (
   <>
+    <Composition id="LovelyM" component={LovelyM} durationInFrames={LOVELYM_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="LovelyMAudio" component={LovelyMAudio} durationInFrames={LOVELYM_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ musica: true, musicStart: 34 }} />
     <Composition id="Lovely3D" component={Lovely3D} durationInFrames={LOVELY3D_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="Lovely3DAudio" component={Lovely3DAudio} durationInFrames={LOVELY3D_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ musica: true, musicStart: 0 }} />
     <Composition id="LovelyShort" component={LovelyShort} durationInFrames={LOVELY_FRAMES} fps={30} width={1080} height={1920} />

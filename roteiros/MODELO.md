@@ -13,8 +13,8 @@
 |---|-----------|------------------|-----------------------------------------|------------------------|-------------|
 | 1 | 0.0-3.0 | | | | |
 
-## Texto do vídeo (na ordem, pronto para copiar)
-<!-- bloco de código: [ETIQUETA] ... + uma linha por legenda, na ordem do vídeo -->
+## Texto da narração (pronto para copiar)
+<!-- bloco de código: só o texto corrido, uma frase por linha, sem etiquetas nem marcações -->
 
 ## Descrição (pronta para copiar)
 <!-- bloco de código: 1-3 linhas -->

@@ -5,7 +5,7 @@
 2. **Mostre o roteiro completo ao usuário no chat** (tabela de cenas com tempo, etiqueta e legenda) e **espere a aprovação**.
    O usuário usa esse texto no vídeo e na postagem. Não comece animação nem render antes do "ok".
 3. Todo roteiro tem três blocos prontos para copiar, cada um num bloco de código:
-   - **Texto do vídeo:** etiquetas e legendas na ordem em que aparecem.
+   - **Texto da narração:** SEMPRE só o texto corrido da história, uma frase por linha, sem etiquetas, tempos ou marcações.
    - **Descrição:** texto da postagem (1-3 linhas).
    - **Hashtags:** 5-8 hashtags.
    Mostre os três no chat também, e faça commit + push do roteiro antes de animar.

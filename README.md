@@ -9,7 +9,7 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1
 Precisa só do [Node.js LTS](https://nodejs.org) e do Git. O Remotion baixa o próprio navegador e o ffmpeg.
 No macOS/Linux: `./install.sh`.
 
-Shorts verticais (TikTok, Reels, YouTube Shorts) que **contam a história de uma música com palavras próprias**, como uma pequena novela animada, com a música tocando no fundo. Canal: @FoxFrame.
+Shorts verticais (TikTok, Reels, YouTube Shorts) que **contam a história de uma música com palavras próprias**, como uma pequena novela animada, com a música tocando no fundo.
 
 ## Como o formato funciona
 - Bonecos 2D chapados (cabeça de feijão, braços de palito, contorno escuro), um cenário simples por cena, luz de noite/interior.
@@ -32,6 +32,7 @@ Shorts verticais (TikTok, Reels, YouTube Shorts) que **contam a história de uma
 - `scripts/`: ferramentas (tempos da música, quadros de conferência, checagem de quadros com defeito).
 
 ## Passo a passo
+0. **Roteiro primeiro:** o Claude entrega o roteiro (cenas + texto para postar) e só anima depois do seu ok. Regras completas em `CLAUDE.md`.
 1. Escolher a música e entender do que ela fala.
 2. Escrever o roteiro em `roteiros/<musica>.md`: 6 a 12 cenas, uma frase curta por cena, com palavras próprias.
 3. Marcar os tempos de cada cena na música (batidas/versos).
@@ -44,7 +45,11 @@ O mesmo estilo (bonecos 2D, texto na tela, sem narração) serve para:
 - **Curiosidade** (`roteiros/curiosidade/`): um fato real e surpreendente, com fonte conferida. Gancho → cenário → ação → estalo → explicação → virada.
 - **História original** (`roteiros/original/`): mini-novela inventada, trilha original ou do app.
 
-Modelo de roteiro: `roteiros/MODELO.md`. Ideias e imagens de inspiração: `ideias/`.
+Modelo de roteiro: `roteiros/MODELO.md`.
+
+## Ideias de edição
+Mande um vídeo seu e receba ideias de edição: veja `edicoes/README.md`.
+ Ideias e imagens de inspiração: `ideias/`.
 
 ## Template de animação
 `templates/` é o projeto Remotion (three.js + bonecos 2D), baseado em Animated-23D-Xavier (MIT, ver `templates/LICENSE-template-MIT`).

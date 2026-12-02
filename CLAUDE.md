@@ -1,0 +1,28 @@
+# Regras do repositório Histórias com IA
+
+## Antes de fazer qualquer vídeo: roteiro primeiro
+1. Escreva o roteiro em `roteiros/<tipo>/<nome>.md` (modelo: `roteiros/MODELO.md`).
+2. **Mostre o roteiro completo ao usuário no chat** (tabela de cenas com tempo, etiqueta e legenda) e **espere a aprovação**.
+   O usuário usa esse texto no vídeo e na postagem. Não comece animação nem render antes do "ok".
+3. Inclua no roteiro a seção **Texto para postar**: legenda da postagem e hashtags.
+4. Depois da aprovação: anime, renderize, confira e faça commit + push no GitHub (`origin`).
+
+## Estilo de animação (padrão)
+- **Bonecos 2D chapados num mundo 3D** (three.js + Remotion), personalizados para cada história: cenário, luz, câmera e bonecos próprios.
+- Partir de `templates/src/videos/pisa/` (2D em 3D) e copiar para `templates/src/videos/<nome>/`. Guia do estilo: `referencias/estudo-estilo/STYLE_BIBLE.md`.
+- O 2D puro em SVG (`videos/lovely/`) fica só como versão rápida, se o usuário pedir.
+
+## Marca
+- **Não usar @FoxFrame** (nem nenhuma outra marca de canal) em vídeos, textos ou arquivos deste repositório.
+
+## Regras de conteúdo
+- Música: nunca a letra nem tradução verso por verso; contar com palavras próprias.
+- Personagens, cenários e textos originais. Nada de rostos reais, logos ou capas de álbum.
+- Vídeos de referência e vídeos do usuário não vão para o git (`*.mp4` está no `.gitignore`).
+
+## Edições de vídeo (`edicoes/`)
+Quando o usuário mandar um vídeo pedindo ideias de edição:
+1. `node scripts/analisar_video.mjs <video> 2` (usa o ffmpeg do Remotion; precisa do `install.ps1` já rodado).
+2. Leia `info.json` e os quadros de `edicoes/<nome>/quadros/`.
+3. Preencha `edicoes/<nome>/ideias.md` com ideias concretas e com tempo (ex.: "0:04, cortar 1 s de pausa").
+4. Mostre as 3 prioridades no chat e faça commit + push do `ideias.md`.

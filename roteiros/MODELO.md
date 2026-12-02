@@ -13,5 +13,8 @@
 |---|-----------|------------------|-----------------------------------------|------------------------|-------------|
 | 1 | 0.0-3.0 | | | | |
 
+## Texto para postar
+<!-- legenda da postagem (1-3 linhas) + 5-8 hashtags -->
+
 ## Imagens de referência usadas
 <!-- ideias/imagens/... -->

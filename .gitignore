@@ -4,3 +4,4 @@ out/
 referencias/**/*.mp4
 *.mov
 .remotion/
+edicoes/*/quadros/

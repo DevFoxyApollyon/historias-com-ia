@@ -560,8 +560,6 @@ const TextLayer: React.FC = () => {
     <AbsoluteFill style={{ fontFamily: FONT, pointerEvents: "none" }}>
       <div style={{ position: "absolute", top: 54, left: 44, color: "#fff", fontSize: 24, fontWeight: 800, letterSpacing: 1.5, opacity: 0.92,
         textShadow: "0 2px 4px rgba(0,0,0,.6)" }}>LOVELY / BILLIE EILISH &amp; KHALID</div>
-      <div style={{ position: "absolute", top: 50, right: 44, color: "#fff", fontSize: 28, fontWeight: 900, opacity: 0.92,
-        textShadow: "0 2px 4px rgba(0,0,0,.6)" }}>@FoxFrame</div>
       {label && (
         <div style={{ position: "absolute", top: 250, width: "100%", display: "flex", justifyContent: "center" }}>
           <div style={{ background: "#0d0b10", color: "#ffd23f", fontSize: 46, fontWeight: 900, padding: "10px 22px", letterSpacing: 1,

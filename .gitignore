@@ -11,3 +11,10 @@ edicoes/*/quadros/
 *.ogg
 *.aac
 templates/public/
+
+# conteúdo pessoal: roteiros, tempos de áudio e ideias de edição ficam só no PC
+roteiros/*/*
+!roteiros/*/.gitkeep
+audio/
+edicoes/*/
+!edicoes/entrada/

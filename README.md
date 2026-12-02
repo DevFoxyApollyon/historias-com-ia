@@ -27,7 +27,7 @@ Shorts verticais (TikTok, Reels, YouTube Shorts) que **contam a história de uma
 
 ## Pastas
 - `referencias/`: vídeos de exemplo do estilo + anotações medidas (ritmo, cores, legenda).
-- `roteiros/`: um arquivo por música (resumo com palavras próprias, cenas, tempos).
+- `roteiros/`: só o modelo vai para o git. Seus roteiros ficam no seu PC (estão no `.gitignore`).
 - `templates/`: projeto Remotion 2D do formato.
 - `scripts/`: ferramentas (tempos da música, quadros de conferência, checagem de quadros com defeito).
 

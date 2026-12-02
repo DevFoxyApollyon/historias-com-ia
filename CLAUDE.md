@@ -8,12 +8,17 @@
    - **Texto da narração:** SEMPRE só o texto corrido da história, uma frase por linha, sem etiquetas, tempos ou marcações.
    - **Descrição:** texto da postagem (1-3 linhas).
    - **Hashtags:** 5-8 hashtags.
-   Mostre os três no chat também, e faça commit + push do roteiro antes de animar.
+   Mostre os três no chat também. **O roteiro não vai para o git**: fica só no PC (`roteiros/*/` está no `.gitignore`).
 4. **Antes da aprovação, peça os dois áudios** e espere recebê-los:
    - o áudio da música (o trecho que vai tocar), em `audio/<nome>/musica.*`;
    - o áudio do roteiro (o usuário lendo o Texto da narração), em `audio/<nome>/narracao.*`.
    Os tempos de cenas e legendas são marcados em cima desses áudios. Áudio não vai para o git.
-5. Depois da aprovação e dos áudios: anime, renderize, confira e faça commit + push no GitHub (`origin`).
+5. Depois da aprovação e dos áudios: anime, renderize e confira.
+
+## O que vai para o git
+- O repositório é só a ferramenta para aprender a criar e editar vídeos: templates, scripts, regras e modelos.
+- **Nunca** vão para o git: roteiros, áudios, tempos de áudio (`audio/`), vídeos e ideias de edição (`edicoes/<nome>/`).
+- Commit + push só quando mudar a ferramenta (código de animação, scripts, regras).
 
 ## Entrega: sempre duas versões
 - `out/<nome>/<nome>_com_musica.mp4`: narração + música por baixo (música ~-16 dB sob a voz, sobe no final).
@@ -45,4 +50,4 @@ Quando o usuário mandar um vídeo pedindo ideias de edição:
 1. `node scripts/analisar_video.mjs <video> 2` (usa o ffmpeg do Remotion; precisa do `install.ps1` já rodado).
 2. Leia `info.json` e os quadros de `edicoes/<nome>/quadros/`.
 3. Preencha `edicoes/<nome>/ideias.md` com ideias concretas e com tempo (ex.: "0:04, cortar 1 s de pausa").
-4. Mostre as 3 prioridades no chat e faça commit + push do `ideias.md`.
+4. Mostre as 3 prioridades no chat. O `ideias.md` fica só no PC (fora do git).

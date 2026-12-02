@@ -33,6 +33,9 @@
 ## Regras de conteúdo
 - **Música: contar a história que a própria música canta.** Não inventar enredo, personagens com trama própria nem final diferente do da música.
   Os bonecos só encenam o que a letra diz. Pode e deve trazer fatos reais da música (ano, artistas, trilha, contexto), conferidos com fonte no roteiro.
+- **Narração sempre profunda e contada pelos personagens:** narrar em terceira pessoa o que os personagens estão vivendo
+  ("ela", "ele"), como uma história, e ir explicando o sentido mais fundo (o que a música quer dizer, a ironia do título,
+  o sentimento por trás). Os fatos da música entram no meio da história, não como lista. Fechar com uma frase que toque quem assiste.
 - Música: nunca a letra nem tradução verso por verso; contar com palavras próprias.
 - Personagens, cenários e textos originais. Nada de rostos reais, logos ou capas de álbum.
 - Vídeos de referência e vídeos do usuário não vão para o git (`*.mp4` está no `.gitignore`).

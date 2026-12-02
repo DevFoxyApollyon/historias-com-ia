@@ -4,7 +4,11 @@
 1. Escreva o roteiro em `roteiros/<tipo>/<nome>.md` (modelo: `roteiros/MODELO.md`).
 2. **Mostre o roteiro completo ao usuário no chat** (tabela de cenas com tempo, etiqueta e legenda) e **espere a aprovação**.
    O usuário usa esse texto no vídeo e na postagem. Não comece animação nem render antes do "ok".
-3. Inclua no roteiro a seção **Texto para postar**: legenda da postagem e hashtags.
+3. Todo roteiro tem três blocos prontos para copiar, cada um num bloco de código:
+   - **Texto do vídeo:** etiquetas e legendas na ordem em que aparecem.
+   - **Descrição:** texto da postagem (1-3 linhas).
+   - **Hashtags:** 5-8 hashtags.
+   Mostre os três no chat também, e faça commit + push do roteiro antes de animar.
 4. Depois da aprovação: anime, renderize, confira e faça commit + push no GitHub (`origin`).
 
 ## Estilo de animação (padrão)

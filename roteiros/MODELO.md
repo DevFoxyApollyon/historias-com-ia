@@ -13,8 +13,14 @@
 |---|-----------|------------------|-----------------------------------------|------------------------|-------------|
 | 1 | 0.0-3.0 | | | | |
 
-## Texto para postar
-<!-- legenda da postagem (1-3 linhas) + 5-8 hashtags -->
+## Texto do vídeo (na ordem, pronto para copiar)
+<!-- bloco de código: [ETIQUETA] ... + uma linha por legenda, na ordem do vídeo -->
+
+## Descrição (pronta para copiar)
+<!-- bloco de código: 1-3 linhas -->
+
+## Hashtags (prontas para copiar)
+<!-- bloco de código: 5-8 hashtags -->
 
 ## Imagens de referência usadas
 <!-- ideias/imagens/... -->

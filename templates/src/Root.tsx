@@ -3,6 +3,7 @@ import { Composition } from "remotion";
 import { PisaShort, PISA_FRAMES } from "./videos/pisa/Pisa";
 import { BridgeShort, BRIDGE_FRAMES } from "./videos/bridge/Bridge";
 import { RE1, RE1Audio, RE1_FRAMES } from "./videos/re1/RE1";
+import { RE0, RE0Audio, RE0_FRAMES } from "./videos/re0/RE0";
 import { LovelyM, LovelyMAudio, LOVELYM_FRAMES } from "./videos/lovelym/LovelyM";
 import { Lovely3D, Lovely3DAudio, LOVELY3D_FRAMES } from "./videos/lovely3d/Lovely3D";
 import { LovelyShort, LOVELY_FRAMES } from "./videos/lovely/Lovely";
@@ -10,6 +11,8 @@ import { DumontShort, DUMONT_FRAMES } from "./videos/dumont3d/Dumont";
 // Cada desenho novo: copie templates/pisa/ (2D) ou templates/dumont3d/ (3D) para src/videos/<nome>/, renomeie e registre aqui.
 export const Root: React.FC = () => (
   <>
+    <Composition id="RE0" component={RE0} durationInFrames={RE0_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="RE0Audio" component={RE0Audio} durationInFrames={RE0_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ musica: false, musicStart: 0, musicFile: "musica.mp3" }} />
     <Composition id="RE1" component={RE1} durationInFrames={RE1_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="RE1Audio" component={RE1Audio} durationInFrames={RE1_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ musica: false, musicStart: 0, musicFile: "musica.mp3" }} />
     <Composition id="LovelyM" component={LovelyM} durationInFrames={LOVELYM_FRAMES} fps={30} width={1080} height={1920} />

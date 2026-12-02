@@ -1,5 +1,14 @@
 # Música Contada
 
+## Instalar
+```powershell
+git clone https://github.com/DevFoxyApollyon/musica-contada.git
+cd musica-contada
+powershell -ExecutionPolicy Bypass -File .\install.ps1
+```
+Precisa só do [Node.js LTS](https://nodejs.org) e do Git. O Remotion baixa o próprio navegador e o ffmpeg.
+No macOS/Linux: `./install.sh`.
+
 Shorts verticais (TikTok, Reels, YouTube Shorts) que **contam a história de uma música com palavras próprias**, como uma pequena novela animada, com a música tocando no fundo. Canal: @FoxFrame.
 
 ## Como o formato funciona
@@ -28,3 +37,16 @@ Shorts verticais (TikTok, Reels, YouTube Shorts) que **contam a história de uma
 3. Marcar os tempos de cada cena na música (batidas/versos).
 4. Montar as cenas no template e renderizar em 1080x1920, 30 fps.
 5. Conferir quadro a quadro (`scripts/`) e entregar duas versões: com e sem música.
+
+## Três formatos
+O mesmo estilo (bonecos 2D, texto na tela, sem narração) serve para:
+- **Música** (`roteiros/musica/`): a história da música com palavras próprias, música colocada pelo app.
+- **Curiosidade** (`roteiros/curiosidade/`): um fato real e surpreendente, com fonte conferida. Gancho → cenário → ação → estalo → explicação → virada.
+- **História original** (`roteiros/original/`): mini-novela inventada, trilha original ou do app.
+
+Modelo de roteiro: `roteiros/MODELO.md`. Ideias e imagens de inspiração: `ideias/`.
+
+## Template de animação
+`templates/` é o projeto Remotion (three.js + bonecos 2D), baseado em Animated-23D-Xavier (MIT, ver `templates/LICENSE-template-MIT`).
+- Abrir o estúdio: `cd templates && npm run estudio`
+- Estudo de estilo medido: `referencias/estudo-estilo/`

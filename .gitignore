@@ -1,0 +1,6 @@
+node_modules/
+out/
+*.mp4
+referencias/**/*.mp4
+*.mov
+.remotion/

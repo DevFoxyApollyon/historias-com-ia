@@ -2,6 +2,7 @@
 // Tudo em SVG 2D chapado: bonecos de cabeça de feijão, contorno escuro, texto em 3 camadas.
 import React from "react";
 import { AbsoluteFill, Easing, Sequence, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { useTexto } from "../texto";
 
 export const FPS = 30;
 export const LOVELY_FRAMES = 56 * FPS;
@@ -13,24 +14,9 @@ const FONT = "'Segoe UI', 'Arial Black', Arial, sans-serif";
 const SCENES0: [number, number][] = [
   [0, 4.5], [4.5, 8], [8, 12.5], [12.5, 18], [18, 23], [23, 28], [28, 33], [33, 39.5], [39.5, 45], [45, 51], [51, 56],
 ];
-const LABELS0: [number, number, string][] = [
-  [0.4, 4.5, "TODA NOITE."], [4.6, 8, "TÁ TUDO BEM?"], [11, 12.5, "MENTIRA."], [12.8, 18, "PRESA."],
-  [18.3, 23, "SEM SAÍDA."], [23.3, 28, "DO OUTRO LADO."], [28.3, 33, "ELE TAMBÉM."], [33.3, 39.5, "LOVELY = “LINDO”."],
-  [39.8, 42.4, "VOCÊ TAMBÉM?"], [42.5, 45, "TAMBÉM."], [45.3, 51, "JUNTOS."], [51.4, 56, "E VOCÊ?"],
-];
-const SUBS0: [number, string][] = [
-  [0.3, "Toda noite,"], [1.5, "ela some"], [2.6, "dentro do próprio quarto."],
-  [4.6, "O celular vibra:"], [6.2, "alguém perguntando dela."],
-  [8.3, "Ela responde"], [9.6, "o de sempre:"], [11, "“tô ótima”."],
-  [12.6, "Só que o quarto"], [14, "parece ficar menor"], [15.6, "a cada noite."],
-  [18.2, "Ela queria sair,"], [19.8, "mas nem sabe"], [21.2, "pra onde iria."],
-  [23.2, "Na janela da frente,"], [25, "tem alguém"], [26.3, "igualzinho a ela."],
-  [28.2, "Ele também"], [29.6, "responde todo mundo"], [31.2, "com “tô bem”."],
-  [33.3, "O nome da música"], [35, "é uma ironia:"], [36.5, "“que lindo”"], [37.8, "ficar preso assim."],
-  [39.6, "Então ela arrisca"], [41, "uma pergunta no vidro."], [42.5, "Ele responde na hora."],
-  [45.2, "A tristeza"], [46.4, "não foi embora."], [47.9, "Mas agora,"], [49.2, "são dois aguentando."],
-  [51.3, "E você?"], [52.8, "Tem alguém"], [54, "na janela da frente?"],
-];
+// labels and subs: public/lovely/texto.json (not in git, see ../texto.ts)
+const LABELS0: [number, number, string][] = [];
+const SUBS0: [number, string][] = [];
 
 // ---------- utilidades ----------
 const ease = Easing.inOut(Easing.cubic);
@@ -599,7 +585,9 @@ const SCENE_COMPONENTS: React.FC[] = [
   () => <SceneBed />, () => <SceneBed close />, ScenePhone, SceneSqueeze, SceneWindow, SceneAcross, SceneTeo, SceneSplit, SceneSigns, SceneTogether, SceneEnd,
 ];
 
-export const LovelyShort: React.FC = () => (
+export const LovelyShort: React.FC = () => {
+  const tx = useTexto("lovely");
+  return (
   <AbsoluteFill style={{ background: "#000" }}>
     {SCENES0.map(([a, b], i) => {
       const C = SCENE_COMPONENTS[i];
@@ -609,6 +597,7 @@ export const LovelyShort: React.FC = () => (
         </Sequence>
       );
     })}
-    <TextLayer />
+    <TextLayer data={{ labels: tx.labels, subs: tx.subs, scenes: SCENES0, card: [18.5, 22], total: 56 }} />
   </AbsoluteFill>
-);
+  );
+};

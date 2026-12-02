@@ -19,6 +19,7 @@ import { GradeEffect, GRADES, GRADE_STRENGTH, gradeFor } from "./grade";
 import { Kit } from "./build";
 import { TOTAL, SHOTS, layersAt, dofAt, FPS, flashAt, darkAt } from "./story";
 import { TextLayer } from "../lovely/Lovely";
+import { useTexto } from "../texto";
 
 export const LOVELYM_FRAMES = TOTAL;
 
@@ -108,61 +109,19 @@ const ShotView: React.FC<{ id: number; kit: Kit; alpha: number }> = ({ id, kit, 
   </AbsoluteFill>
 );
 
-// on-screen text, timed to the narration (audio/lovely-musica/legendas.json)
+// on-screen text: labels and subs come from public/lovely-musica/texto.json (not in git, see ../texto.ts) (audio/lovely-musica/legendas.json)
 const TEXT = {
   total: TOTAL / FPS,
   card: [3.0, 6.6] as [number, number],
   scenes: SHOTS.map((x) => [x.a / FPS, x.b / FPS] as [number, number]),
-  labels: [
-    [0.06, 2.5, "LOVELY."], [2.67, 7.0, "PRESA."], [7.21, 13.9, "A SAÍDA?"], [13.94, 17.4, "ELA MORA ALI."], [17.5, 24.0, "BEM-VINDA."],
-    [24.11, 29.4, "VIRA CASA."], [29.51, 32.4, "ELE TAMBÉM."], [32.5, 36.9, "UM DIA."], [37.04, 41.0, "MEDO."], [41.13, 44.8, "SEM ESCONDERIJO."],
-    [44.87, 49.4, "LOVELY = “LINDO”."], [49.44, 53.3, "NÃO É."], [53.36, 56.6, "2018."], [56.68, 59.5, "16 ANOS."],
-    [59.65, 63.7, "LÁ DENTRO."], [63.85, 72, "VOCÊ NÃO TÁ SÓ."],
-  ] as [number, number, string][],
-  subs: [
-    [0.06, "Essa é a história que Lovely conta."],
-    [2.67, "Ela vive presa num lugar que ninguém vê:"],
-    [5.2, "dentro da própria cabeça."],
-    [7.21, "Um dia,"],
-    [7.68, "ela jura que achou a saída."],
-    [9.9, "A porta abre,"],
-    [10.91, "a luz entra,"],
-    [11.85, "e ela quase acredita."],
-    [13.94, "Mas a tristeza não é visita."],
-    [16.24, "Ela mora ali."],
-    [17.5, "E quando a porta fecha de novo,"],
-    [19.31, "o escuro não assusta mais."],
-    [21.19, "Ele recebe ela como quem diz:"],
-    [22.95, "bem-vinda de volta."],
-    [24.11, "Porque o pior da depressão é isso:"],
-    [26.48, "o lugar que machuca começa a parecer casa."],
-    [29.51, "Do outro lado da rua,"],
-    [30.74, "ele sente a mesma coisa."],
-    [32.5, "Ele não pede muito."],
-    [33.69, "Só sair dali um dia,"],
-    [34.94, "nem que leve a vida inteira."],
-    [37.04, "Ele quer se sentir vivo,"],
-    [38.71, "mas lá fora o medo é maior que a vontade."],
-    [41.13, "Procura um lugar pra se esconder,"],
-    [43.08, "e não encontra nenhum."],
-    [44.87, "Lovely quer dizer \"lindo\"."],
-    [46.85, "E eles cantam que é lindo ficar sozinho."],
-    [49.44, "Não é."],
-    [50.22, "É o jeito que a cabeça acha pra aceitar a prisão."],
-    [53.36, "A música saiu em 2018,"],
-    [54.82, "na trilha de 13 Reasons Why,"],
-    [56.68, "quando a Billie tinha só dezesseis anos."],
-    [59.65, "E ela não termina com uma saída."],
-    [61.55, "Termina com os dois ainda lá dentro."],
-    [63.85, "Talvez por isso tanta gente se reconheça nela."],
-    [66.9, "Se você já se sentiu assim,"],
-    [68.72, "você não tá sozinho."],
-  ] as [number, string][],
+  labels: [] as [number, number, string][],
+  subs: [] as [number, string][],
 };
 
 /** silent picture: 3D shots + lightning flash + on-screen text */
 export const LovelyM: React.FC = () => {
   const f = useCurrentFrame();
+  const tx = useTexto("lovely-musica");
   const kit = useKit();
   if (!kit) return null;
   const fl = flashAt(f);
@@ -171,7 +130,7 @@ export const LovelyM: React.FC = () => {
       {layersAt(f).map((l, i) => <ShotView key={i ? "over" : "base"} id={l.id} kit={kit} alpha={l.alpha} />)}
       {darkAt(f) > 0 && <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 42%, rgba(8,8,30,0.15) 30%, rgba(4,4,18,0.85) 100%)", opacity: darkAt(f) }} />}
       {fl > 0 && <AbsoluteFill style={{ background: "#e8eeff", opacity: fl * 0.75 }} />}
-      <TextLayer data={TEXT} />
+      <TextLayer data={{ ...TEXT, ...tx }} />
     </AbsoluteFill>
   );
 };

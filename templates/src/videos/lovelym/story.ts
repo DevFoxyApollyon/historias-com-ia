@@ -13,11 +13,11 @@ export const easeOut = (u: number) => 1 - (1 - clamp01(u)) ** 4;
 export const glide = (u: number) => { const x = clamp01(u); return x * x * x * (x * (6 * x - 15) + 10); };
 
 // narration beats (s)
-export const T_DOOR_OPEN = 9.9;   // "A porta abre"
-export const T_HOPE = 11.85;      // "e ela quase acredita"
-export const T_DOOR_SHUT = 13.94; // "Mas a tristeza não é visita."
-export const T_FLASH = 38.71;     // "mas lá fora o medo…"
-export const T_CITY = 66.9;       // "Se você já se sentiu assim": other windows light up
+export const T_DOOR_OPEN = 9.9;
+export const T_HOPE = 11.85;
+export const T_DOOR_SHUT = 13.94;
+export const T_FLASH = 38.71;
+export const T_CITY = 66.9;       // other windows light up
 export const T_SIGN_A = 999, T_SIGN_B = 999, T_WARM = 999;
 export const T_SINK = 999, T_WAR = 999, T_NOT = 999;
 

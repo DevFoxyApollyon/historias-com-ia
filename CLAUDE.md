@@ -19,6 +19,8 @@
 - O repositório é só a ferramenta para aprender a criar e editar vídeos: templates, scripts, regras e modelos.
 - **Nunca** vão para o git: roteiros, áudios, tempos de áudio (`audio/`), vídeos e ideias de edição (`edicoes/<nome>/`).
 - Commit + push só quando mudar a ferramenta (código de animação, scripts, regras).
+- Legendas e etiquetas de cada vídeo ficam em `templates/public/<nome>/texto.json` (fora do git), lidas por `useTexto("<nome>")`
+  (`templates/src/videos/texto.ts`). Nunca escrever o texto da narração dentro do código.
 
 ## Entrega: sempre duas versões
 - `out/<nome>/<nome>_com_musica.mp4`: narração + música por baixo (música ~-16 dB sob a voz, sobe no final).

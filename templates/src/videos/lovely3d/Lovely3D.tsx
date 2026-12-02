@@ -19,6 +19,7 @@ import { GradeEffect, GRADES, GRADE_STRENGTH, gradeFor } from "./grade";
 import { Kit } from "./build";
 import { TOTAL, SHOTS, layersAt, dofAt, FPS } from "./story";
 import { ScenePhone, TextLayer } from "../lovely/Lovely";
+import { useTexto } from "../texto";
 
 export const LOVELY3D_FRAMES = TOTAL;
 
@@ -108,35 +109,20 @@ const ShotView: React.FC<{ id: number; kit: Kit; alpha: number }> = ({ id, kit, 
   </AbsoluteFill>
 );
 
-// on-screen text, timed to the narration (audio/lovely3d/narracao_trechos.json)
+// on-screen text: labels and subs come from public/lovely3d/texto.json (not in git, see ../texto.ts) (audio/lovely3d/narracao_trechos.json)
 const TEXT = {
   total: TOTAL / FPS,
   card: [12.3, 15.0] as [number, number],
   scenes: SHOTS.map((x) => [x.a / FPS, x.b / FPS] as [number, number]),
-  labels: [
-    [0.1, 3.2, "TODA NOITE."], [3.3, 6.1, "TÁ TUDO BEM?"], [7.8, 8.8, "MENTIRA."], [8.9, 12, "PRESA."], [12.1, 15, "SEM SAÍDA."],
-    [15.2, 18.3, "DO OUTRO LADO."], [18.4, 21.3, "ELE TAMBÉM."], [21.5, 25.6, "LOVELY = “LINDO”."], [25.8, 28.0, "VOCÊ TAMBÉM?"],
-    [28.0, 29.5, "TAMBÉM."], [29.6, 33.9, "JUNTOS."], [34.1, 38.5, "E VOCÊ?"],
-  ] as [number, number, string][],
-  subs: [
-    [0.07, "Toda noite,"], [1.0, "ela some"], [1.7, "dentro do próprio quarto."],
-    [3.37, "O celular vibra:"], [4.64, "alguém perguntando dela."],
-    [6.3, "Ela responde"], [6.9, "o de sempre:"], [7.87, "“tô ótima”."],
-    [8.92, "Só que o quarto"], [9.85, "parece ficar menor"], [10.85, "a cada noite."],
-    [12.15, "Ela queria sair,"], [13.2, "mas nem sabe"], [14.0, "pra onde iria."],
-    [15.22, "Na janela da frente,"], [16.4, "tem alguém"], [17.1, "igualzinho a ela."],
-    [18.47, "Ele também"], [19.2, "responde todo mundo"], [20.3, "com “tô bem”."],
-    [21.54, "O nome da música"], [22.5, "é uma ironia:"], [23.71, "“que lindo”"], [24.4, "ficar preso assim."],
-    [25.76, "Então ela arrisca"], [26.7, "uma pergunta no vidro."], [28.08, "Ele responde na hora."],
-    [29.66, "A tristeza"], [30.4, "não foi embora."], [31.74, "Mas agora,"], [32.5, "são dois aguentando."],
-    [34.13, "E você?"], [35.07, "Tem alguém"], [35.8, "na janela da frente?"],
-  ] as [number, string][],
+  labels: [] as [number, number, string][],
+  subs: [] as [number, string][],
 };
 const INSERT = SHOTS.find((x) => x.crowd === "insert")!;
 
 /** silent picture: 3D shots + the 2D phone insert + on-screen text */
 export const Lovely3D: React.FC = () => {
   const f = useCurrentFrame();
+  const tx = useTexto("lovely3d");
   const kit = useKit();
   if (!kit) return null;
   const insert = f >= INSERT.a && f < INSERT.b;
@@ -144,7 +130,7 @@ export const Lovely3D: React.FC = () => {
     <AbsoluteFill style={{ background: "#0b0e2a" }}>
       {!insert && layersAt(f).map((l, i) => <ShotView key={i ? "over" : "base"} id={l.id} kit={kit} alpha={l.alpha} />)}
       <Sequence from={INSERT.a} durationInFrames={INSERT.b - INSERT.a}><ScenePhone reply={7.87 - INSERT.a / FPS} /></Sequence>
-      <TextLayer data={TEXT} />
+      <TextLayer data={{ ...TEXT, ...tx }} />
     </AbsoluteFill>
   );
 };

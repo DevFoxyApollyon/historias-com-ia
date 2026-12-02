@@ -13,11 +13,11 @@ export const easeOut = (u: number) => 1 - (1 - clamp01(u)) ** 4;
 export const glide = (u: number) => { const x = clamp01(u); return x * x * x * (x * (6 * x - 15) + 10); };
 
 // narration beats (s)
-export const T_REPLY = 7.87;   // "tô ótima"
+export const T_REPLY = 7.87;
 export const T_SIGN_A = 26.4;  // she puts the sheet on the glass
-export const T_SIGN_B = 28.1;  // "Ele responde na hora."
-export const T_WARM = 29.66;   // "A tristeza…": windows warm up, rain stops
-export const T_CITY = 34.13;   // "E você?": the city lights up
+export const T_SIGN_B = 28.1;
+export const T_WARM = 29.66;   // windows warm up, rain stops
+export const T_CITY = 34.13;   // the city lights up
 // kept for template modules that import them
 export const T_SINK = 999, T_WAR = 999, T_NOT = 999;
 

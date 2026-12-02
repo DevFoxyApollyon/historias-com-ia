@@ -1,5 +1,5 @@
 # Instala o projeto Musica Contada numa máquina nova (Windows / PowerShell).
-# Uso: git clone <repo> ; cd musica-contada ; powershell -ExecutionPolicy Bypass -File .\install.ps1
+# Uso: git clone <repo> ; cd historias-com-ia ; powershell -ExecutionPolicy Bypass -File .\install.ps1
 $ErrorActionPreference = "Stop"
 if (-not (Get-Command node -ErrorAction SilentlyContinue)) {
   Write-Host "Node.js nao encontrado. Instale a versao LTS em https://nodejs.org e rode de novo." -ForegroundColor Red

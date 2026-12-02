@@ -1,9 +1,9 @@
-# Música Contada
+# Histórias com IA (formato Música Contada)
 
 ## Instalar
 ```powershell
-git clone https://github.com/DevFoxyApollyon/musica-contada.git
-cd musica-contada
+git clone https://github.com/DevFoxyApollyon/historias-com-ia.git
+cd historias-com-ia
 powershell -ExecutionPolicy Bypass -File .\install.ps1
 ```
 Precisa só do [Node.js LTS](https://nodejs.org) e do Git. O Remotion baixa o próprio navegador e o ffmpeg.

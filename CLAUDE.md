@@ -31,6 +31,8 @@
 - **Não usar @FoxFrame** (nem nenhuma outra marca de canal) em vídeos, textos ou arquivos deste repositório.
 
 ## Regras de conteúdo
+- **Música: contar a história que a própria música canta.** Não inventar enredo, personagens com trama própria nem final diferente do da música.
+  Os bonecos só encenam o que a letra diz. Pode e deve trazer fatos reais da música (ano, artistas, trilha, contexto), conferidos com fonte no roteiro.
 - Música: nunca a letra nem tradução verso por verso; contar com palavras próprias.
 - Personagens, cenários e textos originais. Nada de rostos reais, logos ou capas de álbum.
 - Vídeos de referência e vídeos do usuário não vão para o git (`*.mp4` está no `.gitignore`).

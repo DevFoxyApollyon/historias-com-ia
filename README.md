@@ -41,7 +41,7 @@ Shorts verticais (TikTok, Reels, YouTube Shorts) que **contam a história de uma
 
 ## Três formatos
 O mesmo estilo (bonecos 2D, texto na tela, sem narração) serve para:
-- **Música** (`roteiros/musica/`): a história da música com palavras próprias, música colocada pelo app.
+- **Música** (`roteiros/musica/`): a história que a própria música canta (sem inventar enredo), com fatos reais da música, em palavras próprias.
 - **Curiosidade** (`roteiros/curiosidade/`): um fato real e surpreendente, com fonte conferida. Gancho → cenário → ação → estalo → explicação → virada.
 - **História original** (`roteiros/original/`): mini-novela inventada, trilha original ou do app.
 

@@ -6,6 +6,7 @@ import { RE1, RE1Audio, RE1_FRAMES } from "./videos/re1/RE1";
 import { RE0, RE0Audio, RE0_FRAMES } from "./videos/re0/RE0";
 import { RE2, RE2Audio, RE2_FRAMES } from "./videos/re2/RE2";
 import { RE3, RE3Audio, RE3_FRAMES } from "./videos/re3/RE3";
+import { RECV, RECVAudio, RECV_FRAMES } from "./videos/recv/RECV";
 import { EOB, EOBAudio, EOB_FRAMES } from "./videos/eob/EOB";
 import { TekIt, TekItAudio, TEKIT_FRAMES } from "./videos/tekit/TekIt";
 import { LovelyM, LovelyMAudio, LOVELYM_FRAMES } from "./videos/lovelym/LovelyM";
@@ -19,6 +20,8 @@ export const Root: React.FC = () => (
     <Composition id="RE2Audio" component={RE2Audio} durationInFrames={RE2_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ musica: false, musicStart: 0, musicFile: "musica.mp3" }} />
     <Composition id="RE3" component={RE3} durationInFrames={RE3_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="RE3Audio" component={RE3Audio} durationInFrames={RE3_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ musica: false, musicStart: 0, musicFile: "musica.mp3" }} />
+    <Composition id="RECV" component={RECV} durationInFrames={RECV_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="RECVAudio" component={RECVAudio} durationInFrames={RECV_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ musica: false, musicStart: 0, musicFile: "musica.mp3" }} />
     <Composition id="TekIt" component={TekIt} durationInFrames={TEKIT_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="TekItAudio" component={TekItAudio} durationInFrames={TEKIT_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ musica: false, musicStart: 0, musicFile: "musica.mp3" }} />
     <Composition id="EOB" component={EOB} durationInFrames={EOB_FRAMES} fps={30} width={1080} height={1920} />

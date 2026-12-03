@@ -5,7 +5,9 @@ import { BridgeShort, BRIDGE_FRAMES } from "./videos/bridge/Bridge";
 import { RE1, RE1Audio, RE1_FRAMES } from "./videos/re1/RE1";
 import { RE0, RE0Audio, RE0_FRAMES } from "./videos/re0/RE0";
 import { RE2, RE2Audio, RE2_FRAMES } from "./videos/re2/RE2";
+import { RE3, RE3Audio, RE3_FRAMES } from "./videos/re3/RE3";
 import { EOB, EOBAudio, EOB_FRAMES } from "./videos/eob/EOB";
+import { TekIt, TekItAudio, TEKIT_FRAMES } from "./videos/tekit/TekIt";
 import { LovelyM, LovelyMAudio, LOVELYM_FRAMES } from "./videos/lovelym/LovelyM";
 import { Lovely3D, Lovely3DAudio, LOVELY3D_FRAMES } from "./videos/lovely3d/Lovely3D";
 import { LovelyShort, LOVELY_FRAMES } from "./videos/lovely/Lovely";
@@ -15,6 +17,10 @@ export const Root: React.FC = () => (
   <>
     <Composition id="RE2" component={RE2} durationInFrames={RE2_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="RE2Audio" component={RE2Audio} durationInFrames={RE2_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ musica: false, musicStart: 0, musicFile: "musica.mp3" }} />
+    <Composition id="RE3" component={RE3} durationInFrames={RE3_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="RE3Audio" component={RE3Audio} durationInFrames={RE3_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ musica: false, musicStart: 0, musicFile: "musica.mp3" }} />
+    <Composition id="TekIt" component={TekIt} durationInFrames={TEKIT_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="TekItAudio" component={TekItAudio} durationInFrames={TEKIT_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ musica: false, musicStart: 0, musicFile: "musica.mp3" }} />
     <Composition id="EOB" component={EOB} durationInFrames={EOB_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="EOBAudio" component={EOBAudio} durationInFrames={EOB_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ musica: false, musicStart: 0, musicFile: "musica.m4a" }} />
     <Composition id="RE0" component={RE0} durationInFrames={RE0_FRAMES} fps={30} width={1080} height={1920} />

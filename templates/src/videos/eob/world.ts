@@ -352,7 +352,7 @@ export class World {
     const az = THREE.MathUtils.degToRad(L.az), el = THREE.MathUtils.degToRad(L.el);
     const dir = s.inside ? V(0.4, 0.8, 0.45).normalize() : s.sunDir ? V(...s.sunDir).normalize() : night ? V(0.55, 0.78, -0.3).normalize()
       : V(0, 0, 0).addScaledVector(this.fwd, Math.cos(az) * Math.cos(el)).addScaledVector(this.rgt, Math.sin(az) * Math.cos(el)).setY(Math.sin(el)).normalize();
-    this.sun.castShadow = !s.inside;
+    this.sun.castShadow = !s.inside && s.crowd !== "ltrain"; // the track lattice threw blotchy stripes on the columns
     this.hemi.color.set(night ? "#3a4290" : L.sky); this.hemi.groundColor.set(night ? "#1d1830" : L.ground); this.hemi.intensity = L.hemiI;
     this.sun.color.set(night ? "#9fb2ff" : L.sunCol); this.sun.intensity = night ? 1.6 : L.sunI;
     const Rr = s.inside ? 14 : set === "lake" ? 60 : 40;

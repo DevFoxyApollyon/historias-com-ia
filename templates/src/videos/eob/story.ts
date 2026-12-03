@@ -86,7 +86,7 @@ export const carAt = (f: number): { pos: V3; yaw: number; vis: boolean } => {
 export const STOP = -23;
 export const trainZ = (f: number) => {
   const t = f / FPS, c = shotAt(f).crowd;
-  if (c === "ltrain") return -40 + 22 * (t - T.train);
+  if (c === "ltrain") return -42 + 22 * (t - T.train);
   if (c === "title") { const k = clamp01((t - T.title) / 3.0); return STOP + 70 * (1 - k) ** 2; }
   if (c === "goodbye") { const d = Math.max(0, t - T.nosad); return STOP - 1.6 * d * d; }
   return -600;
@@ -111,7 +111,7 @@ const CAMS: Record<Crowd, (f: number) => Cam> = {
   skyline: (f) => { const z = carZ(f / FPS), s = SHOTS[sid("skyline") - 1], k = (f - s.a) / (s.b - s.a);
     return C([TX + 2.3, 1.35, z], [TX - 40 - 30 * k, 9, z + 70 - 10 * k], 50 - 4 * k); },
   // the train passing up on the steel tracks
-  ltrain: M("ltrain", C([-4.2, 1.6, 2], [0, 6.6, 14], 54), C([-4.0, 1.6, 1], [0, 6.8, 14], 50)),
+  ltrain: M("ltrain", C([-6.0, 1.6, 10], [0.8, 6.6, -6], 60), C([-5.9, 1.6, 9.2], [0.8, 6.6, -6], 57)),
   // flashback: the young man on the same sidewalk
   young: M("young", C([5.0, 1.55, 6.5], [7.0, 1.4, -2], 44), C([5.1, 1.55, 5.6], [7.0, 1.4, -2], 40)),
   // the basement band
@@ -150,18 +150,18 @@ export const camAt = (id: number, f: number): Cam => CAMS[SHOTS[id - 1].crowd](f
 export type Dof = { f: number; dur?: number; cInf: number; focus?: (f: number) => V3 };
 export const DOF: Dof[] = [
   { f: 0, cInf: 0 },
-  { f: S(T.young), cInf: 9, focus: (f) => [7, 1.5, -5 + 1.3 * (f / FPS - T.young)] },
-  { f: S(T.band), cInf: 8, focus: () => [HX, 1.4, 0] },
-  { f: S(T.walk), cInf: 9, focus: (f) => [7, 1.5, -5 + 1.2 * (f / FPS - T.walk)] },
-  { f: S(T.city), cInf: 3, focus: () => [6.8, 1.5, 3] },
-  { f: S(T.cross), cInf: 10, focus: () => [7.2, 1.5, 0] },
-  { f: S(T.djo), cInf: 8, focus: () => [LX, 1.3, 0] },
+  { f: S(T.young), cInf: 4, focus: (f) => [7, 1.5, -5 + 1.3 * (f / FPS - T.young)] },
+  { f: S(T.band), cInf: 4, focus: () => [HX, 1.4, 0] },
+  { f: S(T.walk), cInf: 4, focus: (f) => [7, 1.5, -5 + 1.2 * (f / FPS - T.walk)] },
+  { f: S(T.city), cInf: 1, focus: () => [6.8, 1.5, 3] },
+  { f: S(T.cross), cInf: 4, focus: () => [7.2, 1.5, 0] },
+  { f: S(T.djo), cInf: 4, focus: () => [LX, 1.3, 0] },
   { f: S(T.change), cInf: 0 },
-  { f: S(T.out), cInf: 12, focus: () => [OX, 0.83, -1.0] },
-  { f: S(T.later), cInf: 14, focus: () => [OX, 1.2, 0.6] },
-  { f: S(T.title), cInf: 6, focus: () => [3.4, 7.8, -24] },
-  { f: S(T.bye), cInf: 8, focus: () => [2.0, 7.8, -25] },
-  { f: S(T.road), cInf: 5, focus: (f) => [TX - 1.9, 1.3, carZ(f / FPS)] },
+  { f: S(T.out), cInf: 0, focus: () => [OX, 0.83, -1.0] },
+  { f: S(T.later), cInf: 2, focus: () => [OX, 1.2, 0.6] },
+  { f: S(T.title), cInf: 3, focus: () => [3.4, 7.8, -24] },
+  { f: S(T.bye), cInf: 4, focus: () => [2.0, 7.8, -25] },
+  { f: S(T.road), cInf: 2, focus: (f) => [TX - 1.9, 1.3, carZ(f / FPS)] },
   { f: S(T.you), cInf: 0 },
 ];
 export const dofAt = (f: number) => {

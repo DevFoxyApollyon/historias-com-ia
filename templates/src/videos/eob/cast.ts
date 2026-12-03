@@ -357,9 +357,10 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       walkers(4, -7.3, 4, 1, 1.1, 8);
       break;
     case "cross": {
-      const z = -7 + 13 * u(T.cross, T.djo), passed = z > 0.2;
-      put(out, cam, man, 7.7, 0.15, 0, { mode: "stand", expr: t < 27.4 ? "shock" : t < 30.8 ? "neutral" : "sad", look: passed ? 1 : -1 }, t);
-      put(out, cam, young, 6.6, 0.15, z, { mode: "stroll", phase: ph(1.1), expr: "grin", look: 0 }, t, 0.97);
+      // the young man comes up the sidewalk behind him, passes and walks off without a look back
+      const k = u(T.cross, T.djo), z = 1.2 - 8.5 * k, gone = z < 0.3;
+      put(out, cam, man, 7.4, 0.15, 0.4, { mode: "stand", expr: t < 27.4 ? "shock" : t < 30.8 ? "neutral" : "sad", look: 1 }, t);
+      put(out, cam, young, 8.5, 0.15, z, { mode: "stroll", phase: ph(1.1), expr: "grin", look: 0, back: gone }, t, 0.97);
       break;
     }
     case "stage":

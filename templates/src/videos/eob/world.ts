@@ -178,6 +178,7 @@ export class World {
     // sidewalk trees and lamps
     for (let z = -110; z < 112; z += 12) for (const sd of [-1, 1]) {
       if (sd > 0 && z > -40 && z < -6) continue; // keep the platform stairs side clear
+      if (!(sd > 0 && z === -2)) // no tree where the man meets his younger self
       addVeg(b, "round", sd * 7.6, 0.15, z + 3, 4.2 + 1.2 * hh(z, sd), z * 13 + sd);
       b.add(cyl(0.07, 0.06, 4.4, 8).translate(sd * 5.5, 0.15, z - 3), M.metal);
       b.add(B(sd * 5.5 - 0.2, 4.5, z - 3.2, sd * 5.5 + 0.2, 4.7, z - 2.8), M.metal);

@@ -119,9 +119,11 @@ const CAMS: Record<Crowd, (f: number) => Cam> = {
   // the man walks the same street today
   walk: (f) => { const t = f / FPS, z = -5 + 1.2 * (t - T.walk); return C([5.1, 1.6, z + 5.2], [7.0, 1.4, z - 2], 42); },
   // the city has not changed: wide, then closer
-  same: M("same", C([0.4, 1.8, 26], [3, 3.6, -8], 50), C([1.2, 1.7, 20], [5, 2.6, -8], 42), out2),
+  same: (f) => f < S(T.him)
+    ? move(C([0.4, 1.8, 26], [3, 3.6, -8], 50), C([1.0, 1.75, 22], [4.5, 3.0, -8], 46), f, S(T.city), S(T.him))
+    : move(C([5.0, 1.65, 7.6], [6.9, 1.45, 3], 40), C([5.2, 1.65, 6.8], [6.9, 1.5, 3], 36), f, S(T.him), S(T.cross)),
   // he crosses the young man he used to be
-  cross: M("cross", C([4.4, 1.6, 6.4], [7.2, 1.4, -1], 42), C([4.9, 1.6, 5.2], [7.2, 1.45, -1], 36)),
+  cross: M("cross", C([4.0, 1.6, 7.2], [7.9, 1.4, -1], 46), C([4.4, 1.6, 6.2], [7.8, 1.45, -1], 40)),
   // the small stage: a guitar on its stand, a microphone, one light
   stage: M("stage", C([LX + 0.3, 1.6, 6.0], [LX, 1.3, 0], 44), C([LX + 0.2, 1.5, 4.6], [LX, 1.3, 0], 40)),
   // over the city at sunset
@@ -129,7 +131,7 @@ const CAMS: Record<Crowd, (f: number) => Cam> = {
   // the record turning
   vinyl: M("vinyl", C([OX + 0.05, 1.75, -0.2], [OX, 0.83, -1.0], 40), C([OX + 0.05, 1.6, -0.35], [OX, 0.83, -1.0], 36)),
   // the phone: travel videos, then the chart
-  phone: M("phone", C([OX, 1.25, 1.75], [OX, 1.2, 0.2], 44), C([OX, 1.25, 1.55], [OX, 1.2, 0.2], 42)),
+  phone: M("phone", C([OX, 1.25, 1.95], [OX, 1.29, 0.2], 46), C([OX, 1.25, 1.8], [OX, 1.29, 0.2], 44)),
   // on the elevated platform at dusk, the train comes in
   title: M("title", C([4.8, 8.3, -12.5], [1.6, 7.7, -32], 50), C([4.7, 8.25, -14.5], [1.8, 7.7, -32], 46)),
   // he says goodbye to the young man in the train door

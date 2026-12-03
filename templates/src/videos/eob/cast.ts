@@ -325,7 +325,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   };
   switch (s.crowd) {
     case "drive":
-      put(out, cam, man, TX + 1.9 + 0.45, 0.2, carZ(t) - 0.25, { mode: "sit", back: true }, t);
+      put(out, cam, man, TX + 1.9 + 0.42, 0.25, carZ(t) - 0.1, { mode: "sit", back: true }, t);
       break;
     case "ltrain":
       walkers(3, -7.4, 6, 1, 1.2);
@@ -387,7 +387,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       break;
     }
     case "road": case "end":
-      put(out, cam, man, TX - 1.9 - 0.45, 0.42, carZ(t) + 0.25, { mode: "sit", expr: t < T.rest ? "smile_closed" : "relief" }, t);
+      put(out, cam, man, TX - 1.9 - 0.42, 0.25, carZ(t) + 0.1, { mode: "sit", expr: t < T.rest ? "smile_closed" : "relief" }, t);
       break;
   }
   return out;

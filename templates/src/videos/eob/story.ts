@@ -31,7 +31,7 @@ export type Crowd = "drive" | "skyline" | "ltrain" | "young" | "band" | "walk" |
 export type C3 = [number, number, number];
 export type ShotDef = { id: number; a: number; b: number; light: Light; crowd: Crowd; inside: boolean; tint?: C3; night?: boolean; sunDir?: V3 };
 /** world direction toward the sun for street shots: low at the far (-z) end of the street at sunset, high from -x in the flashback */
-const SUN_ST: Partial<Record<Crowd, V3>> = { ltrain: [0.3, 0.45, -1], walk: [0.45, 0.55, -1], same: [0.4, 0.5, -1], cross: [0.5, 0.55, -1], young: [-0.55, 0.85, -0.25], title: [0.3, 0.12, -1], goodbye: [0.3, 0.12, -1] };
+const SUN_ST: Partial<Record<Crowd, V3>> = { drive: [-0.75, 0.22, 1], skyline: [-0.75, 0.22, 1], cityair: [-0.75, 0.25, 1], ltrain: [0.3, 0.45, -1], walk: [0.45, 0.55, -1], same: [0.4, 0.5, -1], cross: [0.5, 0.55, -1], young: [-0.55, 0.85, -0.25], title: [0.3, 0.12, -1], goodbye: [0.3, 0.12, -1] };
 const S = (s: number) => Math.round(s * FPS);
 const DUSK: C3 = [0.95, 0.85, 1.0];
 const D: [Crowd, number, number, Light, boolean, C3?, boolean?][] = [
@@ -127,7 +127,7 @@ const CAMS: Record<Crowd, (f: number) => Cam> = {
   // the small stage: a guitar on its stand, a microphone, one light
   stage: M("stage", C([LX + 0.3, 1.6, 6.0], [LX, 1.3, 0], 44), C([LX + 0.2, 1.5, 4.6], [LX, 1.3, 0], 40)),
   // over the city at sunset
-  cityair: M("cityair", C([TX + 50, 38, -10], [TX - 10, 18, 190], 50), C([TX + 40, 42, 0], [TX - 10, 20, 190], 48)),
+  cityair: M("cityair", C([TX - 70, 26, -30], [TX - 10, 30, 200], 50), C([TX - 64, 30, -18], [TX - 10, 32, 200], 48)),
   // the record turning
   vinyl: M("vinyl", C([OX + 0.05, 1.75, -0.2], [OX, 0.83, -1.0], 40), C([OX + 0.05, 1.6, -0.35], [OX, 0.83, -1.0], 36)),
   // the phone: travel videos, then the chart

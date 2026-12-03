@@ -76,13 +76,13 @@ export class World {
   private fog = new THREE.Fog("#1f2c36", 8, 80);
   private disc: THREE.Sprite;
   private clouds: THREE.Mesh[] = [];
-  private carG = new THREE.Group(); private trainG = new THREE.Group(); private nightG = new THREE.Group();
+  private carG = new THREE.Group(); private trainG = new THREE.Group(); private nightG = new THREE.Group(); private dayG = new THREE.Group();
   private glows: Glow[] = [];
   private frustum = new THREE.Frustum();
   private m4 = new THREE.Matrix4(); private v = new THREE.Vector3(); private sph = new THREE.Sphere();
   private col = new THREE.Color();
   /** the lake mirrors the sky: unlit, coloured per shot (sunset or night) */
-  private waterMat = new THREE.MeshBasicMaterial({ map: rep(waterTex(), 30, 30) });
+  private waterMat = new THREE.MeshBasicMaterial({ map: rep(waterTex(), 30, 30), fog: false });
 
   constructor(_kit: Kit) {
     const R = this.root;
@@ -136,7 +136,7 @@ export class World {
       metal: lam("eobmetal", () => ({ color: "#4a4e56" })), tire: lam("eobtire", () => ({ color: "#1c1c20" })),
       carM: lam("eobcar", () => ({ color: "#7a2e2a" })), carBlue: lam("eobcarblue", () => ({ color: "#3a5a7a" })), carGrey: lam("eobcargrey", () => ({ color: "#8a8a86" })),
       seat: lam("eobseat", () => ({ color: "#2e2a2a" })),
-      grass: lam("eobgrass", () => ({ map: rep(noisy("eobgrassT", "#5e7a44", ["rgba(255,255,200,0.08)", "rgba(0,30,0,0.15)"], 5000, 4), 80, 80) })),
+      grass: lam("eobgrass", () => ({ map: rep(noisy("eobgrassT", "#8aae52", ["rgba(255,255,200,0.08)", "rgba(0,30,0,0.15)"], 5000, 4), 80, 80) })),
       sand: lam("eobsand", () => ({ color: "#b8a882" })),
       cityA: lam("eobcityA", () => ({ color: "#7a7488" })), cityB: lam("eobcityB", () => ({ color: "#5e6a80" })), cityC: lam("eobcityC", () => ({ color: "#a49a8a" })),
       glass: lam("eobglass", () => ({ color: "#4a6a8e" })), towerBand: lam("eobband", () => ({ color: "#3a4256" })),
@@ -230,15 +230,19 @@ export class World {
     tr.add(B(-1.5, 6.45, 15.5, 1.5, 9.2, 15.9), M.trainS); tr.add(B(-1.5, 6.45, -15.9, 1.5, 9.2, -15.5), M.trainS);
     tr.build(this.trainG); R.add(this.trainG);
 
-    // ---- the man's car (open windows so he shows; front toward +z) ----
+    // ---- the man's car: closed body, tinted see-through glass so he shows inside (front toward +z) ----
     const cb = new Batch();
-    cb.add(B(-0.95, 0.3, -2.2, 0.95, 1.0, 2.2), M.carM);
-    cb.add(B(-0.95, 1.0, -1.2, -0.85, 1.5, 0.9), M.carM); cb.add(B(0.85, 1.0, -1.2, 0.95, 1.5, 0.9), M.carM);
-    cb.add(B(-0.95, 1.5, -1.2, 0.95, 1.58, 0.75), M.carM);
-    for (const z of [-1.2, -0.1, 0.85]) for (const sd of [-1, 1]) cb.add(B(sd * 0.9 - 0.05, 1.0, z - 0.05, sd * 0.9 + 0.05, 1.5, z + 0.05), M.carM);
-    cb.add(B(-0.8, 0.9, 0.95, 0.8, 1.05, 1.15), M.seat); // dashboard
+    const glass = new THREE.MeshBasicMaterial({ color: "#3a4a66", transparent: true, opacity: 0.32, depthWrite: false });
+    cb.add(B(-0.95, 0.3, -2.25, 0.95, 0.98, 2.25), M.carM);
+    cb.add(B(-0.97, 0.28, 2.15, 0.97, 0.5, 2.32), M.metal); cb.add(B(-0.97, 0.28, -2.32, 0.97, 0.5, -2.15), M.metal); // bumpers
+    cb.add(B(-0.86, 1.52, -1.15, 0.86, 1.62, 0.72), M.carM); // roof
+    for (const z of [-1.15, -0.2, 0.72]) for (const sd of [-1, 1]) cb.add(B(sd * 0.84 - 0.06, 0.98, z - 0.06, sd * 0.84 + 0.06, 1.52, z + 0.06), M.carM); // pillars
+    cb.add(new THREE.PlaneGeometry(1.62, 0.54).translate(0, 1.25, 0.74), glass); // windshield
+    cb.add(new THREE.PlaneGeometry(1.62, 0.54).translate(0, 1.25, -1.17), glass); // rear window
+    for (const sd of [-1, 1]) cb.add(new THREE.PlaneGeometry(1.87, 0.54).rotateY(Math.PI / 2).translate(sd * 0.85, 1.25, -0.22), glass);
+    cb.add(B(-0.8, 0.95, 0.55, 0.8, 1.05, 0.7), M.seat); // dashboard
     for (const [dx, dz] of [[-0.95, -1.4], [0.95, -1.4], [-0.95, 1.4], [0.95, 1.4]]) cb.add(new THREE.CylinderGeometry(0.35, 0.35, 0.24, 14).rotateZ(Math.PI / 2).translate(dx, 0.35, dz), M.tire);
-    for (const sd of [-1, 1]) { cb.add(B(sd * 0.65 - 0.2, 0.62, 2.19, sd * 0.65 + 0.2, 0.8, 2.23), headL); cb.add(B(sd * 0.65 - 0.2, 0.68, -2.23, sd * 0.65 + 0.2, 0.84, -2.19), tailL); }
+    for (const sd of [-1, 1]) { cb.add(B(sd * 0.65 - 0.2, 0.62, 2.24, sd * 0.65 + 0.2, 0.8, 2.28), headL); cb.add(B(sd * 0.65 - 0.2, 0.68, -2.28, sd * 0.65 + 0.2, 0.84, -2.24), tailL); }
     cb.build(this.carG); R.add(this.carG);
 
     // ================= basement (x 200) =================
@@ -294,8 +298,10 @@ export class World {
     // ================= lake highway + skyline (x -400) =================
     const ct = new Batch(), tx = TX;
     ct.add(new THREE.PlaneGeometry(900, 900).rotateX(-Math.PI / 2).translate(tx + 441, -0.02, 0), M.grass);
-    const wm = new THREE.Mesh(new THREE.PlaneGeometry(900, 900).rotateX(-Math.PI / 2).translate(tx - 460, -0.3, -100), this.waterMat); wm.layers.set(NOINK); R.add(wm);
+    const wm = new THREE.Mesh(new THREE.PlaneGeometry(900, 655).rotateX(-Math.PI / 2).translate(tx - 460, -0.3, -207.5), this.waterMat); wm.layers.set(NOINK); R.add(wm); // the lake ends at the city (z 120)
     ct.add(B(tx - 14, -0.3, -500, tx - 9, 0.02, 125), M.sand);
+    ct.add(B(tx - 900, -0.3, 120, tx - 9, 0.02, 700), M.concrete); // city ground on the lake side
+    ct.add(B(tx - 900, -0.3, 118, tx - 9, 0.4, 121), M.walk); // the lakefront edge
     ct.add(B(tx - 4.5, 0, -500, tx + 4.5, 0.03, 125), M.asphalt);
     for (let z = -496; z < 120; z += 8) ct.add(new THREE.PlaneGeometry(0.16, 3).rotateX(-Math.PI / 2).translate(tx, 0.04, z), M.lane);
     for (const sd of [-1, 1]) ct.add(new THREE.PlaneGeometry(0.14, 620).rotateX(-Math.PI / 2).translate(tx + sd * 4.1, 0.04, -190), M.lane);
@@ -308,25 +314,33 @@ export class World {
       this.glows.push({ pos: [tx + 3.8, 6.8, z], s: 3.6, col: "rgba(255,200,130,0.8)", set: "lake", night: true });
     }
     for (let i = 0; i < 70; i++) { const z = -480 + i * 9 + 4 * hh(i, 3), x = tx + 9 + 30 * hh(i, 2); if (z > 110) continue; addVeg(ct, hh(i, 5) < 0.4 ? "cone" : "round", x, 0, z, 5 + 5 * hh(i, 6), i * 17 + 3, x - tx > 25 ? 1 : 0); }
-    // skyline: a cluster of towers at the end of the road, a few very tall ones
-    const nb = new Batch();
-    const towers: [number, number, number, number, number][] = [];
-    for (let i = 0; i < 64; i++) {
-      const x = tx - 110 + 200 * hh(i, 11), z = 135 + 170 * hh(i, 12);
-      if (Math.abs(x - tx) < 9 && z < 160) continue;
-      const w = 12 + 12 * hh(i, 13), d = 12 + 10 * hh(i, 14);
-      const near = 1 - Math.min(1, Math.abs(x - (tx - 10)) / 110);
-      const hgt = 25 + 70 * hh(i, 15) * (0.4 + 0.6 * near) + (i % 9 === 0 ? 90 : 0);
-      towers.push([x, z, w, d, hgt]);
-      ct.add(B(x - w / 2, 0, z - d / 2, x + w / 2, hgt, z + d / 2), [M.cityA, M.cityB, M.cityC, M.glass][i % 4]);
-      for (let y = 6; y < hgt - 3; y += 9) ct.add(B(x - w / 2 - 0.05, y, z - d / 2 - 0.05, x + w / 2 + 0.05, y + 0.7, z + d / 2 + 0.05), M.towerBand);
-      if (i % 9 === 0) ct.add(cyl(0.4, 0.2, 22, 6).translate(x, hgt, z), M.metal);
-      // night windows on the face toward the road (-z) and the west face
-      for (let y = 4; y < hgt - 3; y += 3.2) for (let k = -w / 2 + 1.5; k < w / 2 - 1; k += 2.6)
-        if (hh(i * 977 + y * 13 + k * 7, 21) < 0.42) nb.add(new THREE.PlaneGeometry(1.4, 1.6).rotateY(Math.PI).translate(x + k, y, z - d / 2 - 0.12), winNight);
-      for (let y = 4; y < hgt - 3; y += 3.2) for (let k = -d / 2 + 1.5; k < d / 2 - 1; k += 2.6)
-        if (hh(i * 613 + y * 11 + k * 5, 22) < 0.35) nb.add(new THREE.PlaneGeometry(1.4, 1.6).rotateY(-Math.PI / 2).translate(x - w / 2 - 0.12, y, z + k), winNight);
+    // skyline: towers on a jittered grid so none overlap, a few very tall ones; every window exists twice:
+    // dark glass by day (dayG) and lit at night (nightG)
+    const nb = new Batch(), db = new Batch();
+    const winDay = lam("eobwinday", () => ({ color: "#44506a" })), winGlint = glowBasic([1.9, 1.2, 0.75]);
+    let i = 0;
+    for (let gx = -4; gx <= 3; gx++) for (let gz = 0; gz < 6; gz++, i++) {
+      const cx = tx - 10 + gx * 26 + 4 * (hh(i, 11) - 0.5), z = 145 + gz * 26 + 4 * (hh(i, 12) - 0.5);
+      if (Math.abs(cx - tx) < 13 && gz === 0) continue; // the road enters the city
+      if (hh(i, 16) < 0.18) continue; // a few gaps
+      const w = 13 + 8 * hh(i, 13), d = 13 + 8 * hh(i, 14);
+      const near = 1 - Math.min(1, Math.abs(cx - (tx - 10)) / 110);
+      const hgt = 25 + 70 * hh(i, 15) * (0.4 + 0.6 * near) + (i % 9 === 0 ? 80 : 0);
+      ct.add(B(cx - w / 2, 0, z - d / 2, cx + w / 2, hgt, z + d / 2), [M.cityA, M.cityB, M.cityC, M.glass][i % 4]);
+      for (let y = 6; y < hgt - 3; y += 9) ct.add(B(cx - w / 2 - 0.05, y, z - d / 2 - 0.05, cx + w / 2 + 0.05, y + 0.5, z + d / 2 + 0.05), M.towerBand);
+      if (i % 9 === 0) ct.add(cyl(0.4, 0.2, 22, 6).translate(cx, hgt, z), M.metal);
+      const win = (geo: THREE.BufferGeometry, seed: number) => {
+        db.add(geo, hh(seed, 23) < 0.08 ? winGlint : winDay);
+        if (hh(seed, 21) < 0.42) nb.add(geo, winNight);
+      };
+      for (let y = 4; y < hgt - 2.5; y += 3.2) {
+        if (Math.abs(((y - 6) % 9 + 9) % 9) < 1.2) continue; // keep clear of the bands
+        for (let k = -w / 2 + 1.4; k <= w / 2 - 1.4; k += 2.4) win(new THREE.PlaneGeometry(1.3, 1.6).rotateY(Math.PI).translate(cx + k, y, z - d / 2 - 0.06), i * 977 + y * 13 + k * 7);
+        for (let k = -d / 2 + 1.4; k <= d / 2 - 1.4; k += 2.4) win(new THREE.PlaneGeometry(1.3, 1.6).rotateY(-Math.PI / 2).translate(cx - w / 2 - 0.06, y, z + k), i * 613 + y * 11 + k * 5);
+        for (let k = -d / 2 + 1.4; k <= d / 2 - 1.4; k += 2.4) win(new THREE.PlaneGeometry(1.3, 1.6).rotateY(Math.PI / 2).translate(cx + w / 2 + 0.06, y, z + k), i * 431 + y * 17 + k * 3);
+      }
     }
+    db.build(this.dayG, false); R.add(this.dayG);
     ct.build(R);
     nb.build(this.nightG, false); R.add(this.nightG);
     this.nightG.traverse((o) => o.layers.set(NOINK));
@@ -390,12 +404,16 @@ export class World {
     this.disc.scale.setScalar(2 * 900 * Math.tan(THREE.MathUtils.degToRad(night ? 1.6 : 3.2)));
     (this.disc.material as THREE.SpriteMaterial).color.set(night ? "#f0f0e0" : L.sunDisc).multiplyScalar(night ? 1.6 : 2.2);
     for (const m of this.clouds) { m.lookAt(cam.position.x, m.position.y, cam.position.z); (m.material as THREE.MeshBasicMaterial).color.setRGB(night ? 0.25 : 1, night ? 0.28 : 0.85, night ? 0.4 : 0.8); }
-    this.nightG.visible = night;
-    this.waterMat.color.set(night ? "#2a3650" : "#f0b8a0");
+    this.nightG.visible = night; this.dayG.visible = !night;
+    this.waterMat.color.set(night ? "#1e2a44" : "#8296c8");
 
     // car + train
     const CA = carAt(f);
     this.carG.visible = CA.vis; this.carG.position.set(...CA.pos); this.carG.rotation.y = CA.yaw;
+    if (CA.vis) { // keep the shadow map tight around the car (a wide map left jagged edges on the road)
+      this.sun.target.position.set(...CA.pos); this.sun.position.copy(this.sun.target.position).addScaledVector(dir, 200);
+      sc.left = -14; sc.right = 14; sc.top = 14; sc.bottom = -14; sc.updateProjectionMatrix(); this.sun.shadow.normalBias = L.normalBias;
+    }
     const tz = trainZ(f);
     this.trainG.visible = tz > -400; this.trainG.position.set(0, 0, tz);
 

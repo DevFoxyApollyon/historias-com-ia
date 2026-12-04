@@ -34,6 +34,10 @@
 - Partir de `templates/src/videos/pisa/` (2D em 3D) e copiar para `templates/src/videos/<nome>/`. Guia do estilo: `referencias/estudo-estilo/STYLE_BIBLE.md`.
 - O 2D puro em SVG (`videos/lovely/`) fica só como versão rápida, se o usuário pedir.
 
+## Personagens fixos (sempre os mesmos em todos os vídeos)
+- **O garoto:** moletom preto com capuz e fone de ouvido **azul** no pescoço.
+- **A garota:** cabelo **preto**, meio grande (passando dos ombros).
+- Só muda a roupa por cima quando a cena pede (cachecol, casaco na neve), nunca o moletom preto, o fone azul nem o cabelo preto.
 ## Marca
 - **Não usar @FoxFrame** (nem nenhuma outra marca de canal) em vídeos, textos ou arquivos deste repositório.
 

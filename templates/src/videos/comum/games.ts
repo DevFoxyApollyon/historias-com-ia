@@ -1,0 +1,20 @@
+// Kit das HISTÓRIAS DE GAMES: o personagem veste a roupa do jogo, redesenhada no nosso estilo (cores, peças e penteado
+// do personagem; nunca logo, emblema ou texto do jogo). Monte com vestirDeJogo(...) a partir de uma base.
+// Peças disponíveis no boneco: colete, coldre, luvas, ombreira, barba, cinturao, mochila, aberta, gola, estampa (forma
+// simples), cachecol, glasses, chapéus (cap, beanie, tophat, bonnet, shako) e penteados (tufos, espetado, rabo, long, bob, hair).
+import { Outfit } from "./toon";
+
+/** arquétipos genéricos para começar (troque as cores pelas do personagem do jogo) */
+export const ARQUETIPOS: Record<string, Outfit> = {
+  soldado: { jacket: "#4a5a3a", pants: "#3a4030", boots: "#2a2420", hat: "tufos", hair: "#2a2420", colete: "#5a6a44", coldre: "#2a2420", luvas: "#2a2420", cinturao: "#3a3024", fofo: true, seed: 31 },
+  policial: { jacket: "#2a3a5a", pants: "#1e2636", boots: "#141414", hat: "hair", hair: "#3a2a1a", colete: "#1a1a22", coldre: "#141414", cinturao: "#141414", gola: "#2a3a5a", golaForma: "camisa", fofo: true, seed: 34 },
+  aventureira: { jacket: "#5a8aa8", pants: "#7a5a3a", boots: "#4a3020", hat: "rabo", hair: "#5a3020", cap: "#3a2a1a", coldre: "#4a3020", cinturao: "#4a3020", luvas: "#3a2a20", mochila: "#7a5a3a", fofo: true, seed: 37 },
+  heroi: { jacket: "#e0a030", pants: "#2a3a6a", boots: "#c03030", hat: "espetado", hair: "#f0d040", luvas: "#ffffff", cinturao: "#2a3a6a", fofo: true, seed: 40 },
+  sobrevivente: { jacket: "#6a4a30", pants: "#3a3a40", boots: "#2a2018", hat: "tufos", hair: "#3a2a20", barba: "#3a2a20", mochila: "#4a5a3a", aberta: "#9aa0a8", fofo: true, seed: 43 },
+  cavaleiro: { jacket: "#8a8f9a", pants: "#4a4f5a", boots: "#3a3f4a", hat: "hair", hair: "#c8a060", ombreira: "#b8bec8", cinturao: "#6a4020", luvas: "#6a6f7a", fofo: true, seed: 46 },
+  piloto: { jacket: "#c84a2a", pants: "#2a2a30", boots: "#1a1a1a", hat: "tufos", hair: "#1a1a1a", aberta: "#f2f2f2", luvas: "#1a1a1a", glasses: "#241726", fofo: true, seed: 49 },
+};
+
+/** roupa do jogo: base (arquétipo ou outro Outfit) + peças/cores do personagem */
+export const vestirDeJogo = (base: keyof typeof ARQUETIPOS | Outfit, pecas: Partial<Outfit>): Outfit =>
+  ({ ...(typeof base === "string" ? ARQUETIPOS[base] : base), ...pecas });

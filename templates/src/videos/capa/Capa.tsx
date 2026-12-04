@@ -1,5 +1,6 @@
 import React from "react";
-import { AbsoluteFill, Img, staticFile } from "remotion";
+import { AbsoluteFill, Img, staticFile, useCurrentFrame } from "remotion";
+import { CAPA_ESTILO, ESTILOS_CAPA, EstiloCapa } from "./CapaEstilos";
 
 // Capa (thumbnail) estilo "player de música": arte grande com cantos redondos,
 // título + artista em cima da arte, barra de progresso colorida e controles.
@@ -15,6 +16,10 @@ export type CapaProps = {
   progresso: number; // 0..1
   linha?: string; // linha pequena acima da barra
   foco?: number; // 0..100: que altura do quadro vertical aparece no quadrado (0 = topo)
+  /** estilo da capa: NUNCA o mesmo de um dos 3 vídeos anteriores (node scripts/proxima-capa.mjs sugere) */
+  estilo?: EstiloCapa;
+  hora?: string; // relógio do estilo "bloqueio"
+  data?: string; // data do estilo "bloqueio"
 };
 
 export const capaPadrao: CapaProps = {
@@ -50,6 +55,7 @@ const Nota: React.FC = () => (
 );
 
 export const Capa: React.FC<CapaProps> = (p) => {
+  if (p.estilo && p.estilo !== "player") { const E = CAPA_ESTILO[p.estilo]; return <E p={p} />; }
   const src = staticFile(p.imagem);
   const barY = ART_TOP + ART + 150;
   const barX = 70;
@@ -97,4 +103,10 @@ export const Capa: React.FC<CapaProps> = (p) => {
       </div>
     </AbsoluteFill>
   );
+};
+
+/** conferência: um estilo por quadro (composição "CapaVariantes") */
+export const CapaVariantes: React.FC<CapaProps> = (p) => {
+  const e = ESTILOS_CAPA[Math.min(ESTILOS_CAPA.length - 1, useCurrentFrame())];
+  return <Capa {...p} estilo={e} />;
 };

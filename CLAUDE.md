@@ -34,8 +34,22 @@
 - Partir de `templates/src/videos/pisa/` (2D em 3D) e copiar para `templates/src/videos/<nome>/`. Guia do estilo: `referencias/estudo-estilo/STYLE_BIBLE.md`.
 - O 2D puro em SVG (`videos/lovely/`) fica só como versão rápida, se o usuário pedir.
 
+### Estilo próprio (personagens "fofo") — padrão desde dez/2026
+Fugir da cara de IA: nosso traço é **chibi desenhado à mão**, sempre 2D chapado dentro do mundo 3D.
+- Cabeça grande, tronco curto e largo (roupa larga), perna curta: `build: "chibi"` (automático com `fofo: true`).
+- Olhos **ovais pretos altos** e afastados, sem brilho; **bochecha rosada sempre**; sobrancelha curta por cima da franja.
+- Cabelo **em tufos** (`hat: "tufos"`: lóbulos redondos com brilho e dobras) + **franja pontuda** na testa; a garota usa
+  `long` com tufos no alto. Mãozinha clara redonda; mangas e pernas com contorno de tinta.
+- **Textura de lápis** em cima do boneco (`textura`, padrão 0.22) e `Acabamento` por cima do 3D (grão de papel, vinheta,
+  luz quente vazando de um canto, névoa colorida no chão). Desenhe o boneco num canvas 2x (3x em close: `tamanhoCanvas`).
+- Fundos **pintados**: céu de pincelada (`ceuTex`), copas de folhas em cartões cruzados (`arvore`), chão com risquinhos e
+  folhas (`chaoTex`), partículas `folhas`/`vagalumes`. Luz quente de contra-luz sempre que der.
+- Roupa sempre com detalhe: costura/punho/barra canelada, gola, estampa simples (`onda`, `estrela`, `listras`, `coracao`;
+  nunca logo), tênis com sola e faixa, calça `jeans`/`barra`, cachecol `xadrez` no frio.
+
 ### Kit compartilhado (`templates/src/videos/comum/`) — usar em todo vídeo novo
-Confira tudo na folha `Elenco` (`npx remotion still src/index.ts Elenco ../out/elenco.png`, dentro de `templates/`).
+Confira tudo na folha `Elenco` (dentro de `templates/`: `npx remotion still src/index.ts Elenco ../out/elenco_musica.png --frame=0`;
+`--frame=1` = games, close HD, telas e paletas).
 1. **Expressões a cada fala:** `comum/toon.ts` substitui o `toon.ts` copiado (mesma API). O rosto troca junto com a legenda;
    nunca a mesma expressão por mais de 2 legendas. Novas: `blush`, `shy`, `love` (brilho), `cry` (lágrima), `surprised`,
    `sweat` (gota), `annoyed` (marca de raiva), `sleepy`, `determined`.
@@ -75,6 +89,15 @@ Confira tudo na folha `Elenco` (`npx remotion still src/index.ts Elenco ../out/e
     (chuva para no encontro; neve em câmera lenta no clímax).
 13. **Quadro dentro do quadro:** pelo menos um plano por vídeo filmado através de janela, porta, espelho ou para-brisa
     (`moldura(b, m, "janela" | "porta" | "espelho" | "parabrisa", cam)`).
+14. **Boneco vivo:** parado sempre com `idle: t` (respira, cabeça e peso balançam); falando com `fala` (`falaNoTempo` das
+    palavras ou `falaDoAudio` do `visualizeAudio`); fundo escuro com `rim` (borda de luz) para a roupa preta não sumir.
+15. **Mãos e reações:** `maos` (`bolso`, `cruzados`, `orelha` no fone, `rosto`, `boca`, `acenar`, `nuca`, `peito`),
+    `sinal` em cima da cabeça (`coracao`, `exclamacao`, `pergunta`, `reticencias`, `nuvem`, `nota`, `zzz`, `brilho`, com
+    `sinalT` para o pop), `pulo` e `encolher` (vergonha/frio). Pelo menos 3 poses de mão diferentes por vídeo.
+16. **Clima na roupa:** `vento` (cabelo/pontas), `molhado` (gotas + roupa escura), `neve` (neve no ombro e na cabeça),
+    `guardaChuva` (cor); `jeito` de andar `largado` (triste) ou `saltitante` (feliz).
+17. **Cenários pintados novos:** `parqueOutono`, `campoFlores` (noite azul), `bosquePorDoSol` (contra-luz laranja).
+    Conferir todos na composição `Cenarios` (`--frame=0..15`, 15 = moldura).
 O roteiro (`roteiros/MODELO.md`) tem o bloco **Plano visual** e as colunas de plano e transição para isso.
 
 ## Personagens: dois tipos de história
@@ -86,12 +109,18 @@ Cada roteiro diz no topo se é **música** (`roteiros/musica/`) ou **games** (`r
 - Só muda a roupa por cima quando a cena pede (cachecol, casaco na neve), nunca o moletom preto, o fone azul nem o cabelo preto.
 - **Outros personagens** (um segundo garoto, outra garota, figurantes): roupa e estilo livres, escolhidos por história,
   mas sempre bem diferentes dos dois principais (nada de moletom preto, fone azul nem cabelo preto meio grande).
+- Kit: `comum/musica.ts` → `GAROTO`, `GAROTA` (rosto fixo: `seed` 3 e 5), `EXTRAS` (amigo, amiga, rival, mae, pai,
+  crianca, chefe) e `roupaDeClima(o, "frio" | "neve" | "chuva" | "verao" | "festa" | "noite")`.
 
 ### História de games: roupas copiadas do jogo
 - Os bonecos usam a **roupa, as cores e o cabelo do personagem do jogo** (ex.: jaqueta, colete, uniforme, arma na mão),
   sempre no traço do canal (boneco 2D chapado, contorno preto). Não usar o casal fixo da música.
 - Nada de logos nem arte oficial do jogo copiada; o visual é desenhado por nós.
 - Figurantes e inimigos também seguem o visual do jogo.
+- Kit: `comum/games.ts` → `ARQUETIPOS` (soldado, policial, aventureira, heroi, sobrevivente, cavaleiro, piloto) e
+  `vestirDeJogo(base, { cores e peças do personagem })`. Peças: `colete`, `coldre`, `luvas`, `ombreira`, `barba`,
+  `cinturao`, `mochila`, `aberta`, `gola`, `cachecol`, `glasses`; penteados `tufos`, `espetado`, `rabo`, `long`, `bob`.
+  Mesmo estilo próprio (`fofo: true`).
 
 ## Marca
 - **Não usar @FoxFrame** (nem nenhuma outra marca de canal) em vídeos, textos ou arquivos deste repositório.
@@ -129,7 +158,11 @@ Respeitando as regras de conteúdo acima, a narração segue este ritmo:
 - **Capa:** `out/<nome>/capa.png` (seção abaixo). Vídeo sem banner ou sem capa não está entregue.
 
 ## Capa (thumbnail)
-- **Música:** `out/<nome>/capa.png` no estilo player de música: Still `Capa` (`templates/src/videos/capa/Capa.tsx`).
+- **Nunca duas capas iguais seguidas.** Prop `estilo` da `Capa`: `player`, `playerClaro`, `vinil`, `cassete`, `polaroid`,
+  `bloqueio` (tela de bloqueio com `hora`/`data`), `letreiro`, `caderno`. Antes de cada capa rode
+  `node scripts/proxima-capa.mjs` (em `templates/`): ele lê `public/*/capa.json` e sugere um estilo que não saiu nas 3
+  últimas. Grave o `estilo` no `capa.json`. Conferir todos: composição `CapaVariantes` (`--frame=0..7`).
+- **Música:** `out/<nome>/capa.png`: Still `Capa` (`templates/src/videos/capa/Capa.tsx`) com o `estilo` escolhido.
 - **Games:** estilo tela de título do jogo: Still `CapaGame` (`templates/src/videos/capa/CapaGame.tsx`): arte em tela cheia,
   nome do jogo grande, "A HISTÓRIA", "PRESS START" e selo plataforma · ano. Props: `imagem`, `titulo`, `subtitulo?`, `plataforma`, `ano`, `cor`, `foco`.
   Render: `npx remotion still src/index.ts CapaGame ../out/<nome>/capa.png --props=public/<nome>/capa.json`.

@@ -38,7 +38,16 @@ export const conferePaletas = (cenas: string[]) => {
 };
 
 // ---------------- partículas ----------------
-export type Tipo = "neve" | "chuva" | "bolhas" | "luzinhas" | "poeira" | "petalas" | "notas";
+/** folha de bordo pintada (5 pontas), degradê de duas cores, contorno de tinta e nervura */
+export const folha = (g: G, cx: number, cy: number, r: number, a: string, b: string) => {
+  g.save(); g.translate(cx, cy); g.beginPath();
+  for (let i = 0; i <= 20; i++) { const ang = -Math.PI / 2 + (i / 20) * Math.PI * 2, k = i % 4 === 0 ? 1 : i % 2 === 0 ? 0.62 : 0.78; const rr = r * k * (i % 4 === 0 && (i === 8 || i === 12) ? 0.8 : 1); g.lineTo(Math.cos(ang) * rr, Math.sin(ang) * rr * 0.92); }
+  g.closePath(); const gr = g.createLinearGradient(0, -r, 0, r); gr.addColorStop(0, a); gr.addColorStop(1, b);
+  g.fillStyle = gr; g.fill(); g.strokeStyle = "#5a2a1a"; g.lineWidth = r * 0.08; g.stroke();
+  g.strokeStyle = "rgba(90,42,26,0.6)"; g.lineWidth = r * 0.05; g.beginPath(); g.moveTo(0, r * 0.9); g.lineTo(0, -r * 0.7); g.moveTo(0, 0); g.lineTo(-r * 0.6, -r * 0.3); g.moveTo(0, 0); g.lineTo(r * 0.6, -r * 0.3); g.stroke();
+  g.restore();
+};
+export type Tipo = "neve" | "chuva" | "bolhas" | "luzinhas" | "poeira" | "petalas" | "notas" | "folhas" | "vagalumes";
 export type Area = { x: [number, number]; y: [number, number]; z: [number, number] };
 type Card = { key: string; cw: number; ch: number; draw: (p: P) => void; x: number; y: number; z: number; w: number; h: number; soft?: boolean; rot?: number; op?: number };
 
@@ -52,13 +61,15 @@ const DRAW: Record<Tipo, { cw: number; ch: number; soft: boolean; draw: (p: P) =
   luzinhas: { cw: 128, ch: 128, soft: true, draw: ({ g }) => { reset(g); const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, "rgba(255,236,190,1)"); gr.addColorStop(0.25, "rgba(255,220,160,0.8)"); gr.addColorStop(1, "rgba(255,200,140,0)"); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); } },
   poeira: { cw: 64, ch: 64, soft: true, draw: ({ g }) => { reset(g); const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, "rgba(255,250,230,0.9)"); gr.addColorStop(1, "rgba(255,250,230,0)"); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); } },
   petalas: { cw: 64, ch: 64, soft: false, draw: ({ g }) => { reset(g); g.fillStyle = "#f4a0b8"; g.strokeStyle = "#241726"; g.lineWidth = 4; g.beginPath(); g.ellipse(32, 32, 24, 13, 0.4, 0, 7); g.fill(); g.stroke(); } },
+  folhas: { cw: 96, ch: 96, soft: false, draw: ({ g }) => { reset(g); folha(g, 48, 48, 40, "#f0a030", "#e0602a"); } },
+  vagalumes: { cw: 64, ch: 64, soft: true, draw: ({ g }) => { reset(g); const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, "rgba(255,255,200,1)"); gr.addColorStop(0.2, "rgba(230,255,140,0.9)"); gr.addColorStop(1, "rgba(200,255,120,0)"); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); } },
   notas: { cw: 96, ch: 96, soft: false, draw: ({ g }) => { reset(g); g.fillStyle = "#fff1d6"; g.strokeStyle = "#241726"; g.lineWidth = 5; g.beginPath(); g.ellipse(34, 70, 16, 12, -0.4, 0, 7); g.fill(); g.stroke(); g.fillRect(46, 16, 7, 54); g.strokeRect(46, 16, 7, 54); } },
 };
 /** tamanho (m) e velocidade (m/s) por tipo */
 const MOV: Record<Tipo, { s: number; vy: number; drift: number }> = {
   neve: { s: 0.05, vy: -0.45, drift: 0.15 }, chuva: { s: 0.12, vy: -6, drift: 0 }, bolhas: { s: 0.07, vy: 0.5, drift: 0.06 },
   luzinhas: { s: 0.35, vy: 0, drift: 0 }, poeira: { s: 0.06, vy: 0.04, drift: 0.05 }, petalas: { s: 0.08, vy: -0.35, drift: 0.3 },
-  notas: { s: 0.2, vy: 0.35, drift: 0.1 },
+  notas: { s: 0.2, vy: 0.35, drift: 0.1 }, folhas: { s: 0.12, vy: -0.4, drift: 0.45 }, vagalumes: { s: 0.08, vy: 0.05, drift: 0.25 },
 };
 /** n partículas do tipo dentro da área, no tempo t (s). Determinístico por índice: o mesmo quadro sempre sai igual. */
 export const particulas = (tipo: Tipo, t: number, a: Area, n = 60, seed = 1): Card[] => {
@@ -72,7 +83,7 @@ export const particulas = (tipo: Tipo, t: number, a: Area, n = 60, seed = 1): Ca
     if (tipo === "luzinhas") op = Math.round((0.55 + 0.45 * Math.sin(t * (1.5 + 2 * r1) + i * 2.1)) * 8) / 8; // pisca
     if (tipo === "notas") op = Math.round(Math.min(1, 4 * fr(r3 + (t * M.vy * sc) / H), 4 * (1 - fr(r3 + (t * M.vy * sc) / H))) * 8) / 8;
     out.push({ key: `fx|${tipo}`, cw: D.cw, ch: D.ch, draw: D.draw, x, y, z, w: M.s * sc, h: M.s * sc * (D.ch / D.cw), soft: D.soft,
-      rot: tipo === "petalas" ? t * 2 + i : undefined, op });
+      rot: tipo === "petalas" || tipo === "folhas" ? t * (1.2 + r2) + i : undefined, op: tipo === "vagalumes" ? Math.round((0.3 + 0.7 * Math.abs(Math.sin(t * (0.9 + r1) + i))) * 8) / 8 : op });
   }
   return out;
 };

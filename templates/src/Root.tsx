@@ -1,6 +1,6 @@
 import React from "react";
 import { Composition, Still } from "remotion";
-import { Capa, capaPadrao } from "./videos/capa/Capa";
+import { Capa, CapaVariantes, capaPadrao } from "./videos/capa/Capa";
 import { CapaGame, capaGamePadrao } from "./videos/capa/CapaGame";
 import { BannerDemo } from "./videos/comum/Banner";
 import { Elenco } from "./videos/comum/Elenco";
@@ -56,9 +56,10 @@ export const Root: React.FC = () => (
     <Composition id="Dumont3D" component={DumontShort} durationInFrames={DUMONT_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="BridgeShort" component={BridgeShort} durationInFrames={BRIDGE_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="BannerDemo" component={BannerDemo} durationInFrames={120} fps={30} width={1080} height={1920} />
-    <Composition id="Cenarios" component={Cenarios} durationInFrames={13} fps={30} width={1080} height={1920} />
-    <Still id="Elenco" component={Elenco} width={1080} height={1920} />
+    <Composition id="Cenarios" component={Cenarios} durationInFrames={16} fps={30} width={1080} height={1920} />
+    <Composition id="Elenco" component={Elenco} durationInFrames={2} fps={30} width={1080} height={1920} />
     <Still id="Capa" component={Capa} width={1080} height={1920} defaultProps={capaPadrao} />
+    <Composition id="CapaVariantes" component={CapaVariantes} durationInFrames={8} fps={30} width={1080} height={1920} defaultProps={capaPadrao} />
     <Still id="CapaGame" component={CapaGame} width={1080} height={1920} defaultProps={capaGamePadrao} />
   </>
 );

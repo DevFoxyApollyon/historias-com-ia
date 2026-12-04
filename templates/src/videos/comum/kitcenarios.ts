@@ -157,7 +157,7 @@ export const quarto = (b: Add, m: Mat, o: V3, op: QuartoOpts = {}): Montado => {
   b.add(cyl(o, 1.65, 0.78, -1.8, 0.02, 0.02, 0.38), m("cn|metal", { color: "#3a3a40" }));
   b.add(new THREE.ConeGeometry(0.15, 0.16, 16, 1, true).translate(o[0] + 1.65, o[1] + 1.22, o[2] - 1.8), m("cn|qcupula", { color: "#e8b04a", side: THREE.DoubleSide }));
   b.add(box(o, 0.75, 0.78, -1.75, 1.05, 0.9, -1.68), m("cn|preto", { color: "#141418" }));
-  b.add(placa(o, 0.9, 0.84, -1.679, 0.28, 0.1), brilho("cn|rel" + (op.hora ?? "23:41"), relogioTex(op.hora ?? "23:41"), 1.3));
+  b.add(placa(o, 0.9, 0.84, -1.66, 0.28, 0.1), brilho("cn|rel" + (op.hora ?? "23:41"), relogioTex(op.hora ?? "23:41"), 1.3));
   b.add(cyl(o, 1.3, 0.78, -1.6, 0.05, 0.05, 0.1), m("cn|caneca", { color: "#f0ece4" }));
   // pôster na parede esquerda, tapete, planta no canto
   b.add(placa(o, -2.04, 1.7, -0.5, 0.6, 0.85, Math.PI / 2), m("cn|qpos" + (op.poster ?? ""), { map: posterTex(op.poster ?? "#e0364a") }));
@@ -243,8 +243,8 @@ export const ruaNeon = (b: Add, m: Mat, o: V3, neve = false): Montado => {
   for (const sd of [-1, 1]) for (let z = 8; z > -30; z -= 4.2, i++) {
     const x0 = sd < 0 ? -9 : 4.4, x1 = sd < 0 ? -4.4 : 9, h = 7 + (i * 2.3) % 6;
     b.add(box(o, x0, 0, z - 4.1, x1, h, z), m("cn|fach" + (i % 3), { color: fachada[i % 3] }));
-    const face = sd < 0 ? -4.39 : 4.39, ry = sd < 0 ? Math.PI / 2 : -Math.PI / 2;
-    b.add(placa(o, face, 1.3, z - 2.05, 3.2, 2.0, ry), brilho("cn|vit" + (i % 4), [[2.2, 1.6, 0.9], [1.2, 1.6, 2.2], [2.0, 1.2, 1.6], [1.6, 2.0, 1.4]][i % 4] as [number, number, number]));
+    const face = sd < 0 ? -4.37 : 4.37, ry = sd < 0 ? Math.PI / 2 : -Math.PI / 2;
+    b.add(placa(o, face, 1.3, z - 2.05, 3.2, 2.0, ry), brilho("cn|vit" + (i % 4), [[1.3, 0.95, 0.55], [0.7, 0.95, 1.3], [1.2, 0.7, 0.95], [0.95, 1.2, 0.8]][i % 4] as [number, number, number]));
     b.add(box(o, sd < 0 ? -4.4 : 3.4, 2.4, z - 4.0, sd < 0 ? -3.4 : 4.4, 2.5, z - 0.1), m("cn|toldo" + (i % 3), { color: ["#a8323a", "#2f6a4a", "#2e4a7a"][i % 3] }));
     const c = cores[i % 5];
     b.add(placa(o, sd * 4.0, 4.6, z - 1.0, 0.6, 2.4, 0), brilho("cn|neon" + i % 5, neonTex(c, i % 5), 1.8));
@@ -432,4 +432,139 @@ export const festa = (b: Add, m: Mat, o: V3, cores = ["#ff4a8a", "#4ad8ff", "#ff
     cameras: { aberto: { pos: add(o, [1.6, 1.6, 4.2]), look: add(o, [-0.5, 1.2, -1.5]), fov: 50 }, bolo: { pos: add(o, [0.3, 1.3, 0.2]), look: add(o, [0, 0.95, -2.2]), fov: 36 } } };
 };
 
-export const CENARIOS = { quarto, carro, piscina, ruaNeon, teatro, cozinha, estacao, aviao, praia, terraco, pontoOnibus, festa };
+
+// ---------------- fundos pintados (estilo próprio: 2D pintado dentro do 3D) ----------------
+/** céu pintado à mão: degradê + sol/lua com halo + nuvens de pincelada. Use num plano grande atrás de tudo (MeshBasic). */
+export const ceuTex = (topo: string, base: string, sol = "#fff2c8", nuvem = "rgba(255,240,220,0.55)", seed = 1) => tex(`ceu|${topo}|${base}|${sol}|${seed}`, 1024, 1024, (g, r) => {
+  const gr = g.createLinearGradient(0, 0, 0, 1024); gr.addColorStop(0, topo); gr.addColorStop(1, base); g.fillStyle = gr; g.fillRect(0, 0, 1024, 1024);
+  const sx = 300 + 400 * r(), sy = 520 + 200 * r();
+  const h = g.createRadialGradient(sx, sy, 0, sx, sy, 420); h.addColorStop(0, sol); h.addColorStop(0.12, sol); h.addColorStop(0.13, hexA(sol, 0.55)); h.addColorStop(1, hexA(sol, 0)); g.fillStyle = h; g.fillRect(0, 0, 1024, 1024);
+  g.fillStyle = nuvem;
+  for (let k = 0; k < 7; k++) { // nuvem = fileira de pinceladas ovais
+    const cx = r() * 1024, cy = 150 + r() * 600, n = 6 + Math.floor(r() * 6);
+    for (let i = 0; i < n; i++) { g.beginPath(); g.ellipse(cx + (i - n / 2) * 34 + r() * 20, cy + r() * 18 - Math.sin((i / n) * Math.PI) * 30, 50 + r() * 40, 18 + r() * 14, 0, 0, 7); g.fill(); }
+  }
+  for (let i = 0; i < 2500; i++) { g.fillStyle = r() < 0.5 ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.05)"; g.fillRect(r() * 1024, r() * 1024, 2, 2); } // grão de papel
+});
+/** copa de árvore pintada: muitas folhas pequenas formando um tufo, alpha recortado. cores = [luz, meio, sombra] */
+export const copaTex = (cores: [string, string, string], seed = 1, folhaBordo = true) => tex(`copa|${cores.join()}|${seed}|${folhaBordo}`, 512, 512, (g, r) => {
+  for (const [k, c] of [[1, cores[2]], [0.82, cores[1]], [0.55, cores[0]]] as [number, string][]) {
+    for (let i = 0; i < 900 * k; i++) {
+      const a = r() * Math.PI * 2, d = Math.sqrt(r()) * 220 * k, x = 256 + Math.cos(a) * d * 1.05 - (1 - k) * 40, y = 260 + Math.sin(a) * d * 0.85 - (1 - k) * 60;
+      g.save(); g.translate(x, y); g.rotate(r() * 6.28); g.fillStyle = c;
+      if (folhaBordo) { g.beginPath(); for (let j = 0; j < 10; j++) { const an = (j / 10) * 6.28, rr = j % 2 ? 6 : 13; g.lineTo(Math.cos(an) * rr, Math.sin(an) * rr); } g.fill(); }
+      else { g.beginPath(); g.ellipse(0, 0, 12, 6, 0, 0, 7); g.fill(); }
+      g.restore();
+    }
+  }
+  g.globalCompositeOperation = "source-atop"; g.strokeStyle = "rgba(36,23,38,0.35)"; g.lineWidth = 2;
+  for (let i = 0; i < 60; i++) { const x = 60 + r() * 392, y = 80 + r() * 352; g.beginPath(); g.arc(x, y, 16 + r() * 20, 0.2, 2.2); g.stroke(); } // dobras de tinta
+});
+const folhagens = new Map<string, THREE.Material>();
+/** material de folhagem/recorte pintado: Lambert com alphaTest (borda dura, sem ordenar transparência) */
+export const folhagem = (key: string, t: THREE.Texture) => {
+  let m = folhagens.get(key);
+  if (!m) { m = new THREE.MeshLambertMaterial({ map: t, alphaTest: 0.5, side: THREE.DoubleSide }); folhagens.set(key, m); }
+  return m;
+};
+/** chão pintado: base + pinceladas curtas (grama/terra) + folhas caídas opcionais */
+export const chaoTex = (base: string, risco: string, folhas: string[] = [], seed = 1) => tex(`chao|${base}|${risco}|${folhas.join()}|${seed}`, 512, 512, (g, r) => {
+  g.fillStyle = base; g.fillRect(0, 0, 512, 512);
+  g.strokeStyle = risco; g.lineWidth = 3; g.lineCap = "round";
+  for (let i = 0; i < 1400; i++) { const x = r() * 512, y = r() * 512; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (r() - 0.5) * 8, y - 6 - r() * 10); g.stroke(); }
+  for (let i = 0; i < folhas.length * 70; i++) { const x = r() * 512, y = r() * 512; g.save(); g.translate(x, y); g.rotate(r() * 6.28); g.fillStyle = folhas[i % folhas.length]; g.beginPath(); for (let j = 0; j < 10; j++) { const an = (j / 10) * 6.28, rr = j % 2 ? 5 : 11; g.lineTo(Math.cos(an) * rr, Math.sin(an) * rr); } g.fill(); g.restore(); }
+}, 6, 6);
+/** árvore: tronco + galhos (cilindros) e copa de 3 cartões cruzados pintados (2D no 3D, nunca some de lado) */
+export const arvore = (b: Add, m: Mat, o: V3, x: number, z: number, h = 4, cores: [string, string, string] = ["#ffc040", "#f08a2a", "#c0502a"], seed = 1, tronco = "#5a3a2a") => {
+  const mt = m("cn|tronco" + tronco, { color: tronco });
+  b.add(cyl(o, x, 0, z, 0.16 * h / 4, 0.1 * h / 4, h * 0.62, 10), mt);
+  for (let i = 0; i < 3; i++) { // galhos
+    const a = sorte(seed * 7 + i) * Math.PI * 2, g = new THREE.CylinderGeometry(0.03, 0.06, h * 0.3, 6).translate(0, h * 0.15, 0).rotateZ(0.7).rotateY(a).translate(o[0] + x, o[1] + h * (0.42 + 0.08 * i), o[2] + z);
+    b.add(g, mt);
+  }
+  const t = copaTex(cores, seed), mat = folhagem("copa" + cores.join() + seed, t), S = h * 0.75;
+  for (let i = 0; i < 3; i++) {
+    const g = new THREE.PlaneGeometry(S, S).rotateY((i * Math.PI) / 3 + sorte(seed + i) * 0.3).translate(o[0] + x + (sorte(seed + 3 * i) - 0.5) * 0.3, o[1] + h * 0.78 + i * 0.06, o[2] + z);
+    b.add(g, mat);
+  }
+};
+/** banco de praça */
+const banco = (b: Add, m: Mat, o: V3, x: number, z: number, ry = 0) => {
+  const mad = m("cn|bancomad", { color: "#a8643a" }), fer = m("cn|bancofer", { color: "#2a2a30" });
+  const G = (geo: THREE.BufferGeometry) => geo.rotateY(ry).translate(o[0] + x, o[1], o[2] + z);
+  for (const yy of [0.45, 0.5]) b.add(G(new THREE.BoxGeometry(1.6, 0.04, 0.16).translate(0, yy, yy === 0.45 ? 0.1 : -0.1)), mad);
+  for (const yy of [0.7, 0.85]) b.add(G(new THREE.BoxGeometry(1.6, 0.1, 0.03).translate(0, yy, -0.22)), mad);
+  for (const sx of [-0.7, 0.7]) { b.add(G(new THREE.BoxGeometry(0.05, 0.45, 0.4).translate(sx, 0.225, 0)), fer); b.add(G(new THREE.BoxGeometry(0.05, 0.5, 0.05).translate(sx, 0.7, -0.22)), fer); }
+};
+/** poste de luz antigo (devolve o ponto da lâmpada para o brilho) */
+const poste = (b: Add, m: Mat, o: V3, x: number, z: number): V3 => {
+  const fer = m("cn|postefer", { color: "#24242a" });
+  b.add(cyl(o, x, 0, z, 0.07, 0.05, 3.2, 8), fer);
+  b.add(box(o, x - 0.16, 3.2, z - 0.16, x + 0.16, 3.55, z + 0.16), brilho("cn|lampq", [2.4, 1.9, 1.2]));
+  b.add(new THREE.ConeGeometry(0.26, 0.18, 4).rotateY(Math.PI / 4).translate(o[0] + x, o[1] + 3.64, o[2] + z), fer);
+  return add(o, [x, 3.38, z]);
+};
+
+/** parque de outono: caminho de terra, árvores laranja/amarelas, banco, poste, folhas no chão; céu dourado pintado */
+export const parqueOutono = (b: Add, m: Mat, o: V3): Montado => {
+  b.add(chao(o, 0, -8, 40, 40), m("cn|gramaout", { map: chaoTex("#8a8a3a", "#6a6a2a", ["#e08a2a", "#f0b040", "#c0502a"], 2) }));
+  b.add(chao(o, 0, -8, 2.4, 40, 0.01), m("cn|caminho", { map: chaoTex("#c8a070", "#a88050", ["#f0b040", "#e0702a"], 3) }));
+  b.add(placa(o, 0, 9, -26, 70, 30), brilho("cn|ceuout", ceuTex("#f0a040", "#ffe2a0", "#fff6d8", "rgba(255,236,200,0.5)", 4), 1.0));
+  const cores: [string, string, string][] = [["#ffd050", "#f09a2a", "#c0582a"], ["#ffb040", "#e0702a", "#a8402a"], ["#f8e070", "#e8b030", "#b07a2a"]];
+  let k = 0;
+  for (const sd of [-1, 1]) for (let z = 4; z > -24; z -= 3.2, k++) arvore(b, m, o, sd * (2.6 + sorte(k) * 2.4), z - sorte(k + 9) * 1.5, 4 + sorte(k + 3) * 1.8, cores[k % 3], k + 1);
+  for (let i = 0; i < 6; i++) arvore(b, m, o, -12 + i * 5 + sorte(i) * 2, -20 - sorte(i + 4) * 3, 6, cores[i % 3], 40 + i); // fundo
+  banco(b, m, o, -1.9, -1.5, Math.PI / 2);
+  const lamp = poste(b, m, o, 1.6, -3.5);
+  return {
+    glows: [{ pos: lamp, s: 1.3, col: "rgba(255,210,140,0.75)" }],
+    lugares: { caminho: add(o, [0, 0, 0]), banco: add(o, [-1.85, 0.48, -1.5]), fundo: add(o, [0.2, 0, -6]) },
+    cameras: { caminho: { pos: add(o, [0.4, 1.4, 4.2]), look: add(o, [0, 1.6, -4]), fov: 48 }, banco: { pos: add(o, [0.6, 1.1, 0.6]), look: add(o, [-1.8, 0.9, -1.6]), fov: 46 } },
+  };
+};
+
+/** campo de flores à noite: flores grandes pintadas (cartões), morros, céu azul com nuvens claras e lua */
+export const campoFlores = (b: Add, m: Mat, o: V3, cor = "#4a7ad8"): Montado => {
+  b.add(chao(o, 0, -10, 50, 50), m("cn|gramanoite", { map: chaoTex("#1c2a5a", "#2a3a7a", [], 5) }));
+  b.add(placa(o, 0, 10, -30, 80, 34), brilho("cn|ceunoite", ceuTex("#0c1a4a", "#3a5ab0", "#eaf2ff", "rgba(160,190,255,0.45)", 7), 1.0));
+  const flor = tex("flor|" + cor, 256, 256, (g) => {
+    g.strokeStyle = "#1a3060"; g.lineWidth = 8; g.beginPath(); g.moveTo(128, 256); g.quadraticCurveTo(120, 180, 128, 120); g.stroke();
+    g.fillStyle = "#1e3a70"; g.beginPath(); g.ellipse(100, 200, 30, 10, -0.6, 0, 7); g.fill();
+    for (let i = 0; i < 6; i++) { g.save(); g.translate(128, 90); g.rotate((i / 6) * 6.28); g.fillStyle = cor; g.beginPath(); g.ellipse(0, -36, 22, 36, 0, 0, 7); g.fill(); g.strokeStyle = "rgba(20,30,70,0.6)"; g.lineWidth = 3; g.stroke(); g.restore(); }
+    g.fillStyle = "#f4e8a0"; g.beginPath(); g.arc(128, 90, 18, 0, 7); g.fill();
+  });
+  const fm = folhagem("flor" + cor, flor);
+  for (let i = 0; i < 160; i++) {
+    const x = (sorte(i) - 0.5) * 18, z = 3 - sorte(i + 99) * 20, s = 0.5 + sorte(i + 7) * 0.7;
+    if (Math.abs(x) < 0.8 && z > -3) continue; // deixa o lugar do personagem livre
+    b.add(new THREE.PlaneGeometry(s, s).translate(0, s / 2, 0).rotateY((sorte(i + 3) - 0.5) * 0.8).translate(o[0] + x, o[1], o[2] + z), fm);
+  }
+  const morro = m("cn|morro", { color: "#16224a" });
+  for (let i = 0; i < 5; i++) b.add(new THREE.SphereGeometry(6, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2).scale(1.6, 0.5, 1).translate(o[0] - 20 + i * 10, o[1], o[2] - 22 - (i % 2) * 3), morro);
+  return {
+    glows: [{ pos: add(o, [3, 9, -28]), s: 4, col: "rgba(220,235,255,0.5)" }],
+    lugares: { meio: add(o, [0, 0, 0]), fundo: add(o, [1, 0, -5]) },
+    cameras: { costas: { pos: add(o, [1.0, 1.5, 5.2]), look: add(o, [-0.2, 1.4, -6]), fov: 46 }, baixo: { pos: add(o, [0.5, 0.35, 2.2]), look: add(o, [0, 1.5, -3]), fov: 50 } },
+  };
+};
+
+/** bosque ao pôr do sol: troncos altos escuros, contra-luz laranja forte entre eles, chão de folhas */
+export const bosquePorDoSol = (b: Add, m: Mat, o: V3): Montado => {
+  b.add(chao(o, 0, -10, 50, 50), m("cn|chaobosque", { map: chaoTex("#4a2a1e", "#3a2018", ["#a8502a", "#e07a30"], 6) }));
+  b.add(placa(o, 0, 12, -32, 90, 40), brilho("cn|ceubosque", ceuTex("#ff8a30", "#ffd080", "#fff4d0", "rgba(255,180,120,0.4)", 9), 1.15));
+  const tr = m("cn|troncoesc", { color: "#2a1a1a" });
+  for (let i = 0; i < 46; i++) {
+    const x = (sorte(i) - 0.5) * 30, z = 2 - sorte(i + 50) * 26;
+    if (Math.abs(x) < 1.2 && z > -4) continue;
+    b.add(cyl(o, x, 0, z, 0.18 + sorte(i + 5) * 0.16, 0.14, 16, 8), tr);
+  }
+  const copa = folhagem("copabosque", copaTex(["#ff9a40", "#c0502a", "#3a1a1a"], 12, false));
+  for (let i = 0; i < 18; i++) b.add(new THREE.PlaneGeometry(9, 6).translate(o[0] + (sorte(i + 200) - 0.5) * 30, o[1] + 11 + sorte(i + 3) * 4, o[2] - 4 - sorte(i + 9) * 18), copa);
+  return {
+    glows: [{ pos: add(o, [0, 4, -24]), s: 9, col: "rgba(255,150,70,0.5)" }],
+    lugares: { meio: add(o, [0, 0, 0]), fundo: add(o, [0.5, 0, -5]) },
+    cameras: { frente: { pos: add(o, [0.3, 1.4, 5.4]), look: add(o, [0, 1.8, -4]), fov: 46 }, aberto: { pos: add(o, [1.5, 1.8, 6]), look: add(o, [0, 2.5, -8]), fov: 50 } },
+  };
+};
+
+export const CENARIOS = { quarto, carro, piscina, ruaNeon, teatro, cozinha, estacao, aviao, praia, terraco, pontoOnibus, festa, parqueOutono, campoFlores, bosquePorDoSol };

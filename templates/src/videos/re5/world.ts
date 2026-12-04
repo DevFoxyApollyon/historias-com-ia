@@ -13,7 +13,7 @@ import { NOINK } from "./ink";
 import { Pool, Actor, Fx, FxPlace, stage } from "./cast";
 import { Pen } from "./toon";
 import { SEA as SEA_Y } from "./story";
-import { FPS, SHOTS, camAt, ShotDef, V3, flashAt, alarmAt, heliAt, tankBroken, truckAt, tunnelAt, bellAt, carAt, jetAt, boulderAt, HX, CX, LX, TX, RX, KX, OX, CHX, IX, VX, VOX, BELL, CASTLE, BOOM, CRASH, C3 } from "./story";
+import { FPS, SHOTS, camAt, ShotDef, V3, flashAt, alarmAt, heliAt, tankBroken, truckAt, tunnelAt, bellAt, carAt, jetAt, boulderAt, tintAt, HX, CX, LX, TX, RX, KX, OX, CHX, IX, VX, VOX, BELL, CASTLE, BOOM, CRASH, C3 } from "./story";
 import { fxPuff } from "./toon";
 
 export const loadKit = async (): Promise<Kit> => ({});
@@ -97,7 +97,7 @@ export class World {
   private tank: THREE.Object3D[] = [];
   private truckG = new THREE.Group(); private tunnel = new THREE.Group();
   private carG = new THREE.Group(); private jet = new THREE.Group(); private bell = new THREE.Group();
-  private boulder = new THREE.Group(); private pane: THREE.Mesh | null = null;
+  private boulder = new THREE.Group(); private doorway = new THREE.Group(); private pane: THREE.Mesh | null = null;
   private glows: Glow[] = [];
   private frustum = new THREE.Frustum();
   private m4 = new THREE.Matrix4(); private v = new THREE.Vector3(); private sph = new THREE.Sphere();
@@ -485,6 +485,14 @@ export class World {
     const wNight = new THREE.Mesh(new THREE.PlaneGeometry(2.85, 3.2).rotateY(-Math.PI / 2).translate(HX + 7.97, 2.65, 2.4), glowBasic([0.22, 0.3, 0.55])); R.add(wNight);
     this.pane = new THREE.Mesh(new THREE.PlaneGeometry(2.85, 3.2).rotateY(-Math.PI / 2).translate(HX + 7.95, 2.65, 2.4), new THREE.MeshBasicMaterial({ color: "#a8c0e8", transparent: true, opacity: 0.35, depthWrite: false }));
     this.pane.layers.set(NOINK); R.add(this.pane);
+    // the hall door, seen from the corridor: the Spencer shot is filmed through it (frame within the frame)
+    {
+      const dx = HX + 0.35, dz = 3.25, w = 0.95, h = 2.25, wood = M.darkWood, wall = lam("re5doorwall", () => ({ color: "#4a2a30" }));
+      const bx = (x0: number, y0: number, x1: number, y1: number, m: THREE.Material) => { const g = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, y1 - y0, 0.12), m); g.position.set((x0 + x1) / 2, (y0 + y1) / 2, dz); this.doorway.add(g); };
+      bx(dx - w / 2 - 0.16, 0, dx - w / 2, h + 0.16, wood); bx(dx + w / 2, 0, dx + w / 2 + 0.16, h + 0.16, wood); bx(dx - w / 2 - 0.16, h, dx + w / 2 + 0.16, h + 0.16, wood);
+      bx(dx - 4, 0, dx - w / 2 - 0.16, 6, wall); bx(dx + w / 2 + 0.16, 0, dx + 4, 6, wall); bx(dx - w / 2 - 0.16, h + 0.16, dx + w / 2 + 0.16, 6, wall);
+      R.add(this.doorway);
+    }
     this.glows.push({ pos: [HX + 7.4, 2.65, 2.4], s: 3.5, col: "rgba(140,170,255,0.35)", set: "hall" });
 
   }
@@ -511,7 +519,7 @@ export class World {
     sc.left = -Rr; sc.right = Rr; sc.top = Rr; sc.bottom = -Rr; sc.near = 20; sc.far = 500; sc.updateProjectionMatrix();
     this.sun.shadow.bias = L.bias; this.sun.shadow.normalBias = L.normalBias * (Rr / 12);
     const fl = flashAt(f), al = alarmAt(f);
-    const tint: C3 = s.tint ?? [1, 1, 1];
+    const tint: C3 = tintAt(s, f / FPS);
     const tw: C3 = [tint[0] * (1 + 0.35 * al), tint[1] * (1 - 0.25 * al), tint[2] * (1 - 0.25 * al)];
     const lit: C3 = dawn ? [1.35, 1.02, 0.86] : L.lit, shd: C3 = dawn ? [0.42, 0.36, 0.56] : L.shade;
     TONE.uLitCol.value.set(lit[0] * tw[0] + fl * 1.4, lit[1] * tw[1] + fl * 1.2, lit[2] * tw[2] + fl * 0.9);
@@ -556,6 +564,7 @@ export class World {
     const BO = boulderAt(f);
     this.boulder.visible = BO.vis; this.boulder.position.set(...BO.pos); this.boulder.rotation.set(BO.rot * 0.4, 0, -BO.rot);
     if (this.pane) this.pane.visible = f < Math.round(CRASH * FPS);
+    this.doorway.visible = s.crowd === "spencer";
     const TK = truckAt(f);
     this.truckG.visible = TK.vis; this.truckG.position.set(...TK.pos); this.truckG.rotation.y = TK.yaw;
     this.tunnel.position.z = tunnelAt(f);

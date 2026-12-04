@@ -8,8 +8,9 @@ import {
   Pen, bodyFront, bodySide, KID, fxNote, fxBurst, fxSplash, fxStars, fxCreak, fxRing, fxBlob, fxShadow, fxContact, fxPlank, fxDrum, fxPuff,
   Outfit, Expr, FrontOpts, SideOpts,
 } from "./toon";
-import { FPS, D0, SHOTS, V3, smooth, clamp01, T_SINK, T_WAR, T_NOT, T, BOOM, BLAST, SHOT, CRASH, ROCKET, PUNCH, glide, deviceOn, weskerY, HX, CX, LX, RX, KX, OX, CHX, TX, IX, SX, VX, VOX } from "./story";
+import { FPS, D0, SHOTS, V3, smooth, clamp01, T_SINK, T_WAR, T_NOT, T, BOOM, BLAST, SHOT, CRASH, ROCKET, PUNCH, glide, deviceOn, weskerY, SUBT, Crowd, HX, CX, LX, RX, KX, OX, CHX, TX, IX, SX, VX, VOX } from "./story";
 import { LIGHTS } from "./lights";
+import { particulas, Tipo } from "../comum/clima";
 import { NOINK } from "./ink";
 import { cardShade, blobMaterial, CARD_K } from "./cardshade";
 
@@ -362,6 +363,31 @@ const shardDraw = (p: Pen) => {
 const lie = (out: Stage, cam: CamInfo, who: Who, x: number, z: number, t: number, sc = 1, side = 1) =>
   put(out, cam, who, x, FLOOR + 0.22 * sc, z, { mode: "stand", expr: "dazed" }, t, sc, { roll: side * 1.48 });
 
+/** subtitle index at time t: faces change with every subtitle (CLAUDE.md, kit comum 1) */
+const subAt = (t: number) => { let i = 0; while (i < SUBT.length && SUBT[i] <= t + 0.05) i++; return i; };
+/** expression for this subtitle: cycles through the list from the subtitle at `a` (never the same for 3 subtitles) */
+const ex = (t: number, a: number, ...l: Expr[]): Expr => l[Math.max(0, subAt(t) - subAt(a)) % l.length];
+/** weather in every scene (comum/clima.ts): a box of particles 1.5..5 m in front of the camera */
+const CLIMA: Record<Crowd, [Tipo, number]> = {
+  hook: ["poeira", 40], manor: ["chuva", 70], spencer: ["poeira", 40], fast: ["poeira", 40], window: ["chuva", 60], cliff: ["chuva", 70],
+  dead: ["chuva", 60], africa: ["poeira", 60], sheva: ["poeira", 50], majini: ["poeira", 50], photo: ["poeira", 25], wesker: ["bolhas", 40],
+  uroboros: ["bolhas", 40], jill: ["poeira", 40], free: ["poeira", 40], escape: ["poeira", 50], heli: ["chuva", 60], volcano: ["luzinhas", 30],
+  rescue: ["luzinhas", 30], facts: ["poeira", 50], duo: ["poeira", 25], punch: ["luzinhas", 30], lesson: ["poeira", 50], end: ["poeira", 30],
+};
+const UP = new THREE.Vector3(0, 1, 0), FWD = new THREE.Vector3();
+const clima = (out: Stage, crowd: Crowd, t: number, cam: CamInfo) => {
+  let [tipo, n] = CLIMA[crowd];
+  // the weather follows the feeling (kit comum 12: climaNoTempo)
+  let tt = t;
+  if (crowd === "dead" && t > T.notbelieve) tt = T.notbelieve + (t - T.notbelieve) * 0.25;   // rain in slow motion: he doesn't believe it
+  if (crowd === "window" && t > CRASH) n = 110;                                                  // the storm comes in through the broken glass
+  if (crowd === "volcano" && t > ROCKET) n = Math.round(30 + 50 * clamp01((t - ROCKET) / 1.5));  // embers after the rockets
+  if (crowd === "free" && t > T.off) n = 15;                                                     // calm once the light is off
+  FWD.crossVectors(UP, cam.right).normalize();
+  const c = cam.pos.clone().addScaledVector(FWD, 3.2), sm = tipo === "chuva" ? 3.5 : 2.4;
+  for (const f of particulas(tipo, tt, { x: [c.x - sm, c.x + sm], y: [c.y - 2.2, c.y + 1.8], z: [c.z - sm, c.z + sm] }, n, 7)) out.fx.push(f as FxPlace);
+};
+
 /** everything with a face in shot `id` at time t */
 export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   const out: Stage = { places: [], fx: [] };
@@ -378,7 +404,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   };
   switch (s.crowd) {
     case "hook": {
-      put(out, cam, jill, LX, FLOOR, -0.5, { mode: "stand", expr: "neutral", blink: 0.4 }, t);
+      put(out, cam, jill, LX, FLOOR, -0.5, { mode: "stand", expr: ex(t, 0, "sleepy", "dazed", "sad"), blink: 0.4 }, t);
       dev(LX, 1.2, -0.45, 1, deviceOn(t));
       break;
     }
@@ -386,38 +412,41 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     case "spencer": {
       const k = u(T.inside, T.inside + 1.6);
       put(out, cam, spencer, HX, 0.05, -2.6, { mode: "sit", expr: "dazed", headTilt: 14, blink: 1 }, t, 0.95);
-      put(out, cam, wesker, HX + 1.0, FLOOR, -3.6, { mode: "stand", expr: t > T.killer ? "grin" : "neutral" }, t);
+      put(out, cam, wesker, HX + 1.0, FLOOR, -3.6, { mode: "stand", expr: ex(t, T.inside, "neutral", "stern", "grin") }, t);
       put(out, cam, chris06, HX - 1.4, FLOOR, 1.6 - 0.6 * k, { mode: k < 1 ? "march" : "stand", phase: ph(1.5), expr: "stern", prop: "pistol", back: true }, t);
       put(out, cam, jill06, HX - 0.4, FLOOR, 1.9 - 0.6 * k, { mode: k < 1 ? "march" : "stand", phase: ph(1.5, 0.3), expr: "stern", prop: "pistol", back: true }, t, 0.95);
       break;
     }
     case "fast": {
-      const hop = Math.floor((t - T.fast) * 2.2), xs = [0.6, -0.8, 1.6, -0.2, 1.0, -1.2, 0.4, 1.4];
+      // close on Chris; Wesker blinks from place to place behind him
+      const hop = Math.floor((t - T.fast) * 2.2), xs = [0.9, -1.0, 1.5, -0.4, 1.1, -1.3, 0.5, 1.4];
       const x = xs[hop % xs.length], prev = xs[(hop + xs.length - 1) % xs.length];
-      put(out, cam, wesker, HX + x, FLOOR, -1.6, { mode: "stand", expr: "grin" }, t);
-      if ((t - T.fast) * 2.2 - hop < 0.35) out.fx.push({ key: "streak", cw: 512, ch: 256, draw: streakDraw, x: HX + (x + prev) / 2, y: 1.2, z: -1.6, w: Math.abs(x - prev) + 0.4, h: 0.9 });
-      put(out, cam, chris06, HX - 1.0, FLOOR, 1.2, { mode: "stand", expr: t > T.cant ? "pained" : "shock", prop: "pistol", facing: 1 }, t);
-      if (t > T.cant) put(out, cam, jill06, HX - 2.2, FLOOR, 0.4, { mode: "stand", expr: "stern", facing: 1 }, t, 0.95);
+      put(out, cam, wesker, HX + x, FLOOR, -2.4, { mode: "stand", expr: ex(t, T.fast, "grin", "laugh", "grin", "stern") }, t);
+      if ((t - T.fast) * 2.2 - hop < 0.35) out.fx.push({ key: "streak", cw: 512, ch: 256, draw: streakDraw, x: HX + (x + prev) / 2, y: 1.2, z: -2.4, w: Math.abs(x - prev) + 0.4, h: 0.9 });
+      put(out, cam, chris06, HX - 0.3, FLOOR, 1.2, { mode: "stand", expr: ex(t, T.fast, "shock", "sweat", "pained", "worried"), prop: "pistol" }, t);
+      if (t > T.cant) put(out, cam, jill06, HX - 1.5, FLOOR, 0.2, { mode: "stand", expr: "determined", facing: 1 }, t, 0.95);
       break;
     }
     case "window": {
       const k = glide(u(T.tackle + 0.2, CRASH)), out2 = t > CRASH + 0.15;
       if (!out2) {
         put(out, cam, wesker, HX + 4.8 + 2.2 * k, FLOOR + 0.4 * k, 2.4, { mode: "stand", expr: k > 0.3 ? "shock" : "grin" }, t);
-        put(out, cam, jill06, HX + 3.6 + 2.6 * k, FLOOR + 0.5 * k, 2.6, { mode: k > 0 ? "fall" : "march", phase: ph(2), expr: "stern" }, t, 0.95, { roll: -0.5 * k });
+        put(out, cam, jill06, HX + 3.6 + 2.6 * k, FLOOR + 0.5 * k, 2.6, { mode: k > 0 ? "fall" : "march", phase: ph(2), expr: "determined" }, t, 0.95, { roll: -0.5 * k });
       }
       if (t > CRASH - 0.1 && t < CRASH + 1.2) { const kk = q(clamp01((t - CRASH + 0.1) / 1.3), 8);
         out.fx.push({ key: "shards", cw: 512, ch: 512, draw: shardDraw, x: HX + 7.5 + 2 * kk, y: 2.6 - 0.8 * kk, z: 2.4, w: 2.6 + 2 * kk, h: 2.6 + 2 * kk }); }
-      put(out, cam, chris06, HX - 0.4, FLOOR, 3.4, { mode: "stand", expr: t > CRASH ? "shock" : "stern", facing: 1, prop: "pistol" }, t);
+      put(out, cam, chris06, HX - 0.4, FLOOR, 3.4, { mode: "stand", expr: ex(t, T.tackle, "stern", "shock", "surprised"), facing: 1, prop: "pistol" }, t);
       break;
     }
-    case "dead":
-      put(out, cam, chris06, HX + 6.2, FLOOR, 2.6, { mode: "stand", back: true }, t);
+    case "dead": {
+      const turn = t > T.notbelieve;
+      put(out, cam, chris06, HX + 6.2, FLOOR, 2.6, { mode: "stand", back: !turn, expr: ex(t, T.notbelieve, "sad", "determined") }, t);
       break;
+    }
     case "sheva": {
       const k = u(T.beside, T.sheva);
-      put(out, cam, chris, V - 0.45, FLOOR, 4.4, { mode: "stand", expr: "stern", prop: "pistol" }, t);
-      put(out, cam, sheva, V + 1.6 - 0.65 * glide(k), FLOOR, 4.5, { mode: k < 1 ? "march" : "stand", phase: ph(1.6), expr: t > T.sheva ? "smile_closed" : "neutral", prop: "pistol", facing: -1 }, t, 0.93);
+      put(out, cam, chris, V - 0.45, FLOOR, 4.4, { mode: "stand", expr: ex(t, T.beside, "stern", "determined", "smile"), prop: "pistol" }, t);
+      put(out, cam, sheva, V + 1.6 - 0.65 * glide(k), FLOOR, 4.5, { mode: k < 1 ? "march" : "stand", phase: ph(1.6), expr: ex(t, T.beside, "neutral", "smile_closed", "determined"), prop: "pistol", facing: -1 }, t, 0.93);
       break;
     }
     case "majini": {
@@ -437,49 +466,49 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       out.fx.push({ key: "folder", cw: 500, ch: 400, draw: folderDraw, x: OX + 0.05, y: 0.81, z: -0.9, w: 0.75, h: 0.6, flat: true, rot: 0.04 });
       break;
     case "wesker":
-      put(out, cam, wesker, LX - 0.55, FLOOR, -1.4, { mode: "stand", expr: t > T.company ? "grin" : "neutral" }, t);
-      put(out, cam, excella, LX + 0.7, FLOOR, -1.2, { mode: "stand", expr: "smile_closed", facing: -1 }, t, 0.95);
+      put(out, cam, wesker, LX - 0.55, FLOOR, -1.4, { mode: "stand", expr: ex(t, T.wesker, "neutral", "grin", "stern", "laugh") }, t);
+      put(out, cam, excella, LX + 0.7, FLOOR, -1.2, { mode: "stand", expr: ex(t, T.wesker, "smile_closed", "shy", "smile"), facing: -1 }, t, 0.95);
       break;
     case "uroboros": {
       const k = q(glide(u(T.uroboros - 0.3, T.world + 1.0)), 10);
-      out.fx.push({ key: `vial|${k}`, cw: 512, ch: 512, draw: vialDraw(k), x: LX + 3.6, y: 1.3, z: -4.0, w: 0.5, h: 0.5 });
-      put(out, cam, wesker, LX + 3.3, FLOOR, -6.2, { mode: "stand", expr: "grin" }, t);
+      out.fx.push({ key: `vial|${k}`, cw: 512, ch: 512, draw: vialDraw(k), x: LX + 3.6, y: 1.42, z: -3.45, w: 0.62, h: 0.62 });
+      put(out, cam, wesker, LX + 3.3, FLOOR, -6.2, { mode: "stand", expr: ex(t, T.plan, "grin", "determined", "laugh") }, t);
       break;
     }
     case "jill": {
       const on = deviceOn(t), fight = t > T.fight;
-      put(out, cam, jill, LX, FLOOR, -1.0, { mode: "stand", expr: fight ? "stern" : "neutral", blink: fight ? undefined : 0.4, facing: fight ? -1 : 0 }, t);
+      put(out, cam, jill, LX, FLOOR, -1.0, { mode: "stand", expr: ex(t, T.jill, "sleepy", "dazed", "annoyed", "stern"), blink: fight ? undefined : 0.4, facing: fight ? -1 : 0 }, t);
       dev(LX, 1.2, -0.95, 1, on);
       if (fight) {
-        put(out, cam, chris, LX - 1.5, FLOOR, 0.6, { mode: "stand", expr: "worried", facing: 1 }, t);
-        put(out, cam, sheva, LX - 2.4, FLOOR, -0.2, { mode: "stand", expr: "worried", facing: 1 }, t, 0.93);
+        put(out, cam, chris, LX - 1.5, FLOOR, 0.6, { mode: "stand", expr: ex(t, T.fight, "worried", "sweat", "determined"), facing: 1 }, t);
+        put(out, cam, sheva, LX - 2.4, FLOOR, -0.2, { mode: "stand", expr: ex(t, T.fight, "surprised", "worried", "nervous"), facing: 1 }, t, 0.93);
       }
       break;
     }
     case "free": {
       const weak = t > T.weak, go = t > T.stay + 1.2;
-      put(out, cam, jill, LX, weak ? 0.05 : FLOOR, -1.0, { mode: weak ? "sit" : "stand", expr: t < T.off ? "pained" : weak ? "sad" : "dazed", wave: t > T.stay && t < T.stay + 2 ? 0.6 : undefined }, t);
+      put(out, cam, jill, LX, weak ? 0.05 : FLOOR, -1.0, { mode: weak ? "sit" : "stand", expr: t < T.off ? "pained" : ex(t, T.off, "dazed", "cry", "sad", "relief", "determined"), wave: t > T.stay && t < T.stay + 2 ? 0.6 : undefined, facing: 0 }, t);
       if (t < T.off) dev(LX + 0.55, 1.25, -0.6, 1, true);
       else out.fx.push({ key: "dev|false", cw: 256, ch: 256, draw: deviceDraw(false), x: LX + 0.7, y: 0.02, z: -0.4, w: 0.26, h: 0.26, flat: true, rot: 0.4 });
       burst(out, "pull", t - T.pull, LX + 0.2, 1.2, -0.7, 1.4, "#ff6a4a", 0.35);
-      if (!go) put(out, cam, chris, LX + 0.7, FLOOR, -0.4, { mode: "stand", expr: t < T.off ? "stern" : "relief", facing: -1 }, t);
+      if (!go) put(out, cam, chris, LX + 0.7, FLOOR, -0.4, { mode: "stand", expr: t < T.off ? "determined" : ex(t, T.off, "relief", "worried", "sad"), facing: -1 }, t);
       else put(out, cam, chris, LX + 0.9 + 0.6 * (t - T.stay - 1.2), FLOOR, -0.4 - 2.4 * (t - T.stay - 1.2), { mode: "march", phase: ph(2), back: true }, t);
-      if (!go) put(out, cam, sheva, LX - 1.2, FLOOR, -0.4, { mode: "stand", expr: "worried", facing: 1 }, t, 0.93);
+      if (!go) put(out, cam, sheva, LX - 1.2, FLOOR, -0.4, { mode: "stand", expr: ex(t, T.pull, "worried", "relief", "smile_closed"), facing: 1 }, t, 0.93);
       else put(out, cam, sheva, LX - 0.2 + 0.6 * (t - T.stay - 1.2), FLOOR, -0.6 - 2.4 * (t - T.stay - 1.2), { mode: "march", phase: ph(2, 0.4), back: true }, t, 0.93);
       break;
     }
     case "escape": {
       const z = -10 + 1.6 * (t - T.dlc);
-      put(out, cam, jill, CX - 0.35, FLOOR, Math.min(-1.2, z), { mode: "march", phase: ph(2.2), expr: "stern", prop: "pistol" }, t);
-      put(out, cam, josh, CX + 0.45, FLOOR, Math.min(-1.0, z + 0.4), { mode: "march", phase: ph(2.2, 0.5), expr: "stern", prop: "pistol" }, t);
+      put(out, cam, jill, CX - 0.35, FLOOR, Math.min(-1.2, z), { mode: "march", phase: ph(2.2), expr: ex(t, T.dlc, "determined", "stern", "sweat"), prop: "pistol" }, t);
+      put(out, cam, josh, CX + 0.45, FLOOR, Math.min(-1.0, z + 0.4), { mode: "march", phase: ph(2.2, 0.5), expr: ex(t, T.dlc, "stern", "sweat", "determined"), prop: "pistol" }, t);
       mj.slice(0, 5).forEach((w, i) => put(out, cam, w, CX - 0.8 + 0.4 * i, FLOOR, Math.min(-1.2, z) - 3.5 - 1.4 * i, { mode: "march", phase: ph(1.6, i * 0.2), expr: "zombie", prop: "claws" }, t));
       break;
     }
     case "volcano": {
       const sunk = t > T.sinks;
-      put(out, cam, chris, VOX - 1.0, FLOOR, 2.6, { mode: "stand", expr: "stern", prop: "launcher", back: !sunk, facing: 1 }, t);
-      put(out, cam, sheva, VOX + 0.9, FLOOR, 2.8, { mode: "stand", expr: "stern", prop: "launcher", back: !sunk, facing: -1 }, t, 0.93);
-      put(out, cam, wesker, VOX, weskerY(t), -14, { mode: "stand", expr: t > ROCKET ? "pained" : "stern" }, t, 1.3, { roll: 0.0001 });
+      put(out, cam, chris, VOX - 1.0, FLOOR, 2.6, { mode: "stand", expr: ex(t, T.volcano, "determined", "stern", "shock"), prop: "launcher", back: !sunk, facing: 1 }, t);
+      put(out, cam, sheva, VOX + 0.9, FLOOR, 2.8, { mode: "stand", expr: ex(t, T.volcano, "stern", "determined", "surprised"), prop: "launcher", back: !sunk, facing: -1 }, t, 0.93);
+      put(out, cam, wesker, VOX, weskerY(t), -14, { mode: "stand", expr: t > ROCKET ? ex(t, ROCKET, "pained", "shock") : "annoyed" }, t, 1.3, { roll: 0.0001 });
       if (t > ROCKET - 0.6 && t < ROCKET) { const k = (t - ROCKET + 0.6) / 0.6;
         for (const sx of [-1, 0.9]) glow(out, "rgba(255,210,120,1)", VOX + sx * (1 - k), 1.4 - 6 * k, 2.4 - 16 * k, 0.7, 1); }
       burst(out, "rk", t - ROCKET, VOX, -3.6, -13.6, 5, "#ffb03a", 0.7);
@@ -492,8 +521,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       break;
     case "punch": {
       const swing = glide(u(PUNCH - 0.45, PUNCH));
-      put(out, cam, chris, VOX - 0.6 + 0.5 * swing, FLOOR, -1.2, { mode: "stand", expr: t > PUNCH - 0.5 ? "stern" : "nervous", facing: 1, prop: ["hammer", 1 - swing] }, t);
-      put(out, cam, sheva, VOX - 2.0, FLOOR, 0.6, { mode: "stand", expr: t > PUNCH ? "shock" : "worried", facing: 1 }, t, 0.93);
+      put(out, cam, chris, VOX - 0.6 + 0.5 * swing, FLOOR, -1.2, { mode: "stand", expr: ex(t, T.ah, "nervous", "sweat", "determined", "stern"), facing: 1, prop: ["hammer", 1 - swing] }, t);
+      put(out, cam, sheva, VOX - 2.0, FLOOR, 0.6, { mode: "stand", expr: ex(t, T.ah, "worried", "surprised", "shock"), facing: 1 }, t, 0.93);
       burst(out, "punch", t - PUNCH, VOX + 0.2, 1.5, -1.0, 1.6, "#ffe08a", 0.3);
       break;
     }
@@ -506,6 +535,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       out.fx.push({ key: "dev|false", cw: 256, ch: 256, draw: deviceDraw(false), x: V + 0.9, y: 0.04, z: 15.6, w: 0.26, h: 0.26, flat: true, rot: 0.4 });
       break;
   }
+  clima(out, s.crowd, t, cam);
   return out;
 };
 export { FPS, T_WAR, T_NOT, smooth, clamp01 };

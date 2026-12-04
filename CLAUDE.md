@@ -34,6 +34,26 @@
 - Partir de `templates/src/videos/pisa/` (2D em 3D) e copiar para `templates/src/videos/<nome>/`. Guia do estilo: `referencias/estudo-estilo/STYLE_BIBLE.md`.
 - O 2D puro em SVG (`videos/lovely/`) fica só como versão rápida, se o usuário pedir.
 
+### Kit compartilhado (`templates/src/videos/comum/`) — usar em todo vídeo novo
+Confira tudo na folha `Elenco` (`npx remotion still src/index.ts Elenco ../out/elenco.png`, dentro de `templates/`).
+1. **Expressões a cada fala:** `comum/toon.ts` substitui o `toon.ts` copiado (mesma API). O rosto troca junto com a legenda;
+   nunca a mesma expressão por mais de 2 legendas. Novas: `blush`, `shy`, `love` (brilho), `cry` (lágrima), `surprised`,
+   `sweat` (gota), `annoyed` (marca de raiva), `sleepy`, `determined`.
+2. **Enquadramento variado:** `comum/enquadra.ts` → `plano("close" | "rosto" | "meio" | "pernas" | "baixo" | "aberto" | "ombro" | "detalhe", pés, ângulo)`.
+   No máximo 2 planos abertos seguidos e um close/rosto/detalhe a cada 3 frases (`conferePlanos`). Fora do plano aberto,
+   o personagem ocupa pelo menos 1/4 da altura da tela.
+3. **Uma cor por cena:** `comum/clima.ts` → `PALETAS` (noite_azul, neon_roxo, piscina_ciano, teatro_vermelho, carro_noite,
+   amanhecer_rosa, tarde_dourada, cozinha_creme, neve_lilas). A cor muda com o momento da história; duas cenas seguidas
+   nunca com a mesma paleta (`conferePaletas`). O `destaque` da paleta vira a cor da capa e do banner.
+4. **Telas e objetos em close:** `comum/telas.ts` → `celular(g, chat | bloqueio | mapa | passagem | tocando)` e `ingresso`.
+   Toda virada da história que passa por um objeto (mensagem, ligação perdida, localização, passagem, ingresso) ganha um
+   plano `detalhe` com a tela. Sem logo de app real.
+5. **O casal se toca:** poses `reach` (dar a mão: um com `reach: 1`, o outro com `reach: -1`, ~0.55 m de distância),
+   `hug` (braço no ombro; quem abraça fica um pouco atrás) e `give` (entregar `ticket`, `phone` ou `flower`).
+   Pelo menos uma cena de contato por vídeo de música.
+6. **Clima em toda cena:** `particulas("neve" | "chuva" | "bolhas" | "luzinhas" | "poeira" | "petalas" | "notas", t, área)`
+   no `stage()` do `cast.ts`. Nenhuma cena sem pelo menos um tipo.
+
 ## Personagens: dois tipos de história
 Cada roteiro diz no topo se é **música** (`roteiros/musica/`) ou **games** (`roteiros/games/`).
 

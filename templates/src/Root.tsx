@@ -3,6 +3,7 @@ import { Composition, Still } from "remotion";
 import { Capa, capaPadrao } from "./videos/capa/Capa";
 import { CapaGame, capaGamePadrao } from "./videos/capa/CapaGame";
 import { BannerDemo } from "./videos/comum/Banner";
+import { Elenco } from "./videos/comum/Elenco";
 import { PisaShort, PISA_FRAMES } from "./videos/pisa/Pisa";
 import { BridgeShort, BRIDGE_FRAMES } from "./videos/bridge/Bridge";
 import { RE1, RE1Audio, RE1_FRAMES } from "./videos/re1/RE1";
@@ -48,6 +49,7 @@ export const Root: React.FC = () => (
     <Composition id="Dumont3D" component={DumontShort} durationInFrames={DUMONT_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="BridgeShort" component={BridgeShort} durationInFrames={BRIDGE_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="BannerDemo" component={BannerDemo} durationInFrames={120} fps={30} width={1080} height={1920} />
+    <Still id="Elenco" component={Elenco} width={1080} height={1920} />
     <Still id="Capa" component={Capa} width={1080} height={1920} defaultProps={capaPadrao} />
     <Still id="CapaGame" component={CapaGame} width={1080} height={1920} defaultProps={capaGamePadrao} />
   </>

@@ -34,12 +34,22 @@
 - Partir de `templates/src/videos/pisa/` (2D em 3D) e copiar para `templates/src/videos/<nome>/`. Guia do estilo: `referencias/estudo-estilo/STYLE_BIBLE.md`.
 - O 2D puro em SVG (`videos/lovely/`) fica só como versão rápida, se o usuário pedir.
 
-## Personagens fixos (sempre os mesmos em todos os vídeos)
+## Personagens: dois tipos de história
+Cada roteiro diz no topo se é **música** (`roteiros/musica/`) ou **games** (`roteiros/games/`).
+
+### História de música: personagens fixos (sempre os mesmos)
 - **O garoto:** moletom preto com capuz e fone de ouvido **azul** no pescoço.
 - **A garota:** cabelo **preto**, meio grande (passando dos ombros).
 - Só muda a roupa por cima quando a cena pede (cachecol, casaco na neve), nunca o moletom preto, o fone azul nem o cabelo preto.
 - **Outros personagens** (um segundo garoto, outra garota, figurantes): roupa e estilo livres, escolhidos por história,
   mas sempre bem diferentes dos dois principais (nada de moletom preto, fone azul nem cabelo preto meio grande).
+
+### História de games: roupas copiadas do jogo
+- Os bonecos usam a **roupa, as cores e o cabelo do personagem do jogo** (ex.: jaqueta, colete, uniforme, arma na mão),
+  sempre no traço do canal (boneco 2D chapado, contorno preto). Não usar o casal fixo da música.
+- Nada de logos nem arte oficial do jogo copiada; o visual é desenhado por nós.
+- Figurantes e inimigos também seguem o visual do jogo.
+
 ## Marca
 - **Não usar @FoxFrame** (nem nenhuma outra marca de canal) em vídeos, textos ou arquivos deste repositório.
 

@@ -78,6 +78,12 @@ Respeitando as regras de conteúdo acima, a narração segue este ritmo:
 9. **Final em eco**: a última cena repete o objeto ou a frase do gancho, agora com outro sentido.
 10. Sem CTA de outro canal; fechar com a frase que toque quem assiste.
 
+## Banner e capa: obrigatórios em TODO vídeo
+- **Banner no vídeo:** `<Banner>` (`templates/src/videos/comum/Banner.tsx`) desce no topo quando a música (ou o jogo) entra na história,
+  dentro de um `<Sequence>` de ~4 s. Música: faixa, artista, "Álbum (ano)". Games: jogo, estúdio, "plataforma (ano)".
+  Quadradinho = quadro do próprio vídeo (nada de capa de álbum nem logo). Ver o visual: composição `BannerDemo`.
+- **Capa:** `out/<nome>/capa.png` (seção abaixo). Vídeo sem banner ou sem capa não está entregue.
+
 ## Capa (thumbnail)
 - Toda entrega tem `out/<nome>/capa.png` no estilo player de música: Still `Capa` (`templates/src/videos/capa/Capa.tsx`).
 - Arte = um quadro do próprio vídeo **sem legenda** (nada de capa de álbum nem logo de app); vai em `templates/public/<nome>/`.

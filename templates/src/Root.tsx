@@ -1,6 +1,7 @@
 import React from "react";
 import { Composition, Still } from "remotion";
 import { Capa, capaPadrao } from "./videos/capa/Capa";
+import { CapaGame, capaGamePadrao } from "./videos/capa/CapaGame";
 import { BannerDemo } from "./videos/comum/Banner";
 import { PisaShort, PISA_FRAMES } from "./videos/pisa/Pisa";
 import { BridgeShort, BRIDGE_FRAMES } from "./videos/bridge/Bridge";
@@ -10,6 +11,7 @@ import { RE2, RE2Audio, RE2_FRAMES } from "./videos/re2/RE2";
 import { RE3, RE3Audio, RE3_FRAMES } from "./videos/re3/RE3";
 import { RECV, RECVAudio, RECV_FRAMES } from "./videos/recv/RECV";
 import { RE4, RE4Audio, RE4_FRAMES } from "./videos/re4/RE4";
+import { RE5, RE5Audio, RE5_FRAMES } from "./videos/re5/RE5";
 import { EOB, EOBAudio, EOB_FRAMES } from "./videos/eob/EOB";
 import { TekIt, TekItAudio, TEKIT_FRAMES } from "./videos/tekit/TekIt";
 import { LovelyM, LovelyMAudio, LOVELYM_FRAMES } from "./videos/lovelym/LovelyM";
@@ -27,6 +29,8 @@ export const Root: React.FC = () => (
     <Composition id="RECVAudio" component={RECVAudio} durationInFrames={RECV_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ musica: false, musicStart: 0, musicFile: "musica.mp3" }} />
     <Composition id="RE4" component={RE4} durationInFrames={RE4_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="RE4Audio" component={RE4Audio} durationInFrames={RE4_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ musica: false, musicStart: 0, musicFile: "musica.mp3" }} />
+    <Composition id="RE5" component={RE5} durationInFrames={RE5_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="RE5Audio" component={RE5Audio} durationInFrames={RE5_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ musica: false, musicStart: 0, musicFile: "musica.mp3" }} />
     <Composition id="TekIt" component={TekIt} durationInFrames={TEKIT_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="TekItAudio" component={TekItAudio} durationInFrames={TEKIT_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ musica: false, musicStart: 0, musicFile: "musica.mp3" }} />
     <Composition id="EOB" component={EOB} durationInFrames={EOB_FRAMES} fps={30} width={1080} height={1920} />
@@ -45,5 +49,6 @@ export const Root: React.FC = () => (
     <Composition id="BridgeShort" component={BridgeShort} durationInFrames={BRIDGE_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="BannerDemo" component={BannerDemo} durationInFrames={120} fps={30} width={1080} height={1920} />
     <Still id="Capa" component={Capa} width={1080} height={1920} defaultProps={capaPadrao} />
+    <Still id="CapaGame" component={CapaGame} width={1080} height={1920} defaultProps={capaGamePadrao} />
   </>
 );

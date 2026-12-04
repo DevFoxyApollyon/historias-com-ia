@@ -82,10 +82,15 @@ Respeitando as regras de conteúdo acima, a narração segue este ritmo:
 - **Banner no vídeo:** `<Banner>` (`templates/src/videos/comum/Banner.tsx`) desce no topo quando a música (ou o jogo) entra na história,
   dentro de um `<Sequence>` de ~4 s. Música: faixa, artista, "Álbum (ano)". Games: jogo, estúdio, "plataforma (ano)".
   Quadradinho = quadro do próprio vídeo (nada de capa de álbum nem logo). Ver o visual: composição `BannerDemo`.
+  Games usam `tipo="games"` (ícone de controle no lugar da nota musical).
 - **Capa:** `out/<nome>/capa.png` (seção abaixo). Vídeo sem banner ou sem capa não está entregue.
 
 ## Capa (thumbnail)
-- Toda entrega tem `out/<nome>/capa.png` no estilo player de música: Still `Capa` (`templates/src/videos/capa/Capa.tsx`).
+- **Música:** `out/<nome>/capa.png` no estilo player de música: Still `Capa` (`templates/src/videos/capa/Capa.tsx`).
+- **Games:** estilo tela de título do jogo: Still `CapaGame` (`templates/src/videos/capa/CapaGame.tsx`): arte em tela cheia,
+  nome do jogo grande, "A HISTÓRIA", "PRESS START" e selo plataforma · ano. Props: `imagem`, `titulo`, `subtitulo?`, `plataforma`, `ano`, `cor`, `foco`.
+  Render: `npx remotion still src/index.ts CapaGame ../out/<nome>/capa.png --props=public/<nome>/capa.json`.
+- Para tirar a arte sem legenda, renderize um quadro do vídeo com `--props='{"semTexto":true}'`.
 - Arte = um quadro do próprio vídeo **sem legenda** (nada de capa de álbum nem logo de app); vai em `templates/public/<nome>/`.
 - Props em `templates/public/<nome>/capa.json`: `imagem`, `titulo`, `artista`, `cor` (tirada da arte), `atual`, `total`, `progresso`, `foco`.
 - Render: `npx remotion still src/index.ts Capa ../out/<nome>/capa.png --props=public/<nome>/capa.json` (dentro de `templates/`).

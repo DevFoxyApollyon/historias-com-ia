@@ -12,9 +12,10 @@ export type BannerProps = {
   imagem?: string; // quadro do próprio vídeo em public/ (nada de capa de álbum nem logo)
   cor?: string; // cor do quadradinho se não houver imagem
   duracao?: number; // em frames; some sozinho no fim
+  tipo?: "musica" | "games"; // ícone do canto: nota musical (música) ou controle (games)
 };
 
-export const Banner: React.FC<BannerProps> = ({ titulo, subtitulo, detalhe, imagem, cor = "#222", duracao = 120 }) => {
+export const Banner: React.FC<BannerProps> = ({ titulo, subtitulo, detalhe, imagem, cor = "#222", duracao = 120, tipo = "musica" }) => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
   const entra = spring({ frame: f, fps, config: { damping: 16, stiffness: 140 } });
@@ -41,11 +42,19 @@ export const Banner: React.FC<BannerProps> = ({ titulo, subtitulo, detalhe, imag
           <div style={{ fontSize: 32, fontWeight: 500, color: "#333" }}>{subtitulo}</div>
           {detalhe ? <div style={{ fontSize: 26, color: "#777" }}>{detalhe}</div> : null}
         </div>
-        <svg width="44" height="44" viewBox="0 0 24 24" style={{ alignSelf: "flex-start", marginTop: 26 }}>
-          <path d="M10 17V6l8-2v11" stroke="#111" strokeWidth="2" fill="none" />
-          <circle cx="8" cy="17" r="2.4" fill="#111" />
-          <circle cx="16" cy="15" r="2.4" fill="#111" />
-        </svg>
+        {tipo === "games" ? (
+          <svg width="52" height="52" viewBox="0 0 24 24" style={{ alignSelf: "flex-start", marginTop: 22 }}>
+            <path d="M7 7h10a5 5 0 0 1 4.9 6l-.7 3.4a2.3 2.3 0 0 1-4 1L15 15.5H9l-2.2 1.9a2.3 2.3 0 0 1-4-1L2.1 13A5 5 0 0 1 7 7z" fill="#111" />
+            <path d="M7 9.6v3.2M5.4 11.2h3.2" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" />
+            <circle cx="16.2" cy="10.4" r="1" fill="#fff" /><circle cx="18" cy="12.2" r="1" fill="#fff" />
+          </svg>
+        ) : (
+          <svg width="44" height="44" viewBox="0 0 24 24" style={{ alignSelf: "flex-start", marginTop: 26 }}>
+            <path d="M10 17V6l8-2v11" stroke="#111" strokeWidth="2" fill="none" />
+            <circle cx="8" cy="17" r="2.4" fill="#111" />
+            <circle cx="16" cy="15" r="2.4" fill="#111" />
+          </svg>
+        )}
       </div>
     </AbsoluteFill>
   );

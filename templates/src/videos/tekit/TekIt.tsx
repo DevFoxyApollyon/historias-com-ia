@@ -8,7 +8,8 @@
 // Place changes crossfade by stacking a second canvas for the fade frames; the hook ends on a 4-frame white flash.
 import React, { useEffect, useMemo, useState } from "react";
 import * as THREE from "three";
-import { AbsoluteFill, Audio, continueRender, delayRender, getInputProps, interpolate, staticFile, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Audio, continueRender, delayRender, getInputProps, interpolate, Sequence, staticFile, useCurrentFrame } from "remotion";
+import { Banner } from "../comum/Banner";
 import { ThreeCanvas } from "@remotion/three";
 import { useFrame, useThree } from "@react-three/fiber";
 import { BlendFunction, BloomEffect, EffectComposer, EffectPass, RenderPass, ToneMappingEffect, ToneMappingMode } from "postprocessing";
@@ -133,6 +134,12 @@ export const TekIt: React.FC = () => {
       <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 45%, rgba(0,0,0,0.55) 100%)" }} />
       {fl > 0 && <AbsoluteFill style={{ background: "#fff1dc", opacity: fl * 0.8 }} />}
       {!(getInputProps() as { semTexto?: boolean }).semTexto && <TextLayer data={{ ...TEXT, ...tx }} />}
+      {!(getInputProps() as { semTexto?: boolean }).semTexto && (
+        // the song enters the story at "Essa é Tek It, da Cafuné" (27.86 s): track card for ~4 s
+        <Sequence from={Math.round(27.86 * FPS)} durationInFrames={120}>
+          <Banner titulo="Tek It" subtitulo="Cafuné" detalhe="Running (2021)" imagem="tek-it/capa.jpg" duracao={120} />
+        </Sequence>
+      )}
     </AbsoluteFill>
   );
 };

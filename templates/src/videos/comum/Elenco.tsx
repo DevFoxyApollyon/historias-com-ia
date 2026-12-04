@@ -169,14 +169,14 @@ const Natural: React.FC = () => (
     <Row>
       <Boneco o={GAROTO} f={{ expr: "smile_closed", idle: 1 }} w={200} rotulo="fofo" />
       <Boneco o={GAROTA} f={{ expr: "feliz", idle: 2 }} w={200} rotulo="fofo" />
-      <Boneco o={NAT(GAROTO)} f={{ expr: "smile_closed", idle: 1 }} w={260} rotulo="natural" />
-      <Boneco o={NAT(GAROTA)} f={{ expr: "feliz", idle: 2 }} w={260} rotulo="natural" />
+      <Boneco o={NAT(GAROTO)} f={{ expr: "neutral", idle: 1 }} w={300} rotulo="natural" />
+      <Boneco o={NAT(GAROTA)} f={{ expr: "smile", idle: 2, look: -0.5 }} w={300} rotulo="natural" />
     </Row>
-    <T>Natural: andar, sentar, mãos</T>
+    <T>Natural: andar e mãos</T>
     <Row>
       <Boneco o={NAT(GAROTO)} f={{ mode: "anda", phase: 0.2, expr: "linha", maos: "bolso" }} w={230} rotulo="anda" />
       <Boneco o={NAT(GAROTA)} f={{ mode: "anda", phase: 0.7, expr: "smile_closed", vento: 0.5 }} w={230} rotulo="anda + vento" />
-      <Boneco o={NAT(GAROTO)} f={{ mode: "senta", expr: "pensativo" }} w={230} rotulo="senta" />
+      <Boneco o={NAT(GAROTO)} f={{ expr: "pensativo", maos: "cruzados" }} w={230} rotulo="cruzados" />
       <Boneco o={NAT(GAROTA)} f={{ expr: "envergonhado", maos: "segurar" }} w={230} rotulo="segurar" />
     </Row>
     <Row>

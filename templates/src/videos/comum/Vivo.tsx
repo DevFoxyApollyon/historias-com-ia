@@ -46,11 +46,11 @@ const CENAS: Cena[] = [
     ],
     cam: (t, c) => mov({ pos: [0.6, 1.1, 4.4], look: [0.4, 2.2, -8], fov: 52 }, -0.3, 0.05)(t),
   },
-  { // 4. cerejeira: sentados no banco, pétalas caindo; ele fala, ela encosta a cabeça; Pipo dormindo
+  { // 4. cerejeira: em pé na frente do banco, pétalas caindo; ele fala, ela encosta a cabeça; Pipo dormindo
     nome: "cerejeira", trans: "folha",
     elenco: [
-      { o: GAROTO, senta: 0.48, f: (t) => ({ ...vivo(3, t), mode: "senta", expr: "smile_closed", fala: t < 1.6 ? Math.max(0, Math.sin(t * 15)) * 0.8 : 0 }), onde: (_, l) => l.banco },
-      { o: GAROTA, senta: 0.48, f: (t) => ({ ...vivo(5, t), mode: "senta", expr: t > 1.6 ? "apaixonado" : "envergonhado", headTilt: chaves(t, [[0, 0], [1.6, -9]]), mascote: "ombro", pipo: "dorme" }), onde: (_, l) => l.banco2 },
+      { o: GAROTO, f: (t) => ({ ...vivo(3, t), expr: "smile_closed", fala: t < 1.6 ? Math.max(0, Math.sin(t * 15)) * 0.8 : 0 }), onde: (_, l) => [l.banco[0] - 0.2, 0, l.banco[2] + 0.9] },
+      { o: GAROTA, f: (t) => ({ ...vivo(5, t), expr: t > 1.6 ? "apaixonado" : "envergonhado", headTilt: chaves(t, [[0, 0], [1.6, -9]]), mascote: "ombro", pipo: "dorme" }), onde: (_, l) => [l.banco2[0] + 0.15, 0, l.banco2[2] + 0.9] },
     ],
     cam: (t, c) => mov({ ...c.frente, pos: [0.0, 1.35, 3.6] }, -0.2, 0, 0.12)(t),
   },

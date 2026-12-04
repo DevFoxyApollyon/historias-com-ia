@@ -1,3 +1,4 @@
+import { corpoAnime } from "./anime";
 // Base compartilhada do elenco (copie para src/videos/<nome>/toon.ts). Novidades sobre tekit/toon.ts:
 // expressões com blush / suor / lágrima / raiva / brilho, cabelo "long", moletom com capuz + fone no pescoço,
 // poses do casal (reach = dar a mão, hug = abraçar pelo ombro, give = entregar objeto) e o casal fixo GAROTO / GAROTA.
@@ -57,6 +58,8 @@ export type Outfit = {
   saia?: string;
   /** gravata (uniforme escolar, agente) */
   gravata?: string;
+  /** build natural: corpo feminino (senão deduz pelo cabelo/saia) e cor da íris */
+  fem?: boolean; olhos?: string;
 };
 type P2 = [number, number];
 
@@ -787,6 +790,8 @@ const footStroke = (p: Pen, a: P2, b: P2, w: number, col: string, tenis?: string
 };
 
 export const bodyFront = (p: Pen, o0: Outfit, opts: FrontOpts) => {
+  // estilo atual (dez/2026, pedido do usuário): anime natural para todo personagem "fofo" sem build próprio
+  if (o0.build === "natural" || (o0.fofo && !o0.build)) return corpoAnime(p, o0, opts);
   const { phase = 0, expr = "neutral", mode = "march", look = 0, blink = false, prop = null, headTilt: ht0 = 0, back = false,
     light = DEF_LIGHT, facing = 0, reach, hug, give, gift = "ticket", idle, fala = 0, maos, sinal, sinalT = 1, pulo = 0, encolher = 0,
     vento = 0, molhado = false, neve = false, guardaChuva, jeito = "normal", hd = false, assento = 0.55 } = opts;

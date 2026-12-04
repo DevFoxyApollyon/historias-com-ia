@@ -348,9 +348,12 @@ const BONNET = "#e9cf8f", BONNET_BRIM = "#d6b46a";
 /** parts of a hat that sit behind the head (bonnet) */
 const hatBehind = (p: Pen, o: Outfit, H: Blob, cx: number, hc: number, light: number, thick: number, ow: number, side: boolean) => {
   if (o.hat === "bob") { // chin-length hair behind the head
-    const hb = blobPts(cx, hc + 0.12 * 2 * H.b, { ...H, a: H.a * 1.14, b: H.b * 1.1, asym: 0, egg: -0.05, seed: H.seed + 5 });
-    p.shadedFill(hb, o.hair!, mul(o.hair!, SH_FELT), light, H.a * 1.14, 0.35);
-    p.inkRing(hb, ow * 0.85, thick);
+    // a soft oval just wider than the head, cut flat a little above the chin: hair framing the face, not a hood
+    const hb = blobPts(cx, hc - 0.03 * H.b, { ...H, a: H.a * 1.13, b: H.b * 1.05, asym: 0, egg: -0.02, seed: H.seed + 5 });
+    const yc = hc + 0.6 * H.b, Wd = H.a * 2;
+    const box: P2[] = [[cx - Wd, hc - 3 * H.b], [cx + Wd, hc - 3 * H.b], [cx + Wd, yc], [cx - Wd, yc]];
+    p.clip(box, () => { p.shadedFill(hb, o.hair!, mul(o.hair!, SH_FELT), light, H.a * 1.13, 0.35); p.inkRing(hb, ow * 0.85, thick); });
+    p.poly([[cx - H.a * 1.13, yc], [cx + H.a * 1.13, yc]], null, ow * 0.85); // ink along the cut ends
     return;
   }
   if (o.hat !== "bonnet") return;

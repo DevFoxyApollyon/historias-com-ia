@@ -111,7 +111,7 @@ export class World {
     R.add(this.sky);
     this.disc = new THREE.Sprite(new THREE.SpriteMaterial({ map: discTex(), color: new THREE.Color(2, 2, 2), fog: false, depthWrite: false }));
     this.disc.frustumCulled = false; this.disc.layers.set(NOINK); R.add(this.disc);
-    this.moon = new THREE.Sprite(new THREE.SpriteMaterial({ map: moonTex(), color: new THREE.Color(1.6, 1.6, 1.6), fog: false, depthWrite: false }));
+    this.moon = new THREE.Sprite(new THREE.SpriteMaterial({ map: moonTex(), color: new THREE.Color(1.15, 1.15, 1.15), fog: false, depthWrite: false }));
     this.moon.frustumCulled = false; this.moon.layers.set(NOINK); this.moon.renderOrder = -0.5; R.add(this.moon);
     this.cloud = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: cloudHD(31, { lit: "#4a4a78", mid: "#34345e", shade: "#24244a" }), transparent: true, depthWrite: false, fog: false }));
     this.cloud.frustumCulled = false; this.cloud.layers.set(NOINK); this.cloud.renderOrder = -0.4; R.add(this.cloud);
@@ -158,7 +158,7 @@ export class World {
     // ================= rooftop (x 0, roof top y 0) =================
     const rf = new Batch();
     rf.add(B(-7, -40, -6.2, 7, -0.02, 6.2), M.cityD);
-    rf.add(B(-7, -0.05, -6.2, 7, 0, 6.2), M.tar);
+    rf.add(B(-6.98, -0.05, -6.18, 6.98, 0, 6.18), M.tar);
     // parapet all round (top y 0.55), coping on top
     for (const [x0, z0, x1, z1] of [[-7, -6.2, 7, -5.95], [-7, 5.95, 7, 6.2], [-7, -6.2, -6.75, 6.2], [6.75, -6.2, 7, 6.2]]) {
       rf.add(B(x0, 0, z0, x1, 0.5, z1), M.cityD); rf.add(B(x0 - 0.05, 0.5, z0 - 0.05, x1 + 0.05, 0.58, z1 + 0.05), M.concrete);
@@ -211,9 +211,9 @@ export class World {
 
     // ================= street (x 200) =================
     const b = new Batch(), sx = HX;
-    b.add(new THREE.PlaneGeometry(300, 300).rotateX(-Math.PI / 2).translate(sx, 0, 0), M.asphalt);
-    for (let z = -148; z < 118; z += 6) b.add(new THREE.PlaneGeometry(0.16, 2.6).rotateX(-Math.PI / 2).translate(sx, 0.01, z), M.lane);
-    for (const sd of [-1, 1]) { b.add(B(sx + (sd < 0 ? -9.2 : 5), 0, -150, sx + (sd < 0 ? -5 : 9.2), 0.15, 120), M.walk); b.add(B(sx + (sd < 0 ? -5.15 : 5), 0, -150, sx + (sd < 0 ? -5 : 5.15), 0.17, 120), M.curb); }
+    b.add(new THREE.PlaneGeometry(110, 300).rotateX(-Math.PI / 2).translate(sx, 0, 0), M.asphalt); // narrow: a wider plane reached the studio floor (x 320) and z-fought it
+    for (let z = -148; z < 118; z += 6) b.add(new THREE.PlaneGeometry(0.16, 2.6).rotateX(-Math.PI / 2).translate(sx, 0.03, z), M.lane);
+    for (const sd of [-1, 1]) { b.add(B(sx + (sd < 0 ? -9.2 : 5.15), 0, -150, sx + (sd < 0 ? -5.15 : 9.2), 0.15, 120), M.walk); b.add(B(sx + (sd < 0 ? -5.15 : 5), 0, -150, sx + (sd < 0 ? -5 : 5.15), 0.17, 120), M.curb); }
     let bi = 0;
     const mats = [M.brickR, M.brickT, M.cream, M.stoneW];
     const awns = [M.awnR, M.awnG, M.awnB];
@@ -255,7 +255,7 @@ export class World {
     // ================= studio (x 320) =================
     const bs = new Batch(), lx = LX;
     bs.add(new THREE.PlaneGeometry(9, 9).rotateX(-Math.PI / 2).translate(lx, 0, 0), M.planks);
-    bs.add(new THREE.PlaneGeometry(4, 3).rotateX(-Math.PI / 2).translate(lx, 0.01, -0.4), M.rug);
+    bs.add(B(lx - 2, 0, -1.9, lx + 2, 0.03, 1.1), M.rug);
     bs.add(new THREE.PlaneGeometry(9, 9).rotateX(Math.PI / 2).translate(lx, 2.8, 0), M.ceil);
     bs.add(new THREE.PlaneGeometry(9, 2.8).translate(lx, 1.4, -3.5), M.baseBrick);
     for (const sd of [-1, 1]) bs.add(new THREE.PlaneGeometry(9, 2.8).rotateY(-sd * Math.PI / 2).translate(lx + sd * 4.5, 1.4, 0), M.baseBrick);
@@ -288,11 +288,11 @@ export class World {
     // bed against the +x wall, desk and lamp on the left, a rug, posters
     of.add(B(ox + 0.8, 0, -3.0, ox + 2.8, 0.32, -0.2), M.darkWood); of.add(B(ox + 0.85, 0.32, -2.95, ox + 2.75, 0.5, -0.25), M.sheet);
     of.add(B(ox + 0.82, 0.5, -1.9, ox + 2.78, 0.56, -0.22), M.blanket); of.add(B(ox + 1.2, 0.5, -2.85, ox + 2.4, 0.66, -2.35), M.pillow);
-    of.add(B(ox + 0.8, 0, -3.05, ox + 2.8, 0.9, -2.98), M.darkWood);
+    of.add(B(ox + 0.78, 0, -3.08, ox + 2.82, 0.9, -3.0), M.darkWood);
     of.add(B(ox - 3.6, 0.72, -2.6, ox - 2.2, 0.8, -1.2), M.wood); for (const z of [-2.5, -1.3]) of.add(B(ox - 3.55, 0, z - 0.05, ox - 2.25, 0.72, z + 0.05), M.wood);
     of.add(cyl(0.02, 0.02, 0.45).translate(ox - 2.6, 0.8, -2.2), M.metal); of.add(new THREE.ConeGeometry(0.16, 0.18, 16, 1, true).translate(ox - 2.6, 1.3, -2.2), M.posterA);
-    of.add(new THREE.PlaneGeometry(2.2, 1.6).rotateX(-Math.PI / 2).translate(ox - 0.3, 0.01, -1.2), M.rug);
-    for (const [x, m] of [[-3.0, M.posterB], [2.0, M.posterC]] as [number, THREE.Material][]) of.add(B(ox + x - 0.35, 1.3, -3.99, ox + x + 0.35, 2.2, -3.97), m);
+    of.add(B(ox - 1.4, 0, -2.0, ox + 0.8, 0.03, -0.4), M.rug);
+    for (const [x, m] of [[-3.0, M.posterB], [2.0, M.posterC]] as [number, THREE.Material][]) of.add(B(ox + x - 0.35, 1.3, -3.98, ox + x + 0.35, 2.2, -3.95), m);
     of.build(R);
     this.glows.push({ pos: [ox - 2.6, 1.15, -2.2], s: 1.4, col: "rgba(255,200,130,0.8)", set: "room" });
     // what the window sees: a few blocks with lit windows
@@ -371,7 +371,7 @@ export class World {
     if (mo) {
       const md = V(...mo.dir).normalize(), sz = 2 * 900 * Math.tan(THREE.MathUtils.degToRad(mo.deg)) * (512 / 300);
       this.moon.position.copy(cam.position).addScaledVector(md, 900); this.moon.scale.setScalar(sz);
-      (this.moon.material as THREE.SpriteMaterial).color.setScalar(1.6 * (1 - 0.75 * cov));
+      (this.moon.material as THREE.SpriteMaterial).color.setScalar(1.15 * (1 - 0.7 * cov)); // under the bloom threshold-ish: a 1.6 moon shimmered as the camera moved
       if (s.crowd === "moon") {
         const rgt = V(0, 0, 0).crossVectors(md, V(0, 1, 0)).normalize();
         const k = (t - 4.77) / 3.9;

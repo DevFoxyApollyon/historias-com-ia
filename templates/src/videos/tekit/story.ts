@@ -141,7 +141,7 @@ const CAMS: Record<Crowd, (f: number) => Cam> = {
     ? move(C([HX - 3.2, 1.4, 5.2], [HX + 7.5, 3.6, 11.2], 46), C([HX - 2.6, 1.4, 5.6], [HX + 7.5, 3.8, 11.2], 42), f, S(T.street), S(T.decide))
     : ((ff: number) => { const z = herZ(ff / FPS); return C([HX + 3.2, 1.6, z + 6.5], [HX + 6.8, 1.6, z - 4], 44); })(f),
   // she walks away down the long street, the big moon at its end
-  end: M("end", C([HX + 5.6, 1.8, herZ(T.you) + 6], [HX + 6.6, 4, -120], 46), C([HX + 5.0, 4.0, herZ(T.you) + 9], [HX + 6.2, 6, -120], 48), out2),
+  end: M("end", C([HX + 5.4, 1.7, herZ(T.you) + 8], [HX + 8.0, 4, -120], 46), C([HX + 4.6, 2.8, herZ(T.you) + 10.5], [HX + 7.4, 5.2, -120], 48), out2), // stays clear of the lamp glows (x 5.5, y 4.4)
 };
 export const kickAt = (_t: number) => 0;
 export const camAt = (id: number, f: number): Cam => CAMS[SHOTS[id - 1].crowd](f);

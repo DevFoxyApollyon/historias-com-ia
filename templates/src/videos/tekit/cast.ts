@@ -336,7 +336,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       put(out, cam, him, 0.5, SITY, SITZ, { mode: "sit", prop: "phone", expr: "neutral" }, t);
       break;
     case "duo": {
-      const bob = q(Math.sin(t * 6), 3) * 5;
+      const bob = q(Math.sin(t * 6), 30) * 4;
       put(out, cam, duo1, LX - 1.0, FLOOR, -0.55, { mode: "stand", expr: "smile", headTilt: bob, look: 1 }, t, 0.97);
       put(out, cam, duo2, LX + 0.75, FLOOR, -0.4, { mode: "stand", expr: "smile_closed", headTilt: -bob }, t, 0.95);
       for (let i = 0; i < 5; i++) { const a = ((t * 0.35 + i * 0.2) % 1); out.fx.push({ key: `note|${i % 2}`, cw: 256, ch: 256, draw: (p) => fxNote(p, i % 2, "#fff1d6"), x: LX - 0.6 + 1.2 * ((i * 0.37) % 1), y: 1.6 + 0.9 * a, z: -0.6, w: 0.22, h: 0.22, rot: 0.3 * Math.sin(t * 2 + i) }); }
@@ -349,7 +349,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       break;
     }
     case "phone": {
-      const mode = t < T.later ? 0 : 1, k = mode === 0 ? q(u(T.out, T.later), 24) : q(u(T.later, T.plat), 48);
+      const mode = t < T.later ? 0 : 1, k = mode === 0 ? q(u(T.out, T.later), 24) : q(u(T.later, T.plat), 2000); // scroll: a new step every frame
       out.fx.push({ key: `phone|${mode}|${k}`, cw: 360, ch: 720, draw: phoneDraw(mode, k), x: OX, y: 1.2, z: 0.6, w: 0.36, h: 0.72 });
       break;
     }

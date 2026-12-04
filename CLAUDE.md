@@ -62,6 +62,20 @@ Confira tudo na folha `Elenco` (`npx remotion still src/index.ts Elenco ../out/e
 8. **Toda cena tem:** uma luz prática visível (abajur, poste, neon, holofote, farol), um fundo com profundidade
    (janela da cidade, plateia, rua comprida), 3+ objetos que contam algo da história (relógio com a hora certa,
    celular, ingresso, mala) e, quando a câmera deixar, algo em primeiro plano (capô, planta, batente, encosto de poltrona).
+   Cenários prontos novos: `estacao` (trem com portas), `aviao` (`ceu`: noite/dia/por), `praia` (de noite, fogueira, píer),
+   `terraco` (cidade embaixo), `pontoOnibus` (chuva, poças), `festa` (balões, bolo, globo de luz).
+9. **Nunca corte seco entre lugares** (`comum/transicoes.ts`): `seguirObjeto` (a câmera vai atrás da mensagem, do
+   ingresso, da gota, da nota musical de um cenário ao outro), `atravessar` (entra pela janela/porta/para-brisa e sai no
+   próximo lugar) ou `chicote` (giro rápido com borrão). A troca de cenário acontece no meio do movimento.
+10. **A luz muda com a emoção:** `paletaNoTempo` troca a paleta (céu, luz, sombra, destaque) em ~1 s no momento em que a
+    história vira (ex.: quarto azul → dourado quando ele decide ir).
+11. **Objeto que volta:** todo vídeo escolhe um objeto que aparece no começo e no fim com outro sentido (relógio 23:41 →
+    03:00, cadeira vazia → ocupada, localização sem mensagem → outra localização). Combina com o final em eco da narração.
+12. **Clima acompanha o sentimento:** `climaNoTempo` sobe/desce a quantidade de partículas e a velocidade
+    (chuva para no encontro; neve em câmera lenta no clímax).
+13. **Quadro dentro do quadro:** pelo menos um plano por vídeo filmado através de janela, porta, espelho ou para-brisa
+    (`moldura(b, m, "janela" | "porta" | "espelho" | "parabrisa", cam)`).
+O roteiro (`roteiros/MODELO.md`) tem o bloco **Plano visual** e as colunas de plano e transição para isso.
 
 ## Personagens: dois tipos de história
 Cada roteiro diz no topo se é **música** (`roteiros/musica/`) ou **games** (`roteiros/games/`).

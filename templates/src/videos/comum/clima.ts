@@ -76,3 +76,39 @@ export const particulas = (tipo: Tipo, t: number, a: Area, n = 60, seed = 1): Ca
   }
   return out;
 };
+
+// ---------------- luz e clima que mudam com a emoção ----------------
+const hexMix = (a: string, b: string, k: number) => {
+  const A = parseInt(a.slice(1), 16), B = parseInt(b.slice(1), 16);
+  const c = (s: number) => Math.round(((A >> s) & 255) * (1 - k) + ((B >> s) & 255) * k).toString(16).padStart(2, "0");
+  return `#${c(16)}${c(8)}${c(0)}`;
+};
+const suave = (u: number) => { const x = Math.max(0, Math.min(1, u)); return x * x * (3 - 2 * x); };
+/**
+ * Paleta no tempo t: muda de uma para a outra em `dur` s quando a história vira.
+ * Ex.: quarto azul e sozinho, às 14.2 s ele decide ir e a luz esquenta:
+ *   paletaNoTempo(t, [{ t: 0, p: "noite_azul" }, { t: 14.2, p: "tarde_dourada" }])
+ * Use ceu/luz/sombra no world.ts (céu, cor da luz principal, hemisfério) e destaque em banner/etiqueta.
+ */
+export const paletaNoTempo = (t: number, chaves: { t: number; p: keyof typeof PALETAS }[], dur = 1.2): Paleta => {
+  let i = 0; while (i + 1 < chaves.length && t >= chaves[i + 1].t) i++;
+  const a = PALETAS[chaves[Math.max(0, i - 1)].p], b = PALETAS[chaves[i].p], k = i === 0 ? 1 : suave((t - chaves[i].t) / dur);
+  return { ceu: [hexMix(a.ceu[0], b.ceu[0], k), hexMix(a.ceu[1], b.ceu[1], k)], luz: hexMix(a.luz, b.luz, k), sombra: hexMix(a.sombra, b.sombra, k),
+    destaque: hexMix(a.destaque, b.destaque, k), grade: k < 0.5 ? a.grade : b.grade, uso: b.uso };
+};
+/**
+ * Clima que acompanha o sentimento: quantidade de partículas no tempo (interpola entre chaves) e velocidade.
+ * Ex.: chuva forte enquanto estão longe, para quando se encontram (21 s):
+ *   const c = climaNoTempo(t, [{ t: 0, n: 120 }, { t: 21, n: 0 }]);  particulas("chuva", c.tempo, AREA, c.n)
+ * `lento` < 1 desacelera tudo (neve em câmera lenta no clímax): passe c.tempo no lugar de t.
+ */
+export const climaNoTempo = (t: number, chaves: { t: number; n: number; lento?: number }[], dur = 1.5) => {
+  let i = 0; while (i + 1 < chaves.length && t >= chaves[i + 1].t) i++;
+  const a = chaves[Math.max(0, i - 1)], b = chaves[i], k = i === 0 ? 1 : suave((t - b.t) / dur);
+  const n = Math.round(a.n + (b.n - a.n) * k);
+  // tempo "elástico": integra a velocidade das chaves já passadas para a partícula não pular quando desacelera
+  let tempo = 0, last = 0, vel = chaves[0].lento ?? 1;
+  for (const c of chaves.slice(1)) { if (t < c.t) break; tempo += (c.t - last) * vel; last = c.t; vel = c.lento ?? 1; }
+  tempo += (t - last) * vel;
+  return { n, tempo };
+};

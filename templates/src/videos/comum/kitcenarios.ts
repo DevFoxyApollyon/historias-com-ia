@@ -261,6 +261,8 @@ export const ruaNeon = (b: Add, m: Mat, o: V3, neve = false): Montado => {
     cameras: { corredor: { pos: add(o, [0.3, 1.5, 6]), look: add(o, [0, 1.6, -8]), fov: 44 }, baixo: { pos: add(o, [0.6, 0.4, 2.6]), look: add(o, [0, 2.2, -2]), fov: 50 } },
   };
 };
+/** acaso determinístico em [0, 1) */
+const sorte = (n: number) => { const v = Math.sin(n * 12.9898) * 43758.5453; return v - Math.floor(v); };
 const hexA = (hex: string, a: number) => { const n = parseInt(hex.slice(1), 16); return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`; };
 
 /** teatro: palco com cortina vermelha, arco dourado, luzes de ribalta, plateia em degraus e holofote.
@@ -314,4 +316,120 @@ export const cozinha = (b: Add, m: Mat, o: V3): Montado => {
   };
 };
 
-export const CENARIOS = { quarto, carro, piscina, ruaNeon, teatro, cozinha };
+/** plataforma de metrô/trem: piso com faixa amarela, trem parado com portas, colunas, placa genérica, luz fria */
+export const estacao = (b: Add, m: Mat, o: V3): Montado => {
+  b.add(box(o, -6, -0.1, -1.6, 6, 0, 4), m("cn|plat", { map: azulejo("plat", "#c8c4bc", "#b0aca4", 6) }));
+  b.add(box(o, -6, 0, -1.6, 6, 0.01, -1.2), m("cn|faixaam", { color: "#f0c430" }));
+  b.add(box(o, -6, -1.2, -4.6, 6, -0.1, -1.6), m("cn|vala", { color: "#2a2a30" }));
+  const lata = m("cn|trem", { color: "#d8dce4" }), faixa = m("cn|tremfx", { color: "#c42a34" }), vidro = m("cn|tremvd", { color: "#2a3448" });
+  b.add(box(o, -6, -0.6, -4.2, 6, 2.6, -1.75), lata);
+  b.add(box(o, -6, 0.35, -1.76, 6, 0.5, -1.74), faixa);
+  for (const x of [-4, 0, 4]) { b.add(box(o, x - 0.65, -0.1, -1.77, x + 0.65, 2.1, -1.73), m("cn|porta", { color: "#b8bcc4" })); b.add(placa(o, x, 1.5, -1.72, 0.9, 0.8), vidro); }
+  for (const x of [-2, 2]) b.add(placa(o, x, 1.6, -1.73, 1.6, 0.9), brilho("cn|tremjan", [1.4, 1.5, 1.6]));
+  b.add(box(o, -6, 0, 3.6, 6, 3.6, 4), m("cn|estparede", { map: azulejo("estp", "#e8e4dc", "#c8c4bc", 10) }));
+  for (const x of [-4.5, 0, 4.5]) b.add(box(o, x - 0.2, 0, 1.6, x + 0.2, 3.6, 2.0), m("cn|coluna", { color: "#4a6a8a" }));
+  b.add(box(o, -6, 3.6, -1.6, 6, 3.7, 4), m("cn|estteto", { color: "#5a5a64" }));
+  b.add(placa(o, 2.2, 2.7, 1.59, 1.6, 0.45), m("cn|placa", { map: posterTex("#ffffff", "#1e3a66") }));
+  b.add(box(o, -3, 0, 2.6, -1.4, 0.45, 3.0), m("cn|banco2", { color: "#6a4630" }));
+  const glows: Glow[] = [];
+  for (let x = -5; x <= 5; x += 2.5) glows.push({ pos: add(o, [x, 3.55, 0.8]), s: 1.4, col: "rgba(220,235,255,0.7)" });
+  return { glows, lugares: { beira: add(o, [0.6, 0, -0.6]), banco: add(o, [-2.2, 0.45, 2.8]), porta: add(o, [0, 0, -1.4]) },
+    cameras: { aberto: { pos: add(o, [4.2, 1.6, 3.2]), look: add(o, [-0.5, 1.2, -1.5]), fov: 48 }, porta: { pos: add(o, [0.4, 1.4, 1.6]), look: add(o, [0, 1.2, -1.8]), fov: 38 } } };
+};
+
+/** avião por dentro: corredor, fileiras de poltronas, janelinhas com céu, bagageiro */
+export const aviao = (b: Add, m: Mat, o: V3, ceu: "noite" | "dia" | "por" = "noite"): Montado => {
+  b.add(chao(o, 0, -4, 3.6, 14), m("cn|avcarpete", { color: "#4a4a5a" }));
+  const parede = m("cn|avparede", { color: "#e8e4dc" });
+  for (const sd of [-1, 1]) b.add(box(o, sd * 1.8 - 0.05, 0, -11, sd * 1.8 + 0.05, 2.2, 3), parede);
+  b.add(box(o, -1.8, 2.2, -11, 1.8, 2.3, 3), parede);
+  for (const sd of [-1, 1]) b.add(box(o, sd * 1.75 - (sd > 0 ? 0.55 : 0), 1.75, -11, sd * 1.75 + (sd < 0 ? 0.55 : 0), 2.15, 3), m("cn|bagag", { color: "#d0ccc4" }));
+  const ceuC: [number, number, number] = ceu === "dia" ? [0.9, 1.3, 1.8] : ceu === "por" ? [1.9, 1.1, 0.7] : [0.35, 0.4, 0.8];
+  const pol = m("cn|avpol", { color: "#2a3a6a" }), enc = m("cn|avenc", { color: "#f0ece4" });
+  for (let z = 1.5; z > -10; z -= 0.95) for (const sd of [-1, 1]) {
+    for (const k of [0.45, 1.05]) { const x = sd * k; b.add(box(o, x - 0.26, 0.4, z - 0.25, x + 0.26, 0.5, z + 0.25), pol); b.add(box(o, x - 0.26, 0.5, z - 0.32, x + 0.26, 1.25, z - 0.2), pol); b.add(box(o, x - 0.2, 1.1, z - 0.33, x + 0.2, 1.25, z - 0.31), enc); }
+    b.add(placa(o, sd * 1.74, 1.3, z, 0.26, 0.36, sd > 0 ? -Math.PI / 2 : Math.PI / 2), brilho("cn|avjan" + ceu, ceuC));
+  }
+  const glows: Glow[] = [];
+  for (let z = 1; z > -10; z -= 1.9) glows.push({ pos: add(o, [0, 2.15, z]), s: 0.6, col: "rgba(255,240,210,0.3)" });
+  return { glows, lugares: { janela: add(o, [1.05, 0.5, -1.35]), corredor: add(o, [0, 0, 0.5]), ao_lado: add(o, [0.45, 0.5, -1.35]) },
+    cameras: { corredor: { pos: add(o, [0, 1.55, 2.6]), look: add(o, [0, 1.1, -6]), fov: 46 }, janela: { pos: add(o, [-0.2, 1.25, -0.4]), look: add(o, [1.2, 1.15, -1.5]), fov: 40 } } };
+};
+
+/** praia de noite: areia, mar com reflexo da lua, píer de madeira, fogueira, coqueiros (folhas em lâmina) */
+export const praia = (b: Add, m: Mat, o: V3): Montado => {
+  b.add(chao(o, 0, 2, 40, 16), m("cn|areia", { color: "#c8b48a" }));
+  b.add(chao(o, 0, -16, 80, 24, -0.05), brilho("cn|mar", agua(), 0.45));
+  b.add(chao(o, 0, -12, 0.7, 12, 0.01), brilho("cn|reflexo", [0.75, 0.75, 0.6]));
+  const mad = m("cn|pier", { map: tabuas("pier", "#7a5a3a") });
+  b.add(box(o, 4, 0.4, -14, 5.4, 0.5, -2), mad);
+  for (let z = -13; z <= -3; z += 2) for (const x of [4.1, 5.3]) b.add(cyl(o, x, -0.6, z, 0.08, 0.08, 1.0), m("cn|madesc", { color: "#4a3020" }));
+  for (let k = 0; k < 6; k++) b.add(new THREE.CylinderGeometry(0.06, 0.06, 0.7, 6).rotateZ(Math.PI / 2).rotateY(k).translate(o[0] - 1.5, o[1] + 0.08, o[2] + 1.5), m("cn|lenha", { color: "#5a3a22" }));
+  for (const [x, z, h] of [[-6, -1, 4.5], [-7.5, 1.5, 3.8], [7, 2, 4.2]] as V3[]) {
+    b.add(new THREE.CylinderGeometry(0.12, 0.18, h, 8).translate(0, h / 2, 0).rotateZ(0.12).translate(o[0] + x, o[1], o[2] + z), m("cn|tronco", { color: "#6a4a30" }));
+    for (let i = 0; i < 7; i++) { const g = new THREE.PlaneGeometry(0.4, 2.0).translate(0, 1.0, 0).rotateX(-1.1).rotateY((i / 7) * Math.PI * 2); g.translate(o[0] + x + 0.5, o[1] + h, o[2] + z); b.add(g, m("cn|coqueiro", { color: "#2e6a3a", side: THREE.DoubleSide })); }
+  }
+  return { glows: [{ pos: add(o, [-1.5, 0.45, 1.5]), s: 2.2, col: "rgba(255,150,60,0.9)" }, { pos: add(o, [-1.5, 0.3, 1.5]), s: 4.5, col: "rgba(255,120,40,0.35)" }],
+    lugares: { fogueira: add(o, [-0.6, 0, 1.6]), pier: add(o, [4.7, 0.5, -8]), areia: add(o, [0.5, 0, 0]) },
+    cameras: { aberto: { pos: add(o, [1.5, 1.4, 7]), look: add(o, [0, 1.0, -4]), fov: 46 }, fogueira: { pos: add(o, [0.4, 0.9, 3.6]), look: add(o, [-1.0, 0.8, 1.2]), fov: 38 } } };
+};
+
+/** terraço/telhado: piso de concreto, mureta, caixa d'água, varal de luzinhas, cidade embaixo com janelas acesas */
+export const terraco = (b: Add, m: Mat, o: V3): Montado => {
+  const conc = m("cn|conc", { color: "#7a7872" });
+  b.add(box(o, -5, -0.1, -4, 5, 0, 4), m("cn|terpiso", { map: azulejo("ter", "#8a8680", "#7a7670", 4) }));
+  for (const [x0, z0, x1, z1] of [[-5, -4, 5, -3.8], [-5, -4, -4.8, 4], [4.8, -4, 5, 4]]) b.add(box(o, x0, 0, z0, x1, 0.9, z1), conc);
+  b.add(cyl(o, 3.4, 0, 2.4, 0.9, 0.9, 1.8), m("cn|caixa", { color: "#3a6a8a" }));
+  b.add(box(o, -4.2, 0, 2, -2.6, 2.4, 3.6), conc); b.add(box(o, -3.8, 0, 1.98, -3.0, 2.0, 2.0), m("cn|portater", { color: "#3a2a20" }));
+  planta(b, m, o, -4.3, -3.2, 1.0); planta(b, m, o, 4.2, -3.2, 0.8);
+  const predio = [m("cn|pr1", { color: "#22284e" }), m("cn|pr2", { color: "#1a1f44" }), m("cn|pr3", { color: "#2a2a4a" })];
+  const jan = brilho("cn|janq", [2.4, 1.6, 0.8]);
+  for (let k = 0; k < 40; k++) {
+    const cx = -30 + k * 1.6 + ((k * 7) % 3) * 0.4, cz = -10 - ((k * 13) % 16), top = -3 + ((k * 5) % 7), w = 2.2 + (k % 3) * 0.6;
+    b.add(box(o, cx - w / 2, -30, cz - 1.5, cx + w / 2, top, cz + 1.5), predio[k % 3]);
+    for (let y = top - 0.6; y > -20; y -= 0.9) for (let x = -w / 2 + 0.4; x <= w / 2 - 0.4; x += 0.7) if (sorte(k * 131 + y * 17 + x * 29) < 0.4) b.add(placa(o, cx + x, y, cz + 1.52, 0.3, 0.45), jan);
+  }
+  return { glows: varal(add(o, [-4.8, 2.4, -3.9]), add(o, [4.8, 2.4, -3.9]), 13, 0.4),
+    lugares: { mureta: add(o, [-0.5, 0, -3.3]), sentado: add(o, [0.3, 0.9, -3.9]), porta: add(o, [-3.4, 0, 1.4]) },
+    cameras: { costas: { pos: add(o, [0.8, 2.0, 2.8]), look: add(o, [0, -0.6, -12]), fov: 52 }, frente: { pos: add(o, [0, 1.3, -6.5]), look: add(o, [0, 1.2, -3.3]), fov: 40 } } };
+};
+
+/** ponto de ônibus na chuva: abrigo com vidro e banco, poste, poças, ônibus chegando (opcional no cast) */
+export const pontoOnibus = (b: Add, m: Mat, o: V3): Montado => {
+  b.add(chao(o, 0, -3, 20, 12), m("cn|asfalto", { color: "#2a2a34" }));
+  b.add(box(o, -10, 0, 0, 10, 0.15, 4), m("cn|calcada", { color: "#5a586a" }));
+  for (const [x, z, r] of [[-2, -1.5, 0.9], [3, -3, 1.3], [1, 1.5, 0.5]] as V3[]) b.add(new THREE.CircleGeometry(r, 20).rotateX(-Math.PI / 2).scale(1.6, 1, 1).translate(o[0] + x, o[1] + (z > 0 ? 0.16 : 0.01), o[2] + z), brilho("cn|poca", [0.3, 0.34, 0.55]));
+  const metal = m("cn|metal", { color: "#3a3a40" });
+  for (const x of [-1.6, 1.6]) b.add(box(o, x - 0.05, 0.15, 2.6, x + 0.05, 2.6, 2.7), metal);
+  b.add(box(o, -1.8, 2.6, 1.4, 1.8, 2.7, 3.0), m("cn|teto", { color: "#c42a34" }));
+  b.add(placa(o, 0, 1.4, 2.75, 3.2, 2.2, Math.PI), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.6, 0.75, 0.9), transparent: true, opacity: 0.25, side: THREE.DoubleSide, depthWrite: false }));
+  b.add(box(o, -1.3, 0.55, 2.2, 1.3, 0.62, 2.6), m("cn|banco2", { color: "#6a4630" }));
+  b.add(placa(o, -1.2, 1.5, 2.68, 0.7, 1.0), brilho("cn|pontopos", posterTex("#ffcf4a", "#2a3a6a"), 1.2));
+  b.add(cyl(o, 3.2, 0.15, 0.6, 0.06, 0.05, 4.4), metal); b.add(box(o, 2.6, 4.5, 0.4, 3.3, 4.6, 0.8), metal);
+  return { glows: [{ pos: add(o, [2.8, 4.4, 0.6]), s: 3.0, col: "rgba(255,210,150,0.7)" }, { pos: add(o, [-1.2, 1.5, 2.6]), s: 1.2, col: "rgba(255,220,140,0.5)" }],
+    lugares: { banco: add(o, [-0.4, 0.62, 2.4]), meioFio: add(o, [0.8, 0.15, 0.4]), rua: add(o, [0, 0, -2]) },
+    cameras: { rua: { pos: add(o, [0.6, 1.3, -5.5]), look: add(o, [0, 1.2, 2]), fov: 42 }, baixo: { pos: add(o, [1.4, 0.3, -1.6]), look: add(o, [-0.2, 1.4, 2.2]), fov: 48 } } };
+};
+
+/** festa em casa: sala com balões, faixa de bandeirinhas, mesa com bolo, globo de luz, sofá */
+export const festa = (b: Add, m: Mat, o: V3, cores = ["#ff4a8a", "#4ad8ff", "#ffcf4a", "#9a6aff"]): Montado => {
+  b.add(chao(o, 0, 0, 6, 6), m("cn|festpiso", { map: tabuas("fest", "#9a6a4a") }));
+  b.add(placa(o, 0, 1.5, -3, 6, 3), m("cn|festparede", { color: "#3a2a5a" }));
+  b.add(placa(o, -3, 1.5, 0, 6, 3, Math.PI / 2), m("cn|festparede", { color: "#3a2a5a" }));
+  b.add(box(o, -0.9, 0.72, -2.6, 0.9, 0.78, -1.8), m("cn|toalha", { color: "#f4ece4" })); for (const x of [-0.8, 0.8]) b.add(box(o, x - 0.03, 0, -2.5, x + 0.03, 0.72, -1.9), m("cn|madeira2", { color: "#6a4630" }));
+  b.add(cyl(o, 0, 0.78, -2.2, 0.22, 0.22, 0.2), m("cn|bolo", { color: "#f4b8c8" })); b.add(cyl(o, 0, 0.98, -2.2, 0.15, 0.15, 0.12), m("cn|bolo2", { color: "#fff4e8" }));
+  b.add(box(o, -2.9, 0, -0.5, -2.0, 0.45, 1.5), m("cn|sofa", { color: "#2a6a7a" })); b.add(box(o, -2.95, 0.45, -0.5, -2.75, 0.95, 1.5), m("cn|sofa", { color: "#2a6a7a" }));
+  for (let i = 0; i < 14; i++) {
+    const x = -2.6 + ((i * 1.37) % 5.2), z = -2.7 + ((i * 0.73) % 1.4), y = 1.9 + ((i * 0.41) % 0.8), c = cores[i % cores.length];
+    b.add(new THREE.SphereGeometry(0.17, 14, 10).scale(1, 1.2, 1).translate(o[0] + x, o[1] + y, o[2] + z), m("cn|balao" + c, { color: c }));
+    b.add(cyl(o, x, y - 0.75, z, 0.004, 0.004, 0.55), m("cn|preto", { color: "#141418" }));
+  }
+  for (let i = 0; i < 12; i++) { const t = i / 11, x = -2.8 + 5.6 * t, y = 2.7 - 0.35 * 4 * t * (1 - t); b.add(new THREE.ConeGeometry(0.12, 0.25, 3).rotateX(Math.PI).translate(o[0] + x, o[1] + y - 0.12, o[2] - 2.95), m("cn|band" + (i % 4), { color: cores[i % cores.length] })); }
+  b.add(new THREE.SphereGeometry(0.2, 12, 8).translate(o[0], o[1] + 2.6, o[2] - 0.6), brilho("cn|globo", [1.8, 1.8, 2.0]));
+  const glows: Glow[] = [{ pos: add(o, [0, 2.6, -0.6]), s: 1.0, col: "rgba(255,255,255,0.9)" }, { pos: add(o, [0, 1.05, -2.2]), s: 0.5, col: "rgba(255,200,120,0.9)" }];
+  for (let i = 0; i < 10; i++) glows.push({ pos: add(o, [-2.6 + ((i * 1.9) % 5.2), 0.6 + ((i * 0.7) % 2), -2.9]), s: 0.7, col: hexA(cores[i % cores.length], 0.6) }); // pontos de luz do globo
+  return { glows, lugares: { bolo: add(o, [0.4, 0, -1.4]), sofa: add(o, [-2.4, 0.45, 0.6]), pista: add(o, [0.6, 0, 0.6]) },
+    cameras: { aberto: { pos: add(o, [1.6, 1.6, 4.2]), look: add(o, [-0.5, 1.2, -1.5]), fov: 50 }, bolo: { pos: add(o, [0.3, 1.3, 0.2]), look: add(o, [0, 0.95, -2.2]), fov: 36 } } };
+};
+
+export const CENARIOS = { quarto, carro, piscina, ruaNeon, teatro, cozinha, estacao, aviao, praia, terraco, pontoOnibus, festa };

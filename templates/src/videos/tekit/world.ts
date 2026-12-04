@@ -161,7 +161,7 @@ export class World {
     rf.add(B(-6.98, -0.05, -6.18, 6.98, 0, 6.18), M.tar);
     // parapet all round (top y 0.55), coping on top
     for (const [x0, z0, x1, z1] of [[-7, -6.2, 7, -5.95], [-7, 5.95, 7, 6.2], [-7, -6.2, -6.75, 6.2], [6.75, -6.2, 7, 6.2]]) {
-      rf.add(B(x0, 0, z0, x1, 0.5, z1), M.cityD); rf.add(B(x0 - 0.05, 0.5, z0 - 0.05, x1 + 0.05, 0.58, z1 + 0.05), M.concrete);
+      rf.add(B(x0, 0, z0, x1, 0.5, z1), M.cityD); rf.add(B(x0, 0.5, z0, x1, 0.58, z1), M.concrete); // flush coping: a 5 cm overhang made a sliver whose ink line shimmered
     }
     // water tank on legs, stair hut with a door, vents
     for (const [dx, dz] of [[-0.9, -0.9], [0.9, -0.9], [-0.9, 0.9], [0.9, 0.9]]) rf.add(B(4.2 + dx - 0.08, 0, 2.6 + dz - 0.08, 4.2 + dx + 0.08, 2.2, 2.6 + dz + 0.08), M.metal);
@@ -183,7 +183,7 @@ export class World {
       const front = cz < 0 && Math.abs(cx) < 50 && dist < 70;
       const top = front ? -16 + 12 * hh(i, 15) : -12 + 22 * hh(i, 15) + (dist > 90 && hh(i, 17) < 0.25 ? 30 : 0);
       ct.add(B(cx - w / 2, -40, cz - d / 2, cx + w / 2, top, cz + d / 2), [M.cityA, M.cityB, M.cityC, M.cityD][i % 4]);
-      ct.add(B(cx - w / 2 - 0.15, top, cz - d / 2 - 0.15, cx + w / 2 + 0.15, top + 0.4, cz + d / 2 + 0.15), M.concrete);
+      ct.add(B(cx - w / 2, top, cz - d / 2, cx + w / 2, top + 0.4, cz + d / 2), M.concrete); // flush cap: a 15 cm lip sat right at the ink depth threshold far away and broke into crawling dashes
       if (hh(i, 18) < 0.3) { ct.add(cyl(0.9, 0.9, 1.6, 12).translate(cx + 1.5, top + 1.4, cz), M.tank); for (const k of [-0.6, 0.6]) ct.add(B(cx + 1.5 + k - 0.06, top, cz - 0.06, cx + 1.5 + k + 0.06, top + 1.4, cz + 0.06), M.metal); }
       const win = (geo: THREE.BufferGeometry, seed: number) => {
         db.add(geo, hh(seed, 23) < 0.06 ? winGlint : winDay);

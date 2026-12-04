@@ -29,7 +29,8 @@ export const materialBoneco = (tex: THREE.Texture, luz = "#ffffff", forca = 0.22
   new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.5, color: new THREE.Color("#ffffff").lerp(new THREE.Color(luz), forca), fog: true });
 
 /** cartão do boneco pronto: desenha, aplica luz do cenário e põe a sombra de contato embaixo. escala 2 = canvas 1200x2000 */
-export const bonecoMesh = (o: Outfit, f: FrontOpts, luz = "#ffffff", escala = 2, forca = 0.22) => {
+/** reflexo: 0 = nada; 0.3 = chão molhado/poça; 0.45 = água parada (riacho, lago, píer) */
+export const bonecoMesh = (o: Outfit, f: FrontOpts, luz = "#ffffff", escala = 2, forca = 0.22, reflexo = 0) => {
   const c = document.createElement("canvas"); c.width = 600 * escala; c.height = 1000 * escala;
   const g = c.getContext("2d")!; g.scale(escala, escala);
   bodyFront(new Pen(g), o, { mode: "stand", ...f });
@@ -39,6 +40,10 @@ export const bonecoMesh = (o: Outfit, f: FrontOpts, luz = "#ffffff", escala = 2,
   card.layers.set(NOINK); card.userData.boneco = true;
   const baixo = f.mode === "chao" || f.mode === "agacha";
   grupo.add(card, sombraContato(baixo ? 0.45 : 0.3));
+  if (reflexo > 0) { // espelhado na sola, gira junto com o cartão; mais escuro e azulado como reflexo de verdade
+    const r = new THREE.Mesh(card.geometry, new THREE.MeshBasicMaterial({ map: t, transparent: true, opacity: reflexo, depthWrite: false, depthTest: false, color: new THREE.Color(luz).lerp(new THREE.Color("#6a7aa8"), 0.5), fog: true }));
+    r.scale.y = -1; r.position.y = -0.01; r.layers.set(NOINK); r.renderOrder = 0; card.add(r);
+  }
   return { grupo, card, redesenha: (f2: FrontOpts) => { g.setTransform(escala, 0, 0, escala, 0, 0); g.clearRect(0, 0, 600, 1000); bodyFront(new Pen(g), o, { mode: "stand", ...f2 }); t.needsUpdate = true; } };
 };
 /** gira só o cartão para a câmera (a sombra fica deitada no chão) */

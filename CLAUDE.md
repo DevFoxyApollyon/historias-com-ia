@@ -49,7 +49,8 @@ Fugir da cara de IA: nosso traço é **chibi desenhado à mão**, sempre 2D chap
 
 ### Kit compartilhado (`templates/src/videos/comum/`) — usar em todo vídeo novo
 Confira tudo na folha `Elenco` (dentro de `templates/`: `npx remotion still src/index.ts Elenco ../out/elenco_musica.png --frame=0`;
-`--frame=1` = games, close HD, telas e paletas; `--frame=2` = expressões novas, andar, sentar, agachar, mãos e Pipo).
+`--frame=1` = games, close HD, telas e paletas; `--frame=2` = expressões novas, andar, sentar, agachar, mãos e Pipo;
+`--frame=3` = personagens novos e reações do Pipo).
 1. **Expressões a cada fala:** `comum/toon.ts` substitui o `toon.ts` copiado (mesma API). O rosto troca junto com a legenda;
    nunca a mesma expressão por mais de 2 legendas. Novas: `blush`, `shy`, `love` (brilho), `cry` (lágrima), `surprised`,
    `sweat` (gota), `annoyed` (marca de raiva), `sleepy`, `determined`.
@@ -99,7 +100,7 @@ Confira tudo na folha `Elenco` (dentro de `templates/`: `npx remotion still src/
 17. **Cenários pintados novos:** `parqueOutono`, `campoFlores` (noite azul), `bosquePorDoSol` (contra-luz laranja),
     `quartoManha` (feixe de sol), `cafeChuva`, `telhadoEstrelas`, `plataformaNeve`, `ponteRiacho` (verão, cúmulo),
     `tremNoite`, `posteBanco` (cone de luz no muro), `balancoMar`, `escadaNuvem`, `pierNevoa` (névoa, luto).
-    Conferir todos na composição `Cenarios` (`--frame=0..25`, 25 = moldura), já com contorno de tinta e boneco integrado.
+    Conferir todos na composição `Cenarios` (`--frame=0..39`, 39 = moldura), já com contorno de tinta e boneco integrado.
 18. **Boneco dentro do mundo, não colado** (`comum/integra.ts`): `bonecoMesh(o, opts, LUZ_CENARIO[nome].cor, 2, .forca)`
     (tinta da luz do cenário + névoa), `sombraContato` embaixo dos pés, `rim` = `LUZ_CENARIO[nome].rim`, cartão sempre
     virado para a câmera (`olheParaCamera`). A luz da cena (hemisférica) também vem de `LUZ_CENARIO`: a luz se adapta ao
@@ -110,6 +111,26 @@ Confira tudo na folha `Elenco` (dentro de `templates/`: `npx remotion still src/
     `pensativo`, `envergonhado`, `assustado`, `feliz`, `gatinho`, `tedio`, `olhaBaixo`. Mãos novas: `paz`, `pazDupla`,
     `camera`, `segurar`. Sempre `...vida(t, o.seed)` (respira, pisca sozinho e o traço do lápis "ferve" a cada 3 quadros).
 21. **Mascote Pipo** (pintinho com folhinha, nosso): `mascote: "cabeca" | "ombro" | "pe"`; aparece em todo vídeo de música.
+    Reage junto com o casal: `pipo: "pula"` (riso/festa), `"esconde"` (chuva/medo), `"dorme"`, `"susto"`, `"feliz"`.
+22. **Animação com cara de desenho, não de IA** (`comum/animacao.ts`): o boneco anda "em dois" (`emDois`, 12 desenhos/s;
+    câmera, carros e luz ficam lisos); passo com 8 desenhos (`fasePasso`); movimento de pose em pose com segura
+    (`chaves`), nunca seno infinito; antecipação (`antecipa`) e passa-do-ponto (`assenta`); cabelo/cachecol/capa atrasados
+    (`ventoAtrasado`); `tremor` para frio/nervoso; cada personagem com ritmo próprio (nunca piscam/respiram juntos).
+23. **Cena viva** (`comum/CenaViva.tsx` + `comum/movimento.ts`): use `<CenaViva nome t elenco cam />` nos vídeos. Lugar
+    com movimento TEM movimento: rua com carros (`transito`, farol à noite) e gente andando (`calcada`, figurantes
+    dessaturados, de costas quando vão para longe, guarda-chuva na chuva), semáforo trocando, neon falhando, chuva,
+    neve, pétalas, fumaça, estrela cadente, nuvem passando. Chão molhado/água: reflexo do casal e dos figurantes.
+    Sempre 2+ pessoas no quadro quando a cena é na cidade (o casal nunca está numa cidade vazia).
+24. **Cenários novos (kitcidade.ts, das referências):** `cruzamento` (cidade à noite, trânsito), `ruaNoite` (rua estreita,
+    postes com fios, máquina de bebidas, estrela cadente), `ruaChuva` (letreiros, chão espelhado), `cerejeira` (muro azul,
+    banco, pétalas), `cabanaNeve`, `vilaOutono` (feira), `vilaNevoa` (vista de cima, abertura/fechamento), `corredorAzul`,
+    `portaNuvens`, `quartoGamer`, `lojaConveniencia` (games: vultos lá fora), `abrigoOnibus` (games de sobrevivência),
+    `campoPorDoSol`, `trilhoNevoa`. Use `TODOS_CENARIOS`/`LUZ_TODOS` (kitcidade.ts). Conferir: `Cenarios` (`--frame=0..39`,
+    39 = moldura); demonstração em movimento: composição `Vivo` (18 s).
+25. **Transições pintadas** (`comum/TransicaoPintada.tsx`): `<Pincelada u cor />` ou `<FolhaPassa u />` (troca de cenário em
+    u = 0.5); nunca corte seco nem fade simples entre cenários.
+26. **Personagens novos:** extras `moletomVerde`, `casacoVermelho`, `colegial`; games `encapuzado` (`hat: "capuz"`, `capa`),
+    `bruxa` (`hat: "bruxa"`), `cavaleira`, `maga`. Peças novas: `capa`, `saia` (com `xadrez` = saia xadrez), `gravata`.
 O roteiro (`roteiros/MODELO.md`) tem o bloco **Plano visual** e as colunas de plano e transição para isso.
 
 ## Personagens: dois tipos de história

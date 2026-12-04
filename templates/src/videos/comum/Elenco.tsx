@@ -6,7 +6,7 @@ import { ARQUETIPOS } from "./games";
 import { celular, chat, bloqueio, mapa, passagem, tocando, ingresso } from "./telas";
 import { PALETAS } from "./clima";
 
-// Folha de conferência do kit (composição "Elenco", 2 quadros):
+// Folha de conferência do kit (composição "Elenco", 4 quadros; 2 = poses, 3 = personagens novos + Pipo):
 //   quadro 0 = HISTÓRIAS DE MÚSICA (casal fixo, expressões, mãos, sinais, clima, extras)
 //   quadro 1 = HISTÓRIAS DE GAMES (arquétipos com roupa de jogo) + telas + paletas
 // Render: npx remotion still src/index.ts Elenco ../out/elenco_musica.png --frame=0  (e --frame=1 para games)
@@ -138,4 +138,54 @@ const Poses: React.FC = () => (
   </AbsoluteFill>
 );
 
-export const Elenco: React.FC = () => { const f = useCurrentFrame(); return f === 0 ? <Musica /> : f === 1 ? <Games /> : <Poses />; };
+const Novos: React.FC = () => (
+  <AbsoluteFill style={{ background: "linear-gradient(180deg,#1f2a3a,#2a1f34)" }}>
+    <T big>Personagens novos (refs) e Pipo</T>
+    <T>Música: extras novos</T>
+    <Row>
+      <Boneco o={EXTRAS.moletomVerde} f={{ expr: "linha", maos: "bolso", idle: 1 }} w={170} rotulo="moletomVerde" />
+      <Boneco o={EXTRAS.casacoVermelho} f={{ expr: "feliz", idle: 2 }} w={170} rotulo="casacoVermelho" />
+      <Boneco o={EXTRAS.colegial} f={{ expr: "assustado", maos: "segurar", idle: 3 }} w={170} rotulo="colegial" />
+      <Boneco o={EXTRAS.colegial} f={{ mode: "anda", phase: 0.3, expr: "smile_closed", vento: 0.6 }} w={170} rotulo="anda + vento" />
+    </Row>
+    <T>Games: capuz, bruxa, cavaleira, maga</T>
+    <Row>
+      <Boneco o={ARQUETIPOS.encapuzado} f={{ expr: "determined", idle: 1 }} w={170} rotulo="encapuzado" />
+      <Boneco o={ARQUETIPOS.bruxa} f={{ expr: "feliz", maos: "rosto", idle: 2 }} w={170} rotulo="bruxa" />
+      <Boneco o={ARQUETIPOS.cavaleira} f={{ expr: "linha", idle: 3, vento: -0.5 }} w={170} rotulo="cavaleira" />
+      <Boneco o={ARQUETIPOS.maga} f={{ expr: "piscadinha", maos: "segurar", idle: 4 }} w={170} rotulo="maga" />
+    </Row>
+    <T>Pipo reagindo junto (pipo: ...)</T>
+    <Row>{(["normal", "pula", "esconde", "dorme", "susto", "feliz"] as const).map((r, i) => (
+      <Boneco key={r} o={i % 2 ? GAROTA : GAROTO} f={{ expr: r === "susto" ? "assustado" : r === "dorme" ? "linha" : r === "esconde" ? "choro" : "feliz", mascote: "cabeca", pipo: r, idle: 0.6 + i }} w={150} rotulo={r} />
+    ))}</Row>
+  </AbsoluteFill>
+);
+
+const NAT = (o: Outfit): Outfit => ({ ...o, build: "natural" });
+const Natural: React.FC = () => (
+  <AbsoluteFill style={{ background: "linear-gradient(180deg,#26303f,#2a2234)" }}>
+    <T big>Proporção: fofo (redondo) x natural</T>
+    <Row>
+      <Boneco o={GAROTO} f={{ expr: "smile_closed", idle: 1 }} w={200} rotulo="fofo" />
+      <Boneco o={GAROTA} f={{ expr: "feliz", idle: 2 }} w={200} rotulo="fofo" />
+      <Boneco o={NAT(GAROTO)} f={{ expr: "smile_closed", idle: 1 }} w={260} rotulo="natural" />
+      <Boneco o={NAT(GAROTA)} f={{ expr: "feliz", idle: 2 }} w={260} rotulo="natural" />
+    </Row>
+    <T>Natural: andar, sentar, mãos</T>
+    <Row>
+      <Boneco o={NAT(GAROTO)} f={{ mode: "anda", phase: 0.2, expr: "linha", maos: "bolso" }} w={230} rotulo="anda" />
+      <Boneco o={NAT(GAROTA)} f={{ mode: "anda", phase: 0.7, expr: "smile_closed", vento: 0.5 }} w={230} rotulo="anda + vento" />
+      <Boneco o={NAT(GAROTO)} f={{ mode: "senta", expr: "pensativo" }} w={230} rotulo="senta" />
+      <Boneco o={NAT(GAROTA)} f={{ expr: "envergonhado", maos: "segurar" }} w={230} rotulo="segurar" />
+    </Row>
+    <Row>
+      <Boneco o={NAT(EXTRAS.colegial)} f={{ expr: "assustado" }} w={230} rotulo="colegial" />
+      <Boneco o={NAT(ARQUETIPOS.encapuzado)} f={{ expr: "determined" }} w={230} rotulo="encapuzado" />
+      <Boneco o={NAT(ARQUETIPOS.sobreviventeGarota)} f={{ expr: "linha" }} w={230} rotulo="sobrevivente" />
+      <Boneco o={NAT(EXTRAS.casacoVermelho)} f={{ expr: "piscadinha" }} w={230} rotulo="casaco" />
+    </Row>
+  </AbsoluteFill>
+);
+
+export const Elenco: React.FC = () => { const f = useCurrentFrame(); return f === 0 ? <Musica /> : f === 1 ? <Games /> : f === 2 ? <Poses /> : f === 3 ? <Novos /> : <Natural />; };

@@ -17,7 +17,7 @@ const SH_SKIN: C3 = [0.96, 0.86, 0.84]; // measured shadow/lit ratio on skin hea
 const SH_CLOTH: C3 = [0.64, 0.66, 0.74]; // torsos: lit side -> far side ~0.65
 const SH_FELT: C3 = [0.62, 0.62, 0.7];
 
-export type Build = "adult" | "stout" | "kid" | "chibi";
+export type Build = "adult" | "stout" | "kid" | "chibi" | "natural";
 export type Outfit = {
   jacket: string; pants: string; boots: string; hat?: string | null; belt?: string | null; buttons?: string; rifle?: boolean;
   sash?: string; sword?: boolean; moustache?: string; skin?: string; head?: number; cap?: string; hair?: string; dress?: string;
@@ -51,6 +51,12 @@ export type Outfit = {
   /** manga de outra cor (camiseta por cima de manga longa) */
   manga?: string;
   colete?: string; coldre?: string; luvas?: string; ombreira?: string; barba?: string; cinturao?: string;
+  /** capa/manto atrás do corpo (cor); balança com o vento */
+  capa?: string;
+  /** saia pregueada por cima da calça (a calça vira meia/meia-calça); com xadrez = saia xadrez */
+  saia?: string;
+  /** gravata (uniforme escolar, agente) */
+  gravata?: string;
 };
 type P2 = [number, number];
 
@@ -514,7 +520,12 @@ const hatBehind = (p: Pen, o: Outfit, H: Blob, cx: number, hc: number, light: nu
     return;
   }
   if (o.hat === "long") return; // desenhado atrás do corpo (longHair), antes do tronco
-  if (o.hat === "tufos") { tufos(p, o.hair!, cx, hc, H, side ? [110, 300] : [150, 390], 1.12, ow, H.seed); return; }
+  if (o.hat === "tufos" || o.hat === "bruxa") { tufos(p, o.hair!, cx, hc, H, side ? [110, 300] : [150, 390], 1.12, ow, H.seed); return; }
+  if (o.hat === "capuz") { // capuz levantado: caimento atrás da cabeça até os ombros
+    const col = o.cap ?? "#2a2a30", cb = blobPts(cx, hc + 0.25 * H.b, { ...H, a: H.a * 1.32, b: H.b * 1.3, asym: 0, egg: -0.1, seed: H.seed + 6 });
+    p.shadedFill(cb, col, mul(col, SH_CLOTH), light, H.a * 1.3, 0.35); p.inkRing(cb, ow, thick);
+    return;
+  }
   if (o.hat === "rabo") { // rabo de cavalo saindo atrás da cabeça, caindo para o lado
     const s = side ? -1 : 1, x0 = cx + s * 0.55 * H.a, y0 = hc - 0.55 * H.b;
     const tail: P2[] = [[x0 - 14 * (H.a / 50), y0], [x0 + s * 0.55 * H.a, y0 + 0.3 * H.b], [x0 + s * 0.7 * H.a, y0 + 1.3 * H.b], [x0 + s * 0.42 * H.a, y0 + 1.6 * H.b],
@@ -559,6 +570,24 @@ const hatOn = (p: Pen, o: Outfit, hp: P2[], H: Blob, cx: number, hc: number, lig
       const [tx, ty] = R([[cx, yb - ht - 6 * u]])[0];
       p.ell(tx, ty, 7 * u, 7 * u, "#2b7a4b", 2.5 * u); // green tuft
     }
+  } else if (o.hat === "capuz") { // capuz cobrindo a cabeça; o rosto aparece pela abertura, com sombra no alto
+    const col = o.cap ?? "#2a2a30", skin = o.skin ?? SKIN;
+    const hb = blobPts(cx, hc - 0.05 * H.b, { ...H, a: H.a * 1.16, b: H.b * 1.12, asym: 0, egg: 0.02, seed: H.seed + 7 });
+    p.shadedFill(hb, col, mul(col, SH_CLOTH), light, H.a * 1.16, 0.35); p.poly(hb, null, ow);
+    const op = blobPts(cx, hc + 0.18 * H.b, { ...H, a: H.a * 0.8, b: H.b * 0.84, asym: 0, egg: 0, seed: H.seed + 8 });
+    p.clip(hp, () => { p.shadedFill(op, skin, mul(skin, SH_SKIN), light, H.a); p.clip(op, () => p.ell(cx, hc - 0.62 * H.b, H.a * 0.95, 0.32 * H.b, mix(skin, col, 0.5), 0)); });
+    p.clip([[0, 0], [600, 0], [600, hc + 0.3 * H.b], [0, hc + 0.3 * H.b]], () => p.poly(op, null, ow * 0.8));
+    p.stroke([[cx - 0.15 * H.a, crown + 0.06 * HH], [cx + 0.05 * H.a, crown + 0.2 * HH]], 1.2 * u, shade(col, 0.6)); // costura
+  } else if (o.hat === "bruxa") { // franja em tufos + chapéu pontudo de aba larga com a ponta caída
+    tufos(p, o.hair!, cx, hc, H, [195, 345], 1.0, ow, seed + 2, 0.86);
+    const col = o.cap ?? "#2a2440", yb = crown + 0.2 * HH, s = facing || (rnd(seed, 22) < 0.5 ? -1 : 1), deg = (a * 180) / Math.PI;
+    const [bx, by] = R([[cx, yb]])[0];
+    p.ell(bx, by, 0.78 * W, 0.1 * HH, shade(col, 0.85), ow, 0, 360, deg);
+    const X = (k: number) => cx + s * k * W;
+    const cone = R([[X(-0.34), yb], [X(-0.2), yb - 0.4 * HH], [X(-0.04), yb - 0.72 * HH], [X(0.32), yb - 0.84 * HH], [X(0.08), yb - 0.6 * HH], [X(0.22), yb - 0.32 * HH], [X(0.34), yb]]);
+    p.shadedFill(cone, col, mul(col, SH_FELT), light, 0.34 * W, 0.4);
+    p.clip(cone, () => p.band(R([[cx - 0.5 * W, yb - 0.1 * HH], [cx + 0.5 * W, yb - 0.1 * HH]]), o.buttons ?? "#8a5ac8", 0.09 * HH, ow * 0.5));
+    p.poly(cone, null, ow);
   } else if (o.hat === "tufos" || (o.fofo && o.hat === "long")) {
     tufos(p, o.hair!, cx, hc, H, [195, 345], 1.0, ow, seed + 2, 0.86);
   } else if (o.hat === "cap" || o.hat === "hair" || o.hat === "bob" || o.hat === "long" || o.hat === "beanie" || o.hat === "espetado" || o.hat === "rabo") {
@@ -687,6 +716,8 @@ const BUILD: Record<Build, { a: number; torso: number; legs: number; tw: number 
   kid: { a: 112, torso: 0.85, legs: 1.0, tw: 0.72 },
   /** estilo próprio: cabeça grande, tronco curto e largo (roupa larga), perna curta */
   chibi: { a: 138, torso: 0.82, legs: 0.62, tw: 1.0 },
+  /** proporção natural (anime): cabeça ~1/5.5 da altura, ombro marcado, cintura fina, perna longa, queixo afinado */
+  natural: { a: 104, torso: 1.3, legs: 1.75, tw: 0.78 },
 };
 
 export type FrontOpts = {
@@ -720,11 +751,14 @@ export type FrontOpts = {
   boil?: number;
   /** mascote (pintinho Pipo): na cabeça, no ombro ou no chão ao lado do pé */
   mascote?: "cabeca" | "ombro" | "pe";
+  /** reação do Pipo junto com o casal: pula (riso/festa), esconde (chuva/medo), dorme, susto, feliz (olhinho ^^) */
+  pipo?: PipoReacao;
   /** força da textura de lápis (padrão 0.22 nos personagens fofo; 0 desliga). Aplica no canvas inteiro: 1 boneco por canvas */
   textura?: number;
 };
 /** anda = caminhada natural (pé quase no chão, sem pulinho); senta = cadeira/banco (assento 0..1 da perna);
  *  chao = sentado no chão de perna cruzada; agacha = de cócoras; ajoelha = de joelhos. march/stroll/sit/fall = antigos */
+export type PipoReacao = "normal" | "pula" | "esconde" | "dorme" | "susto" | "feliz";
 export type Modo = "march" | "stroll" | "stand" | "sit" | "fall" | "anda" | "senta" | "chao" | "agacha" | "ajoelha";
 export type Maos = "bolso" | "cruzados" | "orelha" | "rosto" | "acenar" | "boca" | "nuca" | "peito" | "paz" | "pazDupla" | "camera" | "segurar";
 export type Sinal = "coracao" | "exclamacao" | "pergunta" | "reticencias" | "nuvem" | "nota" | "zzz" | "brilho";
@@ -761,7 +795,9 @@ export const bodyFront = (p: Pen, o0: Outfit, opts: FrontOpts) => {
   // molhado: roupa e cabelo mais escuros
   const o: Outfit = molhado ? { ...o0, jacket: shade(o0.jacket, 0.8), pants: shade(o0.pants, 0.8), hair: o0.hair && shade(o0.hair, 0.85), dress: o0.dress && shade(o0.dress, 0.8) } : o0;
   const Bd = BUILD[o.build ?? (o.fofo ? "chibi" : "adult")], skin = o.skin ?? SKIN, two = Math.PI * 2, lid = lidOf(blink);
+  const nat = o.build === "natural";
   const H = headBlob(seed, Bd.a, facing), W = 2 * H.a, HH = 2 * H.b, u = W / 100;
+  if (nat) { H.nBot = 1.5; H.egg = -0.2; H.nTop = 2.0; } // rosto com queixo, não bola
   const tall = (1 + Bd.torso + Bd.legs) * HH, sole = 975;
   // jeito de andar: largado = passo baixo e corpo caído para frente; saltitante = pulinho em cada passo
   const walking = mode === "march" || mode === "stroll" || mode === "anda";
@@ -788,7 +824,7 @@ export const bodyFront = (p: Pen, o0: Outfit, opts: FrontOpts) => {
   const thick = thickAngle(light), ow = (hd ? 3.8 : 5) * u;
   const legCol = o.fofo ? mix(o.pants, INK, 0.1) : mix(o.pants, INK, 0.55), armCol = mix(o.jacket, INK, 0.5), footCol = o.boots;
   const perna = (pts: P2[]) => { if (o.fofo) p.stroke(pts, legW + 2 * ow * 0.7, INK); p.stroke(pts, legW, legCol); };
-  const legW = (o.fofo ? 9.5 : 5.8) * u, footW = (o.fofo ? 10 : 7.5) * u;
+  const legW = (nat ? 10.5 : o.fofo ? 9.5 : 5.8) * u, footW = (nat ? 9 : o.fofo ? 10 : 7.5) * u;
   // ---- legs + feet (not rotated) ----
   p.rot = null;
   if (mode === "sit") {
@@ -849,14 +885,14 @@ export const bodyFront = (p: Pen, o0: Outfit, opts: FrontOpts) => {
   const A = tilt + sway;
   p.rot = A ? [rad(A), 300, hipY] : null;
   const dress = !!o.dress && mode !== "sit" && mode !== "fall" && !baixo;
-  const T: Blob = { a: ((Bd.tw / 2) * W) / 1.06, b: 0.5 * (torsoBot - (chin - 0.25 * HH)), nTop: 2.2, nBot: 2.6, egg: o.build === "stout" ? 0.17 : 0.12,
+  const T: Blob = { a: ((Bd.tw / 2) * W) / 1.06 * (nat ? 1.5 : 1), b: 0.5 * (torsoBot - (chin - 0.25 * HH)), nTop: nat ? 4.5 : 2.2, nBot: nat ? 3.2 : 2.6, egg: nat ? 0.22 : o.build === "stout" ? 0.17 : 0.12,
     asym: 0.04 * facing, rot: 0, noise: 0.006, seed: seed + 7 };
   const tcx = 300 + 3 * u * facing, tcy = torsoBot - T.b, tp = blobPts(tcx, tcy, T);
   const sh = (side: number): P2 => [tcx + side * 0.85 * T.a, chin + 0.12 * HH];
   const hang = (side: number, fwd: number): [P2, P2, P2] => {
     const S = sh(side), ex = tcx + side * (1.12 * T.a + 4 * u);
     const hx = ex + side * 3 * u - side * 6 * u * Math.max(0, fwd) + side * 4 * u * Math.max(0, -fwd);
-    const kf = o.fofo ? 0.8 : 1; // chibi: braço mais curto
+    const kf = nat ? 1.25 : o.fofo ? 0.8 : 1; // chibi: braço mais curto; natural: braço até a coxa
     return [S, [ex, S[1] + 0.48 * HH * kf], [hx, chin + 1.04 * HH * kf - Math.abs(fwd) * 9 * u]];
   };
   const sw = mode === "march" || mode === "stroll" || mode === "anda" ? Math.sin(two * phase) : 0;
@@ -967,6 +1003,12 @@ export const bodyFront = (p: Pen, o0: Outfit, opts: FrontOpts) => {
     p.band([s0, [s0[0] - Math.sin(rad(25)) * 0.8 * HH, s0[1] + Math.cos(rad(25)) * 0.8 * HH]], "#c9ccd2", 3 * u, 1.2 * u, "round");
   }
   if (o.hat === "long") longHair(p, o, H, 300, hc, light, thick, ow, vento);
+  if (o.capa && mode !== "sit" && mode !== "fall") { // capa/manto: dos ombros até a canela, a barra vai com o vento
+    const ys = chin + 0.02 * HH, yb2 = baixo ? sole - 0.06 * HH : Math.min(sole - 0.14 * HH, torsoBot + 0.55 * LG), vx = vento * 0.22 * HH, ab = baixo ? 0.95 : 0.78;
+    const cp: P2[] = [[300 - 0.5 * W, ys], [300 + 0.5 * W, ys], [300 + ab * W + vx, yb2], [300 + 0.3 * W + vx * 1.2, yb2 + 0.05 * HH], [300 + vx, yb2 - 0.02 * HH], [300 - 0.3 * W + vx * 1.2, yb2 + 0.05 * HH], [300 - ab * W + vx, yb2]];
+    p.gradFill(cp, o.capa, mul(o.capa, SH_CLOTH), light); p.inkRing(cp, ow, thick);
+    p.stroke([[300 - 0.2 * W, ys + 0.1 * HH], [300 - 0.28 * W + vx, yb2]], 1.4 * u, shade(o.capa, 0.7)); p.stroke([[300 + 0.22 * W, ys + 0.1 * HH], [300 + 0.3 * W + vx, yb2]], 1.4 * u, shade(o.capa, 0.7));
+  }
   for (const a of arms) if (!a.front) drawArm(a);
   // torso / dress: shaded fill -> clothing clipped to it -> thick-thin ink ring
   if (dress) {
@@ -1002,6 +1044,7 @@ export const bodyFront = (p: Pen, o0: Outfit, opts: FrontOpts) => {
         else if (fm === "coracao") p.poly([[ex, ey + k], [ex - k, ey - 0.1 * k], [ex - 0.5 * k, ey - 0.7 * k], [ex, ey - 0.3 * k], [ex + 0.5 * k, ey - 0.7 * k], [ex + k, ey - 0.1 * k]], o.estampa, 1.6 * u);
         else for (let i = 0; i < 3; i++) p.stroke([[tcx - 1.2 * T.a, ey - 0.4 * k + i * 0.5 * k], [tcx + 1.2 * T.a, ey - 0.4 * k + i * 0.5 * k]], 2.4 * u, o.estampa);
       }
+      if (o.gravata) { const gx = tcx + 2 * u * facing; p.poly([[gx - 4 * u, chin + 0.02 * HH], [gx + 4 * u, chin + 0.02 * HH], [gx + 6.5 * u, chin + 0.4 * HH], [gx, chin + 0.5 * HH], [gx - 6.5 * u, chin + 0.4 * HH]], o.gravata, 1.6 * u); p.poly([[gx - 5 * u, chin], [gx + 5 * u, chin], [gx + 3 * u, chin + 0.07 * HH], [gx - 3 * u, chin + 0.07 * HH]], shade(o.gravata, 0.8), 1.4 * u); }
       if (o.colete) { // colete tático/aventureiro aberto sobre a roupa
         for (const sd of [-1, 1]) {
           const pts: P2[] = [[tcx + sd * 0.2 * T.a, chin - 0.05 * HH], [tcx + sd * 1.2 * T.a, chin - 0.05 * HH], [tcx + sd * 1.2 * T.a, torsoBot + 0.1 * HH], [tcx + sd * 0.26 * T.a, torsoBot + 0.1 * HH]];
@@ -1031,6 +1074,16 @@ export const bodyFront = (p: Pen, o0: Outfit, opts: FrontOpts) => {
       p.g.restore();
     });
     p.inkRing(tp, ow, thick);
+    if (o.saia && mode !== "sit" && mode !== "fall" && mode !== "chao") { // saia pregueada (balança com o passo)
+      const y0 = torsoBot - 0.1 * HH, y1 = torsoBot + (baixo ? 0.16 : 0.34) * LG, s2 = sw * 0.06 * T.a + vento * 0.05 * HH, ab = baixo ? 1.75 : 1.42;
+      const sp2: P2[] = [[tcx - 1.02 * T.a, y0], [tcx + 1.02 * T.a, y0], [tcx + ab * T.a + s2, y1], [tcx - ab * T.a + s2, y1]];
+      p.gradFill(sp2, o.saia, mul(o.saia, SH_CLOTH), light);
+      p.clip(sp2, () => {
+        if (o.xadrez) for (let i = -4; i <= 4; i++) { p.stroke([[tcx + i * 0.36 * T.a, y0], [tcx + i * 0.5 * T.a + s2, y1]], 2.4 * u, mix(o.saia!, o.xadrez!, 0.5)); p.stroke([[tcx - 2 * T.a, y0 + (i + 4) * 0.025 * HH], [tcx + 2 * T.a, y0 + (i + 4) * 0.025 * HH]], 1.6 * u, mix(o.saia!, o.xadrez!, 0.35)); }
+        for (let i = -3; i <= 3; i++) p.stroke([[tcx + i * 0.28 * T.a, y0 + 0.04 * HH], [tcx + i * 0.4 * T.a + s2, y1]], 1.2 * u, shade(o.saia!, 0.68));
+      });
+      p.inkRing(sp2, ow * 0.9, thick);
+    }
     if (o.gola) { // gola por cima do tronco
       const fm = o.golaForma ?? "redonda";
       if (fm === "camisa") for (const sd of [-1, 1]) p.poly([[tcx, chin + 0.1 * HH], [tcx + sd * 0.42 * T.a, chin - 0.02 * HH], [tcx + sd * 0.4 * T.a, chin + 0.16 * HH]], o.gola, 2 * u);
@@ -1131,7 +1184,7 @@ export const bodyFront = (p: Pen, o0: Outfit, opts: FrontOpts) => {
   p.shadedFill(hp, skin, mul(skin, SH_SKIN), light, H.a);
   p.inkRing(hp, ow, thick);
   hatOn(p, o, hp, H, 300, hc, light, seed, facing, false);
-  const brim = !!o.hat && o.hat !== "hair" && o.hat !== "bonnet" && o.hat !== "cap" && o.hat !== "bob" && o.hat !== "beanie" && o.hat !== "tufos" && o.hat !== "espetado" && o.hat !== "rabo";
+  const brim = !!o.hat && o.hat !== "hair" && o.hat !== "bonnet" && o.hat !== "cap" && o.hat !== "bob" && o.hat !== "beanie" && o.hat !== "tufos" && o.hat !== "espetado" && o.hat !== "rabo" && o.hat !== "capuz" && o.hat !== "bruxa";
   if (back) { // seen from behind: the back of the head is all hair
     const hcol = o.hair ?? (o.hat ? o.cap ?? "#2a2220" : skin);
     p.shadedFill(hp, hcol, mul(hcol, SH_SKIN), light, H.a);
@@ -1141,7 +1194,7 @@ export const bodyFront = (p: Pen, o0: Outfit, opts: FrontOpts) => {
       const bp = blobPts(300, hc + 0.55 * H.b, { ...H, a: H.a * 0.82, b: H.b * 0.5, seed: seed + 11 });
       p.clip(hp, () => p.clip([[0, hc + 0.3 * H.b], [600, hc + 0.3 * H.b], [600, 1000], [0, 1000]], () => { p.poly(bp, o.barba!, 0); p.ell(300 + 8 * u * facing, hc + 20 * u, 13 * u, 7 * u, skin, 0); }));
     }
-    if (o.hat === "tufos" || (o.fofo && o.hat === "long")) franja(p, o, H, 300, hc, seed, ow); // franja na testa; a sobrancelha fica por cima (estilo próprio)
+    if (o.hat === "tufos" || (o.fofo && o.hat === "long") || (o.hat === "capuz" && o.hair)) franja(p, o, H, 300, hc, seed, ow); // franja na testa; a sobrancelha fica por cima (estilo próprio)
     faceFront(p, 300, hc, W, expr, facing, look, lid, brim, skin, o.moustache, o.build === "stout", fala, !!o.fofo);
     if (o.glasses) {
       const gx = 300 + 7 * u * facing;
@@ -1178,28 +1231,47 @@ export const bodyFront = (p: Pen, o0: Outfit, opts: FrontOpts) => {
   if (pulo > 0) p.g.restore();
   if (opts.mascote) {
     const r = 0.26 * W, t = idle ?? phase;
-    if (opts.mascote === "cabeca") pintinho(p, 300 + 0.15 * W * (facing || 1), crown - 0.02 * HH - r * 0.7, r, t);
-    else if (opts.mascote === "ombro") pintinho(p, tcx + 0.9 * T.a, chin + 0.02 * HH - r * 0.8, r * 0.85, t);
-    else pintinho(p, 300 + 0.9 * W, sole - r * 0.95, r, t);
+    const rc = opts.pipo ?? "normal";
+    if (opts.mascote === "cabeca") pintinho(p, 300 + 0.15 * W * (facing || 1), crown - 0.02 * HH - r * 0.7, r, t, rc);
+    else if (opts.mascote === "ombro") pintinho(p, tcx + 0.9 * T.a, chin + 0.02 * HH - r * 0.8, r * 0.85, t, rc);
+    else pintinho(p, 300 + 0.9 * W, sole - r * 0.95, r, t, rc);
   }
   if (o.fofo && opts.textura !== 0) lapis(p.g, opts.textura ?? 0.22, seed + (opts.boil ?? 0) * 17);
 };
 
 /** Pipo, o pintinho mascote das histórias (nosso: redondo, folhinha no topo, bochecha). t = tempo para piscar/balançar */
-export const pintinho = (p: Pen, x: number, y: number, r: number, t = 0) => {
-  const b = Math.sin(t * 3) * 0.04 * r, u = r / 20, cy = y + b;
-  p.stroke([[x - 0.1 * r, cy + 0.95 * r], [x - 0.1 * r, cy + 1.15 * r]], 2.4 * u, "#e8902a"); p.stroke([[x + 0.25 * r, cy + 0.95 * r], [x + 0.25 * r, cy + 1.15 * r]], 2.4 * u, "#e8902a");
-  p.ell(x, cy, r, r * 0.95, "#ffd84a", 3 * u);
-  p.ell(x - 0.75 * r, cy + 0.15 * r, 0.32 * r, 0.22 * r, "#f4c030", 2.2 * u, 0, 360, -30); // asinha
-  p.stroke([[x + 0.05 * r, cy - 0.95 * r], [x + 0.15 * r, cy - 1.3 * r]], 2.2 * u, "#3e8a4a"); // cabinho
-  p.ell(x + 0.32 * r, cy - 1.32 * r, 0.26 * r, 0.12 * r, "#4ab05a", 2 * u, 0, 360, -25); // folhinha
+export const pintinho = (p: Pen, x: number, y: number, r: number, t = 0, reacao: PipoReacao = "normal") => {
+  // reação: pula = pulinhos rápidos e asas abertas; esconde = afunda e treme, olho fechado com força; dorme = olho
+  // fechado e zzz; susto = penas arrepiadas e olho arregalado; feliz = olhinho ^^ e coração
+  const pulo = reacao === "pula" ? Math.abs(Math.sin(t * 9)) * 0.7 * r : 0, treme = reacao === "esconde" ? Math.sin(t * 40) * 0.04 * r : 0;
+  const esm = reacao === "esconde" ? 0.78 : reacao === "pula" ? 1 + 0.06 * Math.cos(t * 18) : 1;
+  const b = (reacao === "dorme" ? Math.sin(t * 1.6) * 0.05 : Math.sin(t * 3) * 0.04) * r, u = r / 20, cy = y + b - pulo + (1 - esm) * r, rx = r * (2 - esm), ry = r * 0.95 * esm;
+  x += treme;
+  if (!pulo) { p.stroke([[x - 0.1 * r, cy + 0.95 * r], [x - 0.1 * r, cy + 1.15 * r]], 2.4 * u, "#e8902a"); p.stroke([[x + 0.25 * r, cy + 0.95 * r], [x + 0.25 * r, cy + 1.15 * r]], 2.4 * u, "#e8902a"); }
+  else for (const sd of [-0.1, 0.25]) p.stroke([[x + sd * r, cy + 0.9 * r], [x + sd * r - 0.08 * r, cy + 1.2 * r]], 2.4 * u, "#e8902a");
+  if (reacao === "susto") for (let i = 0; i < 9; i++) { const a = -Math.PI * (0.1 + 0.8 * (i / 8)); p.stroke([[x + Math.cos(a) * rx * 0.9, cy + Math.sin(a) * ry * 0.9], [x + Math.cos(a) * rx * 1.25, cy + Math.sin(a) * ry * 1.25]], 2.4 * u, "#f4c030"); }
+  p.ell(x, cy, rx, ry, "#ffd84a", 3 * u);
+  const asa = reacao === "pula" ? -70 + 30 * Math.sin(t * 18) : reacao === "susto" ? -80 : -30;
+  p.ell(x - 0.75 * rx, cy + 0.15 * r, 0.32 * r, 0.22 * r, "#f4c030", 2.2 * u, 0, 360, asa); // asinha
+  if (reacao === "pula" || reacao === "susto") p.ell(x + 0.75 * rx, cy + 0.15 * r, 0.32 * r, 0.22 * r, "#f4c030", 2.2 * u, 0, 360, -asa);
+  p.stroke([[x + 0.05 * r, cy - 0.95 * ry], [x + 0.15 * r, cy - 0.95 * ry - 0.35 * r]], 2.2 * u, "#3e8a4a"); // cabinho
+  p.ell(x + 0.32 * r, cy - 0.95 * ry - 0.37 * r, 0.26 * r, 0.12 * r, "#4ab05a", 2 * u, 0, 360, reacao === "susto" ? -70 : -25); // folhinha
   const pisc = (t % 3.7) < 0.12;
   for (const sd of [-1, 1]) {
-    if (pisc) p.stroke([[x + sd * 0.32 * r - 0.08 * r, cy - 0.1 * r], [x + sd * 0.32 * r + 0.08 * r, cy - 0.1 * r]], 2.2 * u);
-    else p.ell(x + sd * 0.32 * r, cy - 0.12 * r, 0.08 * r, 0.14 * r, INK, 0);
+    const ex = x + sd * 0.32 * r, ey = cy - 0.12 * r;
+    if (reacao === "dorme") p.arc(ex, ey, 0.1 * r, 0.06 * r, 0, 180, 2 * u);
+    else if (reacao === "feliz" || reacao === "pula") p.arc(ex, ey + 0.04 * r, 0.1 * r, 0.08 * r, 180, 360, 2.2 * u);
+    else if (reacao === "esconde") p.stroke([[ex - sd * 0.1 * r, ey - 0.06 * r], [ex + sd * 0.06 * r, ey], [ex - sd * 0.1 * r, ey + 0.06 * r]], 2 * u);
+    else if (reacao === "susto") { p.ell(ex, ey, 0.13 * r, 0.16 * r, "#ffffff", 1.6 * u); p.ell(ex, ey, 0.05 * r, 0.06 * r, INK, 0); }
+    else if (pisc) p.stroke([[ex - 0.08 * r, ey + 0.02 * r], [ex + 0.08 * r, ey + 0.02 * r]], 2.2 * u);
+    else p.ell(ex, ey, 0.08 * r, 0.14 * r, INK, 0);
     p.ell(x + sd * 0.5 * r, cy + 0.18 * r, 0.14 * r, 0.08 * r, "rgba(255,120,120,0.55)", 0);
   }
-  p.poly([[x - 0.12 * r, cy + 0.08 * r], [x + 0.12 * r, cy + 0.08 * r], [x, cy + 0.28 * r]], "#f08a2a", 1.6 * u);
+  if (reacao === "susto") p.ell(x, cy + 0.2 * r, 0.09 * r, 0.11 * r, "#f08a2a", 1.6 * u);
+  else p.poly([[x - 0.12 * r, cy + 0.08 * r], [x + 0.12 * r, cy + 0.08 * r], [x, cy + 0.28 * r]], "#f08a2a", 1.6 * u);
+  if (reacao === "esconde") p.ell(x + 0.55 * r, cy - 0.5 * r, 0.07 * r, 0.12 * r, "#8ad0ff", 1.2 * u); // gota de suor
+  if (reacao === "dorme") desenhaSinal(p, "zzz", x + 0.8 * r, cy - 1.1 * r, u * 0.7, 1);
+  if (reacao === "feliz") desenhaSinal(p, "coracao", x + 0.9 * r, cy - 1.0 * r, u * 0.6, 1);
 };
 /** piscada automática: 1 piscada (~0.13 s) a cada 2.5-4.5 s, com ritmo próprio por personagem (seed) */
 export const piscar = (t: number, seed = 1) => {

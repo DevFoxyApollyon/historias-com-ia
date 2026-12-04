@@ -10,13 +10,15 @@
 // profundidade (cidade, céu, plateia), (3) 3+ objetos de cena que contam algo da história, (4) um elemento em primeiro
 // plano quando a câmera permitir (planta, batente, capô). Sem logo nem marca real: placas e pôsteres são formas.
 import * as THREE from "three";
+import type { Movel } from "./movimento";
 
 export type V3 = [number, number, number];
 export type Add = { add(geo: THREE.BufferGeometry, mat: THREE.Material): void };
 /** material do mundo (no world.ts: (k, p) => lam(k, () => p)); o kit nunca cria Lambert próprio, para manter o toon */
 export type Mat = (key: string, p: { color?: string; map?: THREE.Texture; side?: THREE.Side }) => THREE.Material;
 export type Glow = { pos: V3; s: number; col: string };
-export type Montado = { glows: Glow[]; lugares: Record<string, V3>; cameras: Record<string, { pos: V3; look: V3; fov: number }> };
+/** movem (opcional): o que se mexe (carros, gente, semáforo, estrela cadente...) -> montaMoveis() do movimento.ts */
+export type Montado = { glows: Glow[]; lugares: Record<string, V3>; cameras: Record<string, { pos: V3; look: V3; fov: number }>; movem?: Movel[]; molhado?: boolean };
 
 // ---------------- peças ----------------
 const box = (o: V3, x0: number, y0: number, z0: number, x1: number, y1: number, z1: number) =>
@@ -821,3 +823,6 @@ export const LUZ_CENARIO: Record<string, { cor: string; forca: number; ceu: stri
 
 export const CENARIOS = { quarto, carro, piscina, ruaNeon, teatro, cozinha, estacao, aviao, praia, terraco, pontoOnibus, festa, parqueOutono, campoFlores, bosquePorDoSol,
   quartoManha, cafeChuva, telhadoEstrelas, plataformaNeve, ponteRiacho, tremNoite, posteBanco, balancoMar, escadaNuvem, pierNevoa };
+
+// peças para os cenários de kitcidade.ts (mesmo estilo, mesmas regras)
+export { box, cyl, placa, chao, add, sorte, hexA, banco, poste, tabuas, azulejo, xadrez as xadrezTex, nuvemGrande, ceuDia, agua2 };

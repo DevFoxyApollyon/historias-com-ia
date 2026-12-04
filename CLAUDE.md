@@ -38,6 +38,8 @@
 - **O garoto:** moletom preto com capuz e fone de ouvido **azul** no pescoço.
 - **A garota:** cabelo **preto**, meio grande (passando dos ombros).
 - Só muda a roupa por cima quando a cena pede (cachecol, casaco na neve), nunca o moletom preto, o fone azul nem o cabelo preto.
+- **Outros personagens** (um segundo garoto, outra garota, figurantes): roupa e estilo livres, escolhidos por história,
+  mas sempre bem diferentes dos dois principais (nada de moletom preto, fone azul nem cabelo preto meio grande).
 ## Marca
 - **Não usar @FoxFrame** (nem nenhuma outra marca de canal) em vídeos, textos ou arquivos deste repositório.
 

@@ -116,7 +116,8 @@ const TEXT = {
   card: [0, 0] as [number, number],
   credit: "RESIDENT EVIL 5 / A HISTÓRIA",
   cardInfo: null,
-  scenes: SHOTS.map((x) => [x.a / FPS, x.b / FPS] as [number, number]),
+  // one frame early: a subtitle that starts on a cut (the cut is rounded up to the frame) belongs to the new scene
+  scenes: SHOTS.map((x) => [(x.a - 1) / FPS, (x.b - 1) / FPS] as [number, number]),
   labels: [] as [number, number, string][],
   subs: [] as [number, string][],
 };

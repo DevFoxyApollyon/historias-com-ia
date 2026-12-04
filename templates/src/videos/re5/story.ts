@@ -15,13 +15,13 @@ export const glide = (u: number) => { const x = clamp01(u); return x * x * x * (
 
 // narration beats (s)
 export const T = {
-  y2006: 3.67, inside: 7.57, dead: 8.34, killer: 10.17, fast: 11.23, cant: 12.73, tackle: 14.62, window: 15.72, cliff: 16.98,
-  body: 18.15, dead2: 19.45, notbelieve: 21.57, y2009: 22.43, africa: 23.06, beside: 25.29, sheva: 26.96, village: 27.99,
-  turn: 29.23, parasite: 31.48, stronger: 33.36, mission: 34.43, photo: 35.91, alive: 37.1, wesker: 38.07, company: 39.64,
-  plan: 41.68, uroboros: 43.85, world: 44.51, jill: 46.06, side: 47.2, device: 48.73, fight: 51.58, pull: 54.25, off: 55.64,
-  weak: 56.68, stay: 59.08, dlc: 64.17, josh: 65.09, soldier: 67.13, building: 69.34, heli: 72.94, volcano: 75.55,
-  rockets: 76.52, sinks: 80.24, rescue: 81.88, game: 85.83, ps3: 88.63, duo: 91.22, sold: 95.26, ah: 98.38, punch: 98.84,
-  meme: 102.19, lesson: 104.79, light2: 107.96, off2: 109.83, you: 111.19,
+  y2006: 4.55, inside: 10.17, dead: 10.64, killer: 12.73, fast: 14.62, cant: 16.38, tackle: 18.15, window: 19.82, cliff: 21.57,
+  body: 23.06, dead2: 24.38, notbelieve: 26.27, y2009: 27.99, africa: 29.23, beside: 32.18, sheva: 34.42, village: 35.91,
+  turn: 37.42, parasite: 40.24, stronger: 42.4, mission: 43.85, photo: 44.9, alive: 46.3, wesker: 47.99, company: 49.38,
+  plan: 51.58, uroboros: 53.54, world: 54.62, jill: 56.24, side: 57.98, device: 59.42, fight: 62.2, pull: 65.26, off: 66.78,
+  weak: 67.98, stay: 69.62, dlc: 72.94, josh: 73.96, soldier: 75.26, building: 76.24, heli: 78.34, volcano: 80.22,
+  rockets: 81.04, sinks: 84.12, rescue: 85.28, game: 88.63, ps3: 90.8, duo: 94.16, sold: 96.76, ah: 99.64, punch: 100.2,
+  meme: 102.8, lesson: 104.79, light2: 107.96, off2: 109.96, you: 111.19,
 };
 export const CRASH = T.window + 0.25; // the two break through the window
 export const ROCKET = T.rockets + 1.4; // the two rockets hit Wesker
@@ -74,7 +74,7 @@ export const layersAt = (f: number): { id: number; alpha: number }[] => [{ id: s
 const sid = (c: Crowd) => SHOTS.find((s) => s.crowd === c)!.id;
 /** storm over the mansion: rain overlay in these shots (RE5.tsx) */
 /** subtitle start times (s), from texto.json: faces change with each subtitle (cast.ts ex()) */
-export const SUBT = [0.06, 1.31, 2.45, 3.67, 4.55, 5.1, 6.02, 7.57, 8.34, 10.17, 11.23, 12.73, 14.62, 15.72, 16.98, 18.15, 19.45, 20.3, 21.57, 22.43, 23.06, 23.95, 25.29, 26.27, 26.96, 27.99, 29.23, 30.12, 31.48, 32.27, 33.36, 34.43, 35.91, 37.1, 37.52, 38.07, 39.64, 40.45, 41.68, 42.61, 43.85, 44.51, 46.06, 47.2, 48.73, 50.25, 51.58, 52.84, 54.25, 55.64, 56.68, 59.08, 60.82, 62.37, 64.17, 65.09, 67.13, 69.34, 70.7, 72.94, 74.01, 75.55, 76.52, 78.1, 80.24, 81.88, 83.62, 85.83, 87.11, 88.63, 90.03, 91.22, 93.0, 95.26, 96.5, 98.38, 98.84, 100.08, 102.19, 103.25, 104.79, 105.36, 106.7, 107.96, 109.09, 109.83, 111.19, 111.77, 113.02];
+export const SUBT = [0.06, 1.32, 1.98, 4.55, 5.54, 7.2, 8.66, 10.17, 10.64, 12.73, 14.62, 16.38, 18.15, 19.82, 21.57, 23.06, 24.38, 25.08, 26.27, 27.99, 29.23, 30.28, 32.18, 33.1, 34.42, 35.91, 37.42, 38.6, 40.24, 40.98, 42.4, 43.85, 44.9, 46.3, 47.2, 47.99, 49.38, 50.32, 51.58, 52.44, 53.54, 54.62, 56.24, 57.98, 59.42, 60.36, 62.2, 63.28, 65.26, 66.78, 67.98, 69.62, 70.52, 71.6, 72.94, 73.96, 75.26, 76.24, 76.96, 78.34, 79.08, 80.22, 81.04, 82.36, 84.12, 85.28, 86.62, 88.63, 89.62, 90.8, 92.02, 94.16, 95.4, 96.76, 97.78, 99.64, 100.2, 100.94, 102.8, 103.44, 104.79, 105.52, 106.64, 107.96, 108.9, 109.96, 111.19, 111.52, 113.14];
 export const rainAt = (f: number) => ["manor", "window", "cliff", "dead"].includes(shotAt(f).crowd);
 
 const FLASHES: [number, number][] = [[S(T.y2006 + 0.6), 0.5], [S(T.y2006 + 2.4), 0.35], [S(CRASH), 0.7], [S(T.cliff + 0.8), 0.45],

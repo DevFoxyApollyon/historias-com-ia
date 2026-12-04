@@ -47,6 +47,28 @@
 - Personagens, cenários e textos originais. Nada de rostos reais, logos ou capas de álbum.
 - Vídeos de referência e vídeos do usuário não vão para o git (`*.mp4` está no `.gitignore`).
 
+## Forma da narração (referência: shorts animados de casal com música)
+Respeitando as regras de conteúdo acima, a narração segue este ritmo:
+1. **Gancho de mistério nos 3 primeiros segundos**, com um objeto concreto e sem contexto
+   (ex.: "Duas da manhã, ela mandou só uma localização. Sem nenhuma mensagem.").
+2. **Personagens com nome próprio**, em terceira pessoa, vivendo o que a música canta.
+3. **A música entra dentro da história** (ex.: "ele respondeu com uma música: <faixa>, do <artista>"),
+   com o card da faixa (título, artista, ano) na tela nessa hora.
+4. **Um fato real por vez, numa frase**, ligado logo ao personagem ("A banda escreveu em menos de um dia… Era ele inteiro.").
+5. **Frases curtíssimas**: 2 a 5 palavras por legenda, corte rápido.
+6. **Etiqueta amarela no topo com a frase-chave da cena**, repetida por várias legendas ("PÉ NO FUNDO.").
+7. **Detalhes físicos que mostram o sentimento sem explicar** (o tempo cortado pela metade, o tênis que ele nem tirou, o "tudo bem." seco).
+8. **Clímax: a música sobe e a narração para** por alguns segundos.
+9. **Final em eco**: a última cena repete o objeto ou a frase do gancho, agora com outro sentido.
+10. Sem CTA de outro canal; fechar com a frase que toque quem assiste.
+
+## Capa (thumbnail)
+- Toda entrega tem `out/<nome>/capa.png` no estilo player de música: Still `Capa` (`templates/src/videos/capa/Capa.tsx`).
+- Arte = um quadro do próprio vídeo **sem legenda** (nada de capa de álbum nem logo de app); vai em `templates/public/<nome>/`.
+- Props em `templates/public/<nome>/capa.json`: `imagem`, `titulo`, `artista`, `cor` (tirada da arte), `atual`, `total`, `progresso`, `foco`.
+- Render: `npx remotion still src/index.ts Capa ../out/<nome>/capa.png --props=public/<nome>/capa.json` (dentro de `templates/`).
+- O que importa fica entre y≈380 e y≈1640, dentro do corte 3:4 da grade do Instagram.
+
 ## Edições de vídeo (`edicoes/`)
 Quando o usuário mandar um vídeo pedindo ideias de edição:
 1. `node scripts/analisar_video.mjs <video> 2` (usa o ffmpeg do Remotion; precisa do `install.ps1` já rodado).

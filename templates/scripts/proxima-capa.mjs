@@ -4,7 +4,7 @@
 import { readdirSync, readFileSync, statSync, existsSync } from "node:fs";
 import { join } from "node:path";
 
-const ESTILOS = ["player", "playerClaro", "vinil", "cassete", "polaroid", "bloqueio", "letreiro", "caderno"];
+const ESTILOS = ["player", "playerClaro", "vinil", "cassete", "polaroid", "bloqueio", "letreiro", "caderno", "adesivo"];
 const pub = join(process.cwd(), "public");
 const usadas = existsSync(pub) ? readdirSync(pub)
   .map((d) => join(pub, d, "capa.json")).filter((f) => existsSync(f))

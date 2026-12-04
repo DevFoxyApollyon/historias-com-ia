@@ -49,7 +49,7 @@ Fugir da cara de IA: nosso traço é **chibi desenhado à mão**, sempre 2D chap
 
 ### Kit compartilhado (`templates/src/videos/comum/`) — usar em todo vídeo novo
 Confira tudo na folha `Elenco` (dentro de `templates/`: `npx remotion still src/index.ts Elenco ../out/elenco_musica.png --frame=0`;
-`--frame=1` = games, close HD, telas e paletas).
+`--frame=1` = games, close HD, telas e paletas; `--frame=2` = expressões novas, andar, sentar, agachar, mãos e Pipo).
 1. **Expressões a cada fala:** `comum/toon.ts` substitui o `toon.ts` copiado (mesma API). O rosto troca junto com a legenda;
    nunca a mesma expressão por mais de 2 legendas. Novas: `blush`, `shy`, `love` (brilho), `cry` (lágrima), `surprised`,
    `sweat` (gota), `annoyed` (marca de raiva), `sleepy`, `determined`.
@@ -96,8 +96,20 @@ Confira tudo na folha `Elenco` (dentro de `templates/`: `npx remotion still src/
     `sinalT` para o pop), `pulo` e `encolher` (vergonha/frio). Pelo menos 3 poses de mão diferentes por vídeo.
 16. **Clima na roupa:** `vento` (cabelo/pontas), `molhado` (gotas + roupa escura), `neve` (neve no ombro e na cabeça),
     `guardaChuva` (cor); `jeito` de andar `largado` (triste) ou `saltitante` (feliz).
-17. **Cenários pintados novos:** `parqueOutono`, `campoFlores` (noite azul), `bosquePorDoSol` (contra-luz laranja).
-    Conferir todos na composição `Cenarios` (`--frame=0..15`, 15 = moldura).
+17. **Cenários pintados novos:** `parqueOutono`, `campoFlores` (noite azul), `bosquePorDoSol` (contra-luz laranja),
+    `quartoManha` (feixe de sol), `cafeChuva`, `telhadoEstrelas`, `plataformaNeve`, `ponteRiacho` (verão, cúmulo),
+    `tremNoite`, `posteBanco` (cone de luz no muro), `balancoMar`, `escadaNuvem`, `pierNevoa` (névoa, luto).
+    Conferir todos na composição `Cenarios` (`--frame=0..25`, 25 = moldura), já com contorno de tinta e boneco integrado.
+18. **Boneco dentro do mundo, não colado** (`comum/integra.ts`): `bonecoMesh(o, opts, LUZ_CENARIO[nome].cor, 2, .forca)`
+    (tinta da luz do cenário + névoa), `sombraContato` embaixo dos pés, `rim` = `LUZ_CENARIO[nome].rim`, cartão sempre
+    virado para a câmera (`olheParaCamera`). A luz da cena (hemisférica) também vem de `LUZ_CENARIO`: a luz se adapta ao
+    cenário. Feixes de luz (`raioDeLuz`) e recortes pintados ficam fora do contorno (`userData.noink` → camada NOINK).
+19. **Corpo inteiro:** andar com `mode: "anda"` (pé quase no chão, sem pulinho; `bodySide` para andar de perfil),
+    `senta` (use `sentarEm(alturaDoAssento)`), `chao` (perna cruzada), `agacha`, `ajoelha`. Nunca `march`/`stroll` no casal.
+20. **Mais expressões:** `linha`, `olhaLado`, `olhosGrandes`, `apaixonado`, `estrelas`, `emburrado`, `choro`, `piscadinha`,
+    `pensativo`, `envergonhado`, `assustado`, `feliz`, `gatinho`, `tedio`, `olhaBaixo`. Mãos novas: `paz`, `pazDupla`,
+    `camera`, `segurar`. Sempre `...vida(t, o.seed)` (respira, pisca sozinho e o traço do lápis "ferve" a cada 3 quadros).
+21. **Mascote Pipo** (pintinho com folhinha, nosso): `mascote: "cabeca" | "ombro" | "pe"`; aparece em todo vídeo de música.
 O roteiro (`roteiros/MODELO.md`) tem o bloco **Plano visual** e as colunas de plano e transição para isso.
 
 ## Personagens: dois tipos de história
@@ -117,7 +129,8 @@ Cada roteiro diz no topo se é **música** (`roteiros/musica/`) ou **games** (`r
   sempre no traço do canal (boneco 2D chapado, contorno preto). Não usar o casal fixo da música.
 - Nada de logos nem arte oficial do jogo copiada; o visual é desenhado por nós.
 - Figurantes e inimigos também seguem o visual do jogo.
-- Kit: `comum/games.ts` → `ARQUETIPOS` (soldado, policial, aventureira, heroi, sobrevivente, cavaleiro, piloto) e
+- Kit: `comum/games.ts` → `ARQUETIPOS` (soldado, policial, aventureira, heroi, sobrevivente, cavaleiro, piloto,
+  sobreviventeGarota, agente, loira, guerreira; `manga` = manga longa de outra cor) e
   `vestirDeJogo(base, { cores e peças do personagem })`. Peças: `colete`, `coldre`, `luvas`, `ombreira`, `barba`,
   `cinturao`, `mochila`, `aberta`, `gola`, `cachecol`, `glasses`; penteados `tufos`, `espetado`, `rabo`, `long`, `bob`.
   Mesmo estilo próprio (`fofo: true`).
@@ -159,7 +172,7 @@ Respeitando as regras de conteúdo acima, a narração segue este ritmo:
 
 ## Capa (thumbnail)
 - **Nunca duas capas iguais seguidas.** Prop `estilo` da `Capa`: `player`, `playerClaro`, `vinil`, `cassete`, `polaroid`,
-  `bloqueio` (tela de bloqueio com `hora`/`data`), `letreiro`, `caderno`. Antes de cada capa rode
+  `bloqueio` (tela de bloqueio com `hora`/`data`), `letreiro`, `caderno`, `adesivo` (o casal recortado com borda branca). Antes de cada capa rode
   `node scripts/proxima-capa.mjs` (em `templates/`): ele lê `public/*/capa.json` e sugere um estilo que não saiu nas 3
   últimas. Grave o `estilo` no `capa.json`. Conferir todos: composição `CapaVariantes` (`--frame=0..7`).
 - **Música:** `out/<nome>/capa.png`: Still `Capa` (`templates/src/videos/capa/Capa.tsx`) com o `estilo` escolhido.

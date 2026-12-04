@@ -1,10 +1,11 @@
-import React from "react";
+import React, { useLayoutEffect, useRef } from "react";
+import { Pen, bodyFront, GAROTO, GAROTA, Expr } from "../comum/toon";
 import { AbsoluteFill, Img, staticFile } from "remotion";
 import type { CapaProps } from "./Capa";
 
 // Estilos extras da capa: nunca repetir o mesmo estilo em vídeos seguidos (CLAUDE.md, "Capa").
 // Todos usam um quadro do NOSSO vídeo como arte (nada de capa de álbum, logo ou marca).
-export const ESTILOS_CAPA = ["player", "playerClaro", "vinil", "cassete", "polaroid", "bloqueio", "letreiro", "caderno"] as const;
+export const ESTILOS_CAPA = ["player", "playerClaro", "vinil", "cassete", "polaroid", "bloqueio", "letreiro", "caderno", "adesivo"] as const;
 export type EstiloCapa = (typeof ESTILOS_CAPA)[number];
 
 const F = "Inter, 'Segoe UI', Arial, sans-serif";
@@ -132,6 +133,32 @@ const Caderno: React.FC<{ p: CapaProps }> = ({ p }) => (
   </AbsoluteFill>
 );
 
+/** adesivo: o casal recortado com borda branca grossa (adesivo) por cima do quadro do vídeo; título em balão */
+const Casal: React.FC<{ exprs: [Expr, Expr] }> = ({ exprs }) => {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useLayoutEffect(() => {
+    const g = ref.current!.getContext("2d")!; g.clearRect(0, 0, 2400, 2000);
+    g.setTransform(2, 0, 0, 2, 0, 0); bodyFront(new Pen(g), GAROTO, { mode: "stand", expr: exprs[0], maos: "paz", idle: 0.5 });
+    g.setTransform(2, 0, 0, 2, 560, 30); bodyFront(new Pen(g), GAROTA, { mode: "stand", expr: exprs[1], hug: -1, idle: 1.2, mascote: "ombro" });
+  }, [exprs]);
+  const borda = "drop-shadow(0 0 0 #fff) " + Array.from({ length: 8 }, (_, i) => `drop-shadow(${(Math.cos((i / 8) * 6.28) * 9).toFixed(1)}px ${(Math.sin((i / 8) * 6.28) * 9).toFixed(1)}px 0 #fff)`).join(" ");
+  return <canvas ref={ref} width={2400} height={2000} style={{ position: "absolute", left: 30, top: 640, width: 1020, height: 850, filter: `${borda} drop-shadow(0 18px 24px rgba(0,0,0,0.45))` }} />;
+};
+const Adesivo: React.FC<{ p: CapaProps }> = ({ p }) => (
+  <AbsoluteFill style={{ fontFamily: F }}>
+    <Arte p={p} style={{ filter: "saturate(1.15) brightness(0.85)" }} />
+    <AbsoluteFill style={{ background: `linear-gradient(180deg, ${p.cor}aa 0%, rgba(0,0,0,0) 35%, rgba(0,0,0,0) 70%, ${p.cor}cc 100%)` }} />
+    <div style={{ position: "absolute", left: 70, right: 70, top: 200, padding: "34px 40px", borderRadius: 60, background: "#fffdf6", border: "8px solid #241726", transform: "rotate(-2deg)", boxShadow: "0 14px 0 #241726" }}>
+      <div style={{ fontSize: 86, fontWeight: 900, color: "#241726", lineHeight: 1 }}>{p.titulo}</div>
+      <div style={{ fontSize: 42, fontWeight: 700, color: p.cor, marginTop: 10 }}>♪ {p.artista}</div>
+    </div>
+    <Casal exprs={["piscadinha", "feliz"]} />
+    <div style={{ position: "absolute", left: 0, right: 0, top: 1580, display: "flex", justifyContent: "center", gap: 24 }}>
+      {["♥", "★", "♪"].map((c) => <div key={c} style={{ width: 110, height: 110, borderRadius: 55, background: "#fffdf6", border: "7px solid #241726", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 56, color: p.cor }}>{c}</div>)}
+    </div>
+  </AbsoluteFill>
+);
+
 export const CAPA_ESTILO: Record<Exclude<EstiloCapa, "player">, React.FC<{ p: CapaProps }>> = {
-  playerClaro: PlayerClaro, vinil: Vinil, cassete: Cassete, polaroid: Polaroid, bloqueio: Bloqueio, letreiro: Letreiro, caderno: Caderno,
+  playerClaro: PlayerClaro, vinil: Vinil, cassete: Cassete, polaroid: Polaroid, bloqueio: Bloqueio, letreiro: Letreiro, caderno: Caderno, adesivo: Adesivo,
 };

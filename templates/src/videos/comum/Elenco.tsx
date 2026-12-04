@@ -107,4 +107,35 @@ const Games: React.FC = () => (
   </AbsoluteFill>
 );
 
-export const Elenco: React.FC = () => (useCurrentFrame() === 0 ? <Musica /> : <Games />);
+const NOVAS: Expr[] = ["linha", "olhaLado", "olhosGrandes", "apaixonado", "estrelas", "emburrado", "choro", "piscadinha", "pensativo", "envergonhado", "assustado", "feliz", "gatinho", "tedio", "olhaBaixo", "smile_closed"];
+const Poses: React.FC = () => (
+  <AbsoluteFill style={{ background: "linear-gradient(180deg,#2a1f3a,#1b2a40)" }}>
+    <T big>Expressões novas e corpo inteiro</T>
+    <T>Expressões (estilo próprio)</T>
+    <Row>{NOVAS.slice(0, 8).map((e, i) => <Boneco key={e} o={i % 2 ? GAROTA : GAROTO} f={{ expr: e, idle: i, look: 1 }} w={128} rotulo={e} />)}</Row>
+    <Row>{NOVAS.slice(8).map((e, i) => <Boneco key={e} o={i % 2 ? GAROTO : GAROTA} f={{ expr: e, idle: i, look: -1 }} w={128} rotulo={e} />)}</Row>
+    <T>Andar natural (anda): 4 momentos do passo, sem pulinho</T>
+    <Row>{[0, 0.25, 0.5, 0.75].map((ph, i) => <Boneco key={ph} o={i < 2 ? GAROTO : GAROTA} f={{ mode: "anda", phase: ph, expr: "smile_closed" }} w={128} rotulo={"fase " + ph} />)}
+      <Boneco o={GAROTO} f={{ mode: "anda", phase: 0.3, jeito: "largado", expr: "olhaBaixo" }} w={128} rotulo="largado" />
+      <Boneco o={GAROTA} f={{ mode: "anda", phase: 0.3, jeito: "saltitante", expr: "feliz" }} w={128} rotulo="saltitante" /></Row>
+    <T>Sentar, chão, agachar, ajoelhar</T>
+    <Row>
+      <Boneco o={GAROTO} f={{ mode: "senta", expr: "linha" }} w={150} rotulo="senta" />
+      <Boneco o={GAROTA} f={{ mode: "senta", expr: "feliz", maos: "paz" }} w={150} rotulo="senta + paz" />
+      <Boneco o={GAROTO} f={{ mode: "chao", expr: "pensativo" }} w={150} rotulo="chao" />
+      <Boneco o={GAROTA} f={{ mode: "agacha", expr: "olhosGrandes" }} w={150} rotulo="agacha" />
+      <Boneco o={GAROTO} f={{ mode: "ajoelha", expr: "choro" }} w={150} rotulo="ajoelha" />
+      <Boneco o={GAROTA} f={{ mode: "chao", expr: "gatinho", mascote: "pe" }} w={150} rotulo="chao + Pipo" />
+    </Row>
+    <T>Mãos novas e mascote Pipo</T>
+    <Row>
+      <Boneco o={GAROTO} f={{ expr: "piscadinha", maos: "paz", mascote: "cabeca" }} w={150} rotulo="paz + Pipo" />
+      <Boneco o={GAROTA} f={{ expr: "estrelas", maos: "pazDupla" }} w={150} rotulo="pazDupla" />
+      <Boneco o={GAROTO} f={{ expr: "feliz", maos: "camera" }} w={150} rotulo="camera" />
+      <Boneco o={GAROTA} f={{ expr: "linha", maos: "segurar", mascote: "ombro" }} w={150} rotulo="segurar + Pipo" />
+      <Boneco o={GAROTO} f={{ expr: "smile", fala: 0.7, blink: 1 }} w={150} rotulo="piscando" />
+    </Row>
+  </AbsoluteFill>
+);
+
+export const Elenco: React.FC = () => { const f = useCurrentFrame(); return f === 0 ? <Musica /> : f === 1 ? <Games /> : <Poses />; };

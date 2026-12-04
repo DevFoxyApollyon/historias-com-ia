@@ -12,6 +12,11 @@ export const ARQUETIPOS: Record<string, Outfit> = {
   heroi: { jacket: "#e0a030", pants: "#2a3a6a", boots: "#c03030", hat: "espetado", hair: "#f0d040", luvas: "#ffffff", cinturao: "#2a3a6a", fofo: true, seed: 40 },
   sobrevivente: { jacket: "#6a4a30", pants: "#3a3a40", boots: "#2a2018", hat: "tufos", hair: "#3a2a20", barba: "#3a2a20", mochila: "#4a5a3a", aberta: "#9aa0a8", fofo: true, seed: 43 },
   cavaleiro: { jacket: "#8a8f9a", pants: "#4a4f5a", boots: "#3a3f4a", hat: "hair", hair: "#c8a060", ombreira: "#b8bec8", cinturao: "#6a4020", luvas: "#6a6f7a", fofo: true, seed: 46 },
+  // a partir das referências do usuário (genéricos, sem nome nem logo; ajuste cores ao personagem)
+  sobreviventeGarota: { jacket: "#8a3a32", pants: "#3a3a44", boots: "#4a3020", hat: "rabo", hair: "#5a3a26", cap: "#3a2a1a", manga: "#4a4a52", mochila: "#4a4a3a", estampa: "#c87a5a", estampaForma: "listras", fofo: true, seed: 52 },
+  agente: { jacket: "#1e1e24", pants: "#1e1e24", boots: "#141414", hat: "tufos", hair: "#a88a6a", luvas: "#141414", belt: "#4a3020", coldre: "#4a3020", fofo: true, seed: 55 },
+  loira: { jacket: "#6a6a70", pants: "#2a2a34", boots: "#e8e8ec", hat: "long", hair: "#e8c880", gola: "#6a6a70", golaForma: "redonda", fofo: true, seed: 58, skin: "#fbe2cc" },
+  guerreira: { jacket: "#4a3024", pants: "#3a2a20", boots: "#2a1a14", hat: "tufos", hair: "#7a4a2a", gola: "#3a2418", golaForma: "camisa", cinturao: "#c8a040", luvas: "#2a1a14", ombreira: "#5a3a2a", fofo: true, seed: 61 },
   piloto: { jacket: "#c84a2a", pants: "#2a2a30", boots: "#1a1a1a", hat: "tufos", hair: "#1a1a1a", aberta: "#f2f2f2", luvas: "#1a1a1a", glasses: "#241726", fofo: true, seed: 49 },
 };
 

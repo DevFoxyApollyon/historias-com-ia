@@ -56,10 +56,10 @@ export const Root: React.FC = () => (
     <Composition id="Dumont3D" component={DumontShort} durationInFrames={DUMONT_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="BridgeShort" component={BridgeShort} durationInFrames={BRIDGE_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="BannerDemo" component={BannerDemo} durationInFrames={120} fps={30} width={1080} height={1920} />
-    <Composition id="Cenarios" component={Cenarios} durationInFrames={16} fps={30} width={1080} height={1920} />
-    <Composition id="Elenco" component={Elenco} durationInFrames={2} fps={30} width={1080} height={1920} />
+    <Composition id="Cenarios" component={Cenarios} durationInFrames={26} fps={30} width={1080} height={1920} />
+    <Composition id="Elenco" component={Elenco} durationInFrames={3} fps={30} width={1080} height={1920} />
     <Still id="Capa" component={Capa} width={1080} height={1920} defaultProps={capaPadrao} />
-    <Composition id="CapaVariantes" component={CapaVariantes} durationInFrames={8} fps={30} width={1080} height={1920} defaultProps={capaPadrao} />
+    <Composition id="CapaVariantes" component={CapaVariantes} durationInFrames={9} fps={30} width={1080} height={1920} defaultProps={capaPadrao} />
     <Still id="CapaGame" component={CapaGame} width={1080} height={1920} defaultProps={capaGamePadrao} />
   </>
 );

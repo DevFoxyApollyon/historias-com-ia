@@ -53,6 +53,15 @@ Confira tudo na folha `Elenco` (`npx remotion still src/index.ts Elenco ../out/e
    Pelo menos uma cena de contato por vídeo de música.
 6. **Clima em toda cena:** `particulas("neve" | "chuva" | "bolhas" | "luzinhas" | "poeira" | "petalas" | "notas", t, área)`
    no `stage()` do `cast.ts`. Nenhuma cena sem pelo menos um tipo.
+7. **Cenários prontos** (`comum/kitcenarios.ts`): `quarto` (janela da cidade com chuva/neve, cama, mesa, abajur,
+   relógio com a hora da história, pôster, planta, luzinhas), `carro` (de frente pelo para-brisa, cidade em bokeh),
+   `piscina` (quintal com varal de luzinhas), `ruaNeon` (letreiros e lanternas; `neve` = true), `teatro` (cortina,
+   holofote, plateia, `lugares.cadeira14`), `cozinha`. Cada um devolve `glows`, `lugares` (onde pôr os bonecos) e
+   `cameras` sugeridas. Usar no `world.ts` com `(k, p) => lam(k, () => p)`; personalizar cores/objetos por história.
+   Conferir: composição `Cenarios` (`--frame=0..5`).
+8. **Toda cena tem:** uma luz prática visível (abajur, poste, neon, holofote, farol), um fundo com profundidade
+   (janela da cidade, plateia, rua comprida), 3+ objetos que contam algo da história (relógio com a hora certa,
+   celular, ingresso, mala) e, quando a câmera deixar, algo em primeiro plano (capô, planta, batente, encosto de poltrona).
 
 ## Personagens: dois tipos de história
 Cada roteiro diz no topo se é **música** (`roteiros/musica/`) ou **games** (`roteiros/games/`).

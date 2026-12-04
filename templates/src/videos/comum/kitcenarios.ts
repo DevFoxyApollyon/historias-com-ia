@@ -1,0 +1,317 @@
+// Cenários prontos e cheios de detalhe (referência: quarto com janela da cidade e pôster, carro vermelho de noite,
+// piscina com varal de luzinhas, rua neon com neve, teatro com cortina e holofote, cozinha clara).
+// Cada função monta um lugar inteiro num Batch (build.ts) a partir de uma origem [x, y, z]:
+//   chão em y, frente do cenário virada para +z (a câmera fica em +z olhando para -z).
+// Devolve: glows (mesmo formato de world.ts: { pos, s, col }), lugares úteis para os bonecos e planos de câmera sugeridos.
+// Uso no world.ts:
+//   const r = quarto(b, (k, p) => lam(k, () => p), [OX, 0, 0], { janela: "chuva", hora: "23:41" });
+//   for (const g of r.glows) this.glows.push({ ...g, set: "room" });
+// Regras do kit: toda cena tem (1) luz prática visível (abajur, poste, neon, holofote), (2) uma janela ou fundo com
+// profundidade (cidade, céu, plateia), (3) 3+ objetos de cena que contam algo da história, (4) um elemento em primeiro
+// plano quando a câmera permitir (planta, batente, capô). Sem logo nem marca real: placas e pôsteres são formas.
+import * as THREE from "three";
+
+export type V3 = [number, number, number];
+export type Add = { add(geo: THREE.BufferGeometry, mat: THREE.Material): void };
+/** material do mundo (no world.ts: (k, p) => lam(k, () => p)); o kit nunca cria Lambert próprio, para manter o toon */
+export type Mat = (key: string, p: { color?: string; map?: THREE.Texture; side?: THREE.Side }) => THREE.Material;
+export type Glow = { pos: V3; s: number; col: string };
+export type Montado = { glows: Glow[]; lugares: Record<string, V3>; cameras: Record<string, { pos: V3; look: V3; fov: number }> };
+
+// ---------------- peças ----------------
+const box = (o: V3, x0: number, y0: number, z0: number, x1: number, y1: number, z1: number) =>
+  new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0).translate(o[0] + (x0 + x1) / 2, o[1] + (y0 + y1) / 2, o[2] + (z0 + z1) / 2);
+const cyl = (o: V3, x: number, y: number, z: number, r0: number, r1: number, h: number, n = 16) =>
+  new THREE.CylinderGeometry(r1, r0, h, n).translate(o[0] + x, o[1] + y + h / 2, o[2] + z);
+/** plano vertical virado para +z (rotY gira) */
+const placa = (o: V3, x: number, y: number, z: number, w: number, h: number, rotY = 0) =>
+  new THREE.PlaneGeometry(w, h).rotateY(rotY).translate(o[0] + x, o[1] + y, o[2] + z);
+const chao = (o: V3, x: number, z: number, w: number, d: number, y = 0) =>
+  new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2).translate(o[0] + x, o[1] + y, o[2] + z);
+const add = (o: V3, v: V3): V3 => [o[0] + v[0], o[1] + v[1], o[2] + v[2]];
+
+/** material que brilha (janela acesa, neon, tela): MeshBasic com cor > 1 para o bloom pegar */
+const brilhos = new Map<string, THREE.Material>();
+export const brilho = (key: string, c: [number, number, number] | THREE.Texture, k = 1.6) => {
+  let m = brilhos.get(key);
+  if (!m) {
+    m = c instanceof THREE.Texture ? new THREE.MeshBasicMaterial({ map: c, color: new THREE.Color(k, k, k), side: THREE.DoubleSide })
+      : new THREE.MeshBasicMaterial({ color: new THREE.Color(...c) });
+    brilhos.set(key, m);
+  }
+  return m;
+};
+
+// ---------------- texturas pintadas ----------------
+const texs = new Map<string, THREE.CanvasTexture>();
+const rng = (seed: number) => { let s = seed >>> 0 || 1; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); };
+export const tex = (key: string, w: number, h: number, draw: (g: CanvasRenderingContext2D, r: () => number) => void, rx = 1, ry = 1) => {
+  let t = texs.get(key);
+  if (!t) {
+    const c = document.createElement("canvas"); c.width = w; c.height = h;
+    draw(c.getContext("2d")!, rng(key.length * 977 + key.charCodeAt(0)));
+    t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+    if (rx !== 1 || ry !== 1) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); }
+    texs.set(key, t);
+  }
+  return t;
+};
+const INK = "#241726";
+/** o que se vê pela janela: cidade de noite com janelas acesas; "chuva" e "neve" pintam gotas/flocos no vidro */
+export const janelaTex = (tipo: "cidade" | "chuva" | "neve" | "dia" = "cidade") => tex("jan|" + tipo, 512, 512, (g, r) => {
+  const dia = tipo === "dia", gr = g.createLinearGradient(0, 0, 0, 512);
+  gr.addColorStop(0, dia ? "#8ac4f0" : "#0e1430"); gr.addColorStop(1, dia ? "#e0f0ff" : "#3a3a72"); g.fillStyle = gr; g.fillRect(0, 0, 512, 512);
+  if (!dia) for (let i = 0; i < 60; i++) { g.fillStyle = "rgba(255,255,255,0.7)"; g.fillRect(r() * 512, r() * 200, 2, 2); }
+  for (let i = 0; i < 14; i++) {
+    const x = i * 40 - 20 + r() * 20, w = 40 + r() * 40, top = 180 + r() * 220;
+    g.fillStyle = dia ? ["#8a9ab8", "#a8b0c4", "#7a88a8"][i % 3] : ["#1a1f44", "#22284e", "#181a3a"][i % 3]; g.fillRect(x, top, w, 512 - top);
+    for (let y = top + 10; y < 500; y += 18) for (let k = x + 6; k < x + w - 8; k += 12)
+      if (r() < (dia ? 0.0 : 0.38)) { g.fillStyle = r() < 0.15 ? "#9ab8ff" : "#ffd48a"; g.fillRect(k, y, 6, 9); }
+  }
+  if (tipo === "chuva") for (let i = 0; i < 90; i++) {
+    const x = r() * 512, y = r() * 512, l = 8 + r() * 26; g.strokeStyle = "rgba(200,220,255,0.55)"; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(x, y); g.lineTo(x - 2, y + l); g.stroke(); g.fillStyle = "rgba(220,235,255,0.7)"; g.beginPath(); g.arc(x - 2, y + l, 3, 0, 7); g.fill();
+  }
+  if (tipo === "neve") for (let i = 0; i < 120; i++) { g.fillStyle = "rgba(255,255,255,0.9)"; g.beginPath(); g.arc(r() * 512, r() * 512, 1.5 + r() * 3, 0, 7); g.fill(); }
+});
+/** pôster sem texto: sol, faixa e "linhas" de letreiro como formas */
+export const posterTex = (cor: string, fundo = "#1a1030") => tex("pos|" + cor + fundo, 256, 360, (g) => {
+  g.fillStyle = fundo; g.fillRect(0, 0, 256, 360);
+  g.fillStyle = cor; g.beginPath(); g.arc(128, 140, 70, 0, 7); g.fill();
+  g.fillStyle = "rgba(255,255,255,0.9)"; g.fillRect(40, 250, 176, 22); g.fillRect(70, 284, 116, 10);
+  g.strokeStyle = INK; g.lineWidth = 10; g.strokeRect(5, 5, 246, 350);
+});
+/** letreiro neon vertical com "glifos" abstratos (sem palavra real) */
+export const neonTex = (cor: string, seed = 1) => tex(`neon|${cor}|${seed}`, 128, 512, (g, r) => {
+  g.fillStyle = "#120a1e"; g.fillRect(0, 0, 128, 512);
+  g.strokeStyle = cor; g.lineWidth = 9; g.lineCap = "round"; g.shadowColor = cor; g.shadowBlur = 18;
+  g.strokeRect(10, 10, 108, 492);
+  for (let k = 0; k < 4; k++) {
+    const y = 40 + k * 118;
+    for (let s = 0; s < 3; s++) { g.beginPath(); const a = r(), b = r(); g.moveTo(30 + a * 60, y + s * 30); g.lineTo(30 + b * 60, y + s * 30 + (r() < 0.5 ? 0 : 28)); g.stroke(); }
+  }
+});
+const azulejo = (key: string, a: string, b: string, n = 8) => tex("az|" + key, 256, 256, (g) => {
+  g.fillStyle = b; g.fillRect(0, 0, 256, 256); const s = 256 / n;
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { g.fillStyle = a; g.fillRect(x * s + 2, y * s + 2, s - 4, s - 4); }
+}, 6, 6);
+const xadrez = (key: string, a: string, b: string) => tex("xz|" + key, 256, 256, (g) => {
+  for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) { g.fillStyle = (x + y) % 2 ? a : b; g.fillRect(x * 64, y * 64, 64, 64); }
+}, 4, 4);
+const tabuas = (key: string, base: string) => tex("tb|" + key, 256, 256, (g, r) => {
+  for (let i = 0; i < 8; i++) { const k = 0.88 + 0.2 * r(); g.fillStyle = base; g.globalAlpha = 1; g.fillRect(0, i * 32, 256, 32); g.fillStyle = `rgba(0,0,0,${0.12 * k})`; g.fillRect(0, i * 32 + 30, 256, 2); g.fillRect(r() * 256, i * 32, 2, 32); }
+}, 3, 3);
+const cortina = (cor: string) => tex("ct|" + cor, 256, 256, (g) => {
+  for (let x = 0; x < 256; x++) { const k = 0.65 + 0.35 * Math.abs(Math.sin((x / 256) * Math.PI * 6)); g.fillStyle = cor; g.globalAlpha = 1; g.fillRect(x, 0, 1, 256); g.fillStyle = `rgba(0,0,0,${1 - k})`; g.fillRect(x, 0, 1, 256); }
+}, 3, 1);
+const agua = () => tex("agua", 256, 256, (g, r) => {
+  g.fillStyle = "#2fc4e8"; g.fillRect(0, 0, 256, 256); g.strokeStyle = "rgba(255,255,255,0.55)"; g.lineWidth = 3;
+  for (let i = 0; i < 40; i++) { const x = r() * 256, y = r() * 256; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 10, y - 8, x + 22, y + 2); g.stroke(); }
+}, 3, 3);
+/** janela de casa acesa por dentro: cortina meio aberta, luz quente */
+export const janelaQuente = () => tex("janq", 128, 160, (g) => {
+  const gr = g.createLinearGradient(0, 0, 0, 160); gr.addColorStop(0, "#ffd48a"); gr.addColorStop(1, "#ff9a4a"); g.fillStyle = gr; g.fillRect(0, 0, 128, 160);
+  g.fillStyle = "#c86a3a"; g.fillRect(0, 0, 30, 160); g.fillRect(98, 0, 30, 160);
+  g.fillStyle = "#e8dcc8"; g.fillRect(60, 0, 8, 160); g.fillRect(0, 76, 128, 8);
+});
+/** relógio digital com a hora da história */
+export const relogioTex = (hora: string) => tex("rel|" + hora, 256, 128, (g) => {
+  g.fillStyle = "#120808"; g.fillRect(0, 0, 256, 128); g.fillStyle = "#ff3a2a"; g.shadowColor = "#ff3a2a"; g.shadowBlur = 12;
+  g.font = "bold 78px 'Consolas', monospace"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(hora, 128, 68);
+});
+
+/** varal de luzinhas entre dois pontos, com barriga (catenária simples): só glows */
+export const varal = (a: V3, b: V3, n = 9, barriga = 0.35, col = "rgba(255,214,150,0.9)"): Glow[] =>
+  Array.from({ length: n }, (_, i) => { const t = (i + 0.5) / n; return { pos: [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - barriga * 4 * t * (1 - t), a[2] + (b[2] - a[2]) * t] as V3, s: 0.45, col }; });
+/** vaso com planta de folhas grandes (lâminas cruzadas) */
+export const planta = (b: Add, m: Mat, o: V3, x: number, z: number, h = 1.0) => {
+  b.add(cyl(o, x, 0, z, 0.18, 0.24, 0.38), m("cn|vaso", { color: "#b8623a" }));
+  const folha = m("cn|folha", { color: "#3e8a4a", side: THREE.DoubleSide });
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2, g = new THREE.PlaneGeometry(0.22, h * 0.7);
+    g.translate(0, h * 0.35, 0); g.rotateX(-0.35); g.rotateY(a); g.translate(o[0] + x, o[1] + 0.36, o[2] + z); b.add(g, folha);
+  }
+};
+
+// ---------------- cenários ----------------
+export type QuartoOpts = { janela?: "cidade" | "chuva" | "neve" | "dia"; hora?: string; parede?: string; cama?: string; poster?: string };
+/** quarto 4.4 x 4 m: janela grande da cidade na parede do fundo, cama, mesa com abajur e relógio, pôster, planta, luzinhas */
+export const quarto = (b: Add, m: Mat, o: V3, op: QuartoOpts = {}): Montado => {
+  const parede = m("cn|qparede" + (op.parede ?? ""), { color: op.parede ?? "#5a4a8a" }), madeira = m("cn|qmad", { color: "#6a4630" });
+  b.add(chao(o, 0, 0, 4.4, 4.4), m("cn|qchao", { map: tabuas("q", "#8a5a3a") }));
+  // parede do fundo com vão de janela (x -0.9..0.9, y 0.9..2.3)
+  b.add(box(o, -2.2, 0, -2.2, -0.9, 2.8, -2.05), parede); b.add(box(o, 0.9, 0, -2.2, 2.2, 2.8, -2.05), parede);
+  b.add(box(o, -0.9, 0, -2.2, 0.9, 0.9, -2.05), parede); b.add(box(o, -0.9, 2.3, -2.2, 0.9, 2.8, -2.05), parede);
+  b.add(placa(o, 0, 1.6, -2.18, 1.8, 1.4), brilho("cn|jan" + (op.janela ?? "cidade"), janelaTex(op.janela), 1.25));
+  const moldura = m("cn|qmold", { color: "#e8dcc8" });
+  b.add(box(o, -0.95, 0.84, -2.05, 0.95, 0.9, -1.9), moldura); b.add(box(o, -0.03, 0.9, -2.08, 0.03, 2.3, -2.04), moldura);
+  b.add(box(o, -0.95, 2.3, -2.08, 0.95, 2.36, -2.03), moldura);
+  b.add(box(o, -2.2, 0, -2.2, -2.05, 2.8, 2.2), parede); // parede esquerda
+  // cama na parede esquerda
+  b.add(box(o, -2.05, 0, -1.9, -0.65, 0.3, 0.2), madeira); b.add(box(o, -2.0, 0.3, -1.85, -0.7, 0.46, 0.15), m("cn|qlencol", { color: "#ece6f2" }));
+  b.add(box(o, -2.02, 0.46, -0.9, -0.68, 0.52, 0.17), m("cn|qcob" + (op.cama ?? ""), { color: op.cama ?? "#3a6aa8" }));
+  b.add(box(o, -1.85, 0.46, -1.8, -0.9, 0.6, -1.4), m("cn|qtrav", { color: "#f6f0e6" }));
+  // mesa sob a janela, abajur, relógio digital, caneca
+  b.add(box(o, 0.6, 0.72, -2.0, 1.9, 0.78, -1.45), madeira);
+  for (const x of [0.66, 1.84]) b.add(box(o, x - 0.03, 0, -1.98, x + 0.03, 0.72, -1.48), madeira);
+  b.add(cyl(o, 1.65, 0.78, -1.8, 0.02, 0.02, 0.38), m("cn|metal", { color: "#3a3a40" }));
+  b.add(new THREE.ConeGeometry(0.15, 0.16, 16, 1, true).translate(o[0] + 1.65, o[1] + 1.22, o[2] - 1.8), m("cn|qcupula", { color: "#e8b04a", side: THREE.DoubleSide }));
+  b.add(box(o, 0.75, 0.78, -1.75, 1.05, 0.9, -1.68), m("cn|preto", { color: "#141418" }));
+  b.add(placa(o, 0.9, 0.84, -1.679, 0.28, 0.1), brilho("cn|rel" + (op.hora ?? "23:41"), relogioTex(op.hora ?? "23:41"), 1.3));
+  b.add(cyl(o, 1.3, 0.78, -1.6, 0.05, 0.05, 0.1), m("cn|caneca", { color: "#f0ece4" }));
+  // pôster na parede esquerda, tapete, planta no canto
+  b.add(placa(o, -2.04, 1.7, -0.5, 0.6, 0.85, Math.PI / 2), m("cn|qpos" + (op.poster ?? ""), { map: posterTex(op.poster ?? "#e0364a") }));
+  b.add(box(o, -0.5, 0, -1.2, 1.0, 0.02, 0.4), m("cn|qtapete", { color: "#8a4a6a" }));
+  planta(b, m, o, 1.85, 0.9, 1.1);
+  const glows: Glow[] = [{ pos: add(o, [1.65, 1.12, -1.8]), s: 1.6, col: "rgba(255,200,130,0.85)" }, { pos: add(o, [0.9, 0.84, -1.65]), s: 0.35, col: "rgba(255,70,50,0.8)" },
+    ...varal(add(o, [-2.0, 2.55, -2.0]), add(o, [2.0, 2.55, -2.0]), 11, 0.25)];
+  return {
+    glows,
+    lugares: { cama: add(o, [-1.3, 0.46, -0.6]), janela: add(o, [0.0, 0, -1.3]), centro: add(o, [0.2, 0, 0.2]), mesa: add(o, [1.2, 0, -1.1]) },
+    cameras: { aberto: { pos: add(o, [1.4, 1.6, 3.6]), look: add(o, [-0.3, 1.0, -1.2]), fov: 52 }, janela: { pos: add(o, [0.6, 1.4, 1.6]), look: add(o, [0, 1.3, -1.6]), fov: 40 } },
+  };
+};
+
+/** carro visto de frente pelo para-brisa (ele dirigindo); cidade em bokeh atrás. cor = lataria */
+export const carro = (b: Add, m: Mat, o: V3, cor = "#c42a34"): Montado => {
+  const lat = m("cn|lat" + cor, { color: cor }), escuro = m("cn|preto", { color: "#141418" }), banco = m("cn|banco", { color: "#2a2a34" });
+  b.add(box(o, -0.95, 0.3, -1.4, 0.95, 0.95, 2.2), lat); // carroceria baixa
+  b.add(box(o, -0.95, 0.95, 0.55, 0.95, 1.05, 2.2), lat); // capô
+  for (const x of [-0.92, 0.92]) b.add(box(o, x - 0.04, 1.0, 0.45, x + 0.04, 1.6, 0.6), lat); // colunas do para-brisa
+  b.add(box(o, -0.95, 1.56, -1.3, 0.95, 1.66, 0.6), lat); // teto
+  for (const x of [-0.92, 0.92]) b.add(box(o, x - 0.04, 1.0, -1.3, x + 0.04, 1.6, -1.2), lat);
+  b.add(box(o, -0.9, 0.9, 0.3, 0.9, 1.08, 0.5), escuro); // painel
+  b.add(new THREE.TorusGeometry(0.19, 0.03, 8, 24).rotateX(-0.5).translate(o[0] - 0.4, o[1] + 1.02, o[2] + 0.2), escuro); // volante
+  for (const x of [-0.4, 0.4]) b.add(box(o, x - 0.26, 0.45, -0.75, x + 0.26, 1.35, -0.55), banco);
+  for (const [x, z] of [[-0.95, 1.4], [0.95, 1.4], [-0.95, -0.8], [0.95, -0.8]]) b.add(new THREE.CylinderGeometry(0.33, 0.33, 0.24, 18).rotateZ(Math.PI / 2).translate(o[0] + x, o[1] + 0.33, o[2] + z), escuro);
+  for (const x of [-0.65, 0.65]) b.add(placa(o, x, 0.8, 2.21, 0.3, 0.14), brilho("cn|farol", [2.4, 2.3, 2.0]));
+  b.add(box(o, -0.5, 0.42, 2.2, 0.5, 0.62, 2.24), m("cn|grade", { color: "#2a2a30" }));
+  b.add(chao(o, 0, 0, 14, 30), m("cn|asfalto", { color: "#2a2a34" }));
+  for (let z = -14; z < 14; z += 3) b.add(chao(o, 1.8, z, 0.12, 1.4, 0.01), m("cn|faixa", { color: "#e2d8b0" }));
+  const glows: Glow[] = [{ pos: add(o, [-0.65, 0.8, 2.3]), s: 0.8, col: "rgba(255,250,230,0.8)" }, { pos: add(o, [0.65, 0.8, 2.3]), s: 0.8, col: "rgba(255,250,230,0.8)" },
+    { pos: add(o, [0.2, 1.06, 0.42]), s: 0.25, col: "rgba(140,190,255,0.6)" }];
+  for (let i = 0; i < 18; i++) glows.push({ pos: add(o, [-6 + (i * 7.3) % 12, 1 + (i * 3.7) % 4, -8 - (i % 5) * 3]), s: 1.0 + (i % 3) * 0.6, col: ["rgba(255,190,110,0.7)", "rgba(255,90,90,0.6)", "rgba(140,180,255,0.6)"][i % 3] });
+  return {
+    glows,
+    lugares: { motorista: add(o, [-0.4, 0.45, -0.45]), passageiro: add(o, [0.4, 0.45, -0.45]) },
+    cameras: { frente: { pos: add(o, [-0.25, 1.75, 4.6]), look: add(o, [-0.35, 1.15, -0.3]), fov: 32 }, aberto: { pos: add(o, [3.5, 1.6, 6]), look: add(o, [0, 0.9, 0]), fov: 42 } },
+  };
+};
+
+/** quintal com piscina acesa: deque, piscina 5 x 3.5 m, espreguiçadeiras, cerca de madeira, casa com janelas quentes, varal de luzinhas */
+export const piscina = (b: Add, m: Mat, o: V3): Montado => {
+  const deque = m("cn|deque", { map: azulejo("deque", "#c8c4bc", "#a8a49c", 6) }), borda = m("cn|borda", { color: "#eeeae2" });
+  b.add(box(o, -6, -0.1, -5, 6, 0, -2.8), deque); b.add(box(o, -6, -0.1, 0.7, 6, 0, 5), deque);
+  b.add(box(o, -6, -0.1, -2.8, -2.5, 0, 0.7), deque); b.add(box(o, 2.5, -0.1, -2.8, 6, 0, 0.7), deque);
+  const azul = m("cn|pisc", { map: azulejo("pisc", "#3ab8dc", "#2a9ac0", 10) });
+  b.add(box(o, -2.5, -1.5, -2.8, 2.5, -1.4, 0.7), azul);
+  b.add(box(o, -2.5, -1.4, -2.8, -2.4, 0, 0.7), azul); b.add(box(o, 2.4, -1.4, -2.8, 2.5, 0, 0.7), azul);
+  b.add(box(o, -2.5, -1.4, -2.8, 2.5, 0, -2.7), azul); b.add(box(o, -2.5, -1.4, 0.6, 2.5, 0, 0.7), azul);
+  b.add(chao(o, 0, -1.05, 4.8, 3.3, -0.12), brilho("cn|agua", agua(), 1.15));
+  for (const [x0, z0, x1, z1] of [[-2.65, -2.95, 2.65, -2.8], [-2.65, 0.7, 2.65, 0.85], [-2.65, -2.95, -2.5, 0.85], [2.5, -2.95, 2.65, 0.85]]) b.add(box(o, x0, 0, z0, x1, 0.06, z1), borda);
+  // casa ao fundo com janelas quentes, cerca à esquerda
+  b.add(box(o, -6, 0, -6.2, 6, 4.2, -5), m("cn|casa", { color: "#c8b898" }));
+  const janQ = brilho("cn|janqc", janelaQuente(), 1.0);
+  for (const x of [-3.6, -1.2, 1.2, 3.6]) { b.add(placa(o, x, 1.6, -4.99, 1.0, 1.4), janQ); b.add(box(o, x - 0.6, 0.82, -5.0, x + 0.6, 0.9, -4.9), borda); }
+  const cerca = m("cn|cerca", { map: tabuas("cerca", "#6a4630") });
+  b.add(box(o, -6.1, 0, -5, -6, 1.8, 5), cerca);
+  // espreguiçadeiras
+  for (const x of [3.4, 4.6]) {
+    b.add(box(o, x - 0.32, 0.25, -1.6, x + 0.32, 0.32, 0.3), borda);
+    b.add(new THREE.BoxGeometry(0.64, 0.07, 0.7).rotateX(0.7).translate(o[0] + x, o[1] + 0.55, o[2] - 1.75), borda);
+  }
+  planta(b, m, o, -4.6, -4.3, 1.4); planta(b, m, o, 4.9, -4.3, 1.2); planta(b, m, o, -5.3, 2.5, 1.0);
+  for (const [x, z] of [[-5.6, -4.6], [5.6, -4.6], [-5.6, 4.4], [5.6, 4.4]]) b.add(cyl(o, x, 0, z, 0.04, 0.04, 2.8), m("cn|metal", { color: "#3a3a40" }));
+  const glows: Glow[] = [
+    ...varal(add(o, [-5.6, 2.8, -4.6]), add(o, [5.6, 2.8, -4.6]), 14), ...varal(add(o, [-5.6, 2.8, -4.6]), add(o, [-5.6, 2.8, 4.4]), 12),
+    ...varal(add(o, [5.6, 2.8, -4.6]), add(o, [5.6, 2.8, 4.4]), 12),
+    { pos: add(o, [0, -0.6, -1.05]), s: 3.2, col: "rgba(120,240,255,0.35)" },
+  ];
+  return {
+    glows,
+    lugares: { naAgua: add(o, [0.6, -1.1, -1.0]), borda: add(o, [-1.2, 0, 1.3]), espreguicadeira: add(o, [3.4, 0.32, -0.6]), fundo: add(o, [0, -1.4, -1.0]) },
+    cameras: { aberto: { pos: add(o, [-3.5, 2.6, 6.5]), look: add(o, [0.5, 0, -1.5]), fov: 46 }, rasante: { pos: add(o, [0.4, 0.25, 2.6]), look: add(o, [0.4, 0.4, -1.5]), fov: 40 } },
+  };
+};
+
+/** rua estreita com letreiros neon verticais, vitrines acesas, lanternas de papel; neve = montinhos na calçada */
+export const ruaNeon = (b: Add, m: Mat, o: V3, neve = false): Montado => {
+  b.add(chao(o, 0, -10, 7, 40), m(neve ? "cn|asfneve" : "cn|asfalto", { color: neve ? "#b8b4d8" : "#2a2a34" }));
+  for (const sd of [-1, 1]) b.add(box(o, sd * 3.5 - 0.9, 0, -30, sd * 3.5 + 0.9, 0.15, 10), m("cn|calcada", { color: neve ? "#d8d4ec" : "#5a586a" }));
+  const cores = ["#ff4a8a", "#4ad8ff", "#ffcf4a", "#9a6aff", "#4aff9a"], fachada = ["#2a2440", "#3a2a4a", "#22304a"];
+  let i = 0;
+  for (const sd of [-1, 1]) for (let z = 8; z > -30; z -= 4.2, i++) {
+    const x0 = sd < 0 ? -9 : 4.4, x1 = sd < 0 ? -4.4 : 9, h = 7 + (i * 2.3) % 6;
+    b.add(box(o, x0, 0, z - 4.1, x1, h, z), m("cn|fach" + (i % 3), { color: fachada[i % 3] }));
+    const face = sd < 0 ? -4.39 : 4.39, ry = sd < 0 ? Math.PI / 2 : -Math.PI / 2;
+    b.add(placa(o, face, 1.3, z - 2.05, 3.2, 2.0, ry), brilho("cn|vit" + (i % 4), [[2.2, 1.6, 0.9], [1.2, 1.6, 2.2], [2.0, 1.2, 1.6], [1.6, 2.0, 1.4]][i % 4] as [number, number, number]));
+    b.add(box(o, sd < 0 ? -4.4 : 3.4, 2.4, z - 4.0, sd < 0 ? -3.4 : 4.4, 2.5, z - 0.1), m("cn|toldo" + (i % 3), { color: ["#a8323a", "#2f6a4a", "#2e4a7a"][i % 3] }));
+    const c = cores[i % 5];
+    b.add(placa(o, sd * 4.0, 4.6, z - 1.0, 0.6, 2.4, 0), brilho("cn|neon" + i % 5, neonTex(c, i % 5), 1.8));
+    for (let y = 3.6; y < h - 0.8; y += 1.6) for (let k = 0.7; k < 3.6; k += 1.1) if ((i * 7 + y * 3 + k * 5) % 3 < 1.3) b.add(placa(o, face, y, z - k, 0.6, 0.8, ry), brilho("cn|janq", [2.4, 1.6, 0.8]));
+    if (neve) b.add(new THREE.SphereGeometry(0.5, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2).scale(1.4, 0.5, 1).translate(o[0] + sd * 2.75, o[1] + 0.15, o[2] + z - 2), m("cn|neve", { color: "#f4f2ff" }));
+  }
+  const glows: Glow[] = [];
+  for (let z = 6; z > -28; z -= 3.5) for (const sd of [-1, 1]) glows.push({ pos: add(o, [sd * 3.2, 3.0, z]), s: 0.7, col: "rgba(255,80,70,0.85)" }); // lanternas
+  i = 0;
+  for (const sd of [-1, 1]) for (let z = 8; z > -30; z -= 4.2, i++) glows.push({ pos: add(o, [sd * 3.7, 4.6, z - 1.0]), s: 2.6, col: hexA(cores[i % 5], 0.45) });
+  return {
+    glows,
+    lugares: { meio: add(o, [0, 0, 0]), calcada: add(o, [-2.8, 0.15, -2]), fundo: add(o, [0, 0, -10]) },
+    cameras: { corredor: { pos: add(o, [0.3, 1.5, 6]), look: add(o, [0, 1.6, -8]), fov: 44 }, baixo: { pos: add(o, [0.6, 0.4, 2.6]), look: add(o, [0, 2.2, -2]), fov: 50 } },
+  };
+};
+const hexA = (hex: string, a: number) => { const n = parseInt(hex.slice(1), 16); return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`; };
+
+/** teatro: palco com cortina vermelha, arco dourado, luzes de ribalta, plateia em degraus e holofote.
+ *  Plateia cheia = figurantes do cast.ts sentados a partir de lugares.plateia. */
+export const teatro = (b: Add, m: Mat, o: V3): Montado => {
+  const vermelho = m("cn|cortina", { map: cortina("#b0182a") }), ouro = m("cn|ouro", { color: "#d8a83a" }), madeira = m("cn|palco", { map: tabuas("palco", "#7a4a2a") });
+  b.add(box(o, -5, 0, -6, 5, 0.9, -2.5), madeira);
+  b.add(placa(o, 0, 3.4, -5.9, 10, 5.0), vermelho);
+  for (const sd of [-1, 1]) b.add(placa(o, sd * 4.2, 3.4, -2.6, 1.8, 5.0), vermelho);
+  b.add(placa(o, 0, 5.6, -2.55, 10, 1.2), vermelho);
+  b.add(box(o, -5.3, 0, -2.5, -5, 6.2, -2.3), ouro); b.add(box(o, 5, 0, -2.5, 5.3, 6.2, -2.3), ouro); b.add(box(o, -5.3, 6.2, -2.5, 5.3, 6.5, -2.3), ouro);
+  b.add(chao(o, 0, 4, 12, 13), m("cn|carpete", { color: "#4a1018" }));
+  const poltrona = m("cn|poltrona", { color: "#9a1a2a" });
+  for (let row = 0; row < 7; row++) {
+    const z = -0.6 + row * 1.15, y = row * 0.18;
+    b.add(box(o, -5.5, 0, z - 0.6, 5.5, y, z + 0.55), m("cn|degrau", { color: "#3a0c14" }));
+    for (let k = -8; k <= 8; k++) { if (k === 0) continue; const x = k * 0.62; b.add(box(o, x - 0.26, y, z - 0.25, x + 0.26, y + 0.45, z + 0.2), poltrona); b.add(box(o, x - 0.26, y + 0.45, z + 0.12, x + 0.26, y + 1.0, z + 0.25), poltrona); }
+  }
+  // feixe do holofote (cone translúcido, sem tinta)
+  const feixe = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.4, 1.3, 1.0), transparent: true, opacity: 0.18, depthWrite: false, side: THREE.DoubleSide });
+  b.add(new THREE.ConeGeometry(1.2, 7, 24, 1, true).translate(o[0], o[1] + 0.9 + 3.5, o[2] - 4.2), feixe);
+  const glows: Glow[] = [{ pos: add(o, [0, 7.9, -4.2]), s: 1.6, col: "rgba(255,250,220,0.95)" }, { pos: add(o, [0, 1.0, -4.2]), s: 2.6, col: "rgba(255,240,200,0.5)" }];
+  for (let x = -4.6; x <= 4.6; x += 0.7) glows.push({ pos: add(o, [x, 0.95, -2.55]), s: 0.35, col: "rgba(255,220,140,0.9)" });
+  return {
+    glows,
+    lugares: { palco: add(o, [0, 0.9, -4.2]), cadeira14: add(o, [1.86, 0.36, 1.7]), plateia: add(o, [0, 0, 1.7]) },
+    cameras: { plateia: { pos: add(o, [0.2, 2.2, 7.5]), look: add(o, [0, 2.0, -4]), fov: 46 }, vazia: { pos: add(o, [0, 3.2, -2.8]), look: add(o, [0, 0.5, 4]), fov: 50 } },
+  };
+};
+
+/** cozinha clara: piso xadrez, azulejo, bancada com pia, armários, geladeira, janela de dia, luminária pendente */
+export const cozinha = (b: Add, m: Mat, o: V3): Montado => {
+  b.add(chao(o, 0, 0, 5, 5), m("cn|cozpiso", { map: xadrez("coz", "#e8e0d0", "#b8c8c0") }));
+  b.add(placa(o, 0, 1.4, -2.2, 5, 2.8), m("cn|cozaz", { map: azulejo("coz", "#f4f0e8", "#d8d0c4", 12) }));
+  b.add(placa(o, -2.4, 1.4, 0, 4.4, 2.8, Math.PI / 2), m("cn|cozparede", { color: "#cfe0d8" }));
+  const arm = m("cn|armario", { color: "#3a7a6a" }), tampo = m("cn|tampo", { color: "#efe8dc" });
+  b.add(box(o, -2.4, 0, -2.2, 1.2, 0.86, -1.6), arm); b.add(box(o, -2.45, 0.86, -2.2, 1.25, 0.92, -1.55), tampo);
+  b.add(box(o, -2.4, 1.6, -2.2, 0.0, 2.3, -1.85), arm);
+  b.add(box(o, -0.9, 0.86, -2.0, -0.3, 0.9, -1.7), m("cn|pia", { color: "#a8b0b8" }));
+  b.add(box(o, 1.4, 0, -2.2, 2.2, 1.95, -1.5), m("cn|geladeira", { color: "#f4f4f0" }));
+  b.add(box(o, 1.45, 1.2, -1.5, 1.5, 1.6, -1.47), m("cn|preto", { color: "#141418" }));
+  b.add(placa(o, 0.6, 1.75, -2.19, 1.0, 0.8), brilho("cn|jandia", janelaTex("dia"), 0.85));
+  b.add(cyl(o, -0.2, 0.92, -1.85, 0.16, 0.2, 0.14), m("cn|tigela", { color: "#f4f0e8" }));
+  b.add(cyl(o, 0.3, 2.2, 0, 0.01, 0.01, 0.6), m("cn|preto", { color: "#141418" }));
+  b.add(new THREE.SphereGeometry(0.18, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2).rotateX(Math.PI).translate(o[0] + 0.3, o[1] + 2.2, o[2]), m("cn|cupula2", { color: "#e8b04a", side: THREE.DoubleSide }));
+  planta(b, m, o, -2.0, -1.85 + 0.0, 0.5);
+  return {
+    glows: [{ pos: add(o, [0.3, 2.05, 0]), s: 2.2, col: "rgba(255,220,160,0.8)" }, { pos: add(o, [0.6, 1.75, -2.0]), s: 1.4, col: "rgba(255,255,240,0.3)" }],
+    lugares: { bancada: add(o, [-0.6, 0, -1.0]), mesa: add(o, [0.5, 0, 0.6]), geladeira: add(o, [1.2, 0, -0.9]) },
+    cameras: { aberto: { pos: add(o, [1.2, 1.6, 4.2]), look: add(o, [-0.3, 1.1, -1.5]), fov: 48 }, tigela: { pos: add(o, [-0.2, 1.35, -0.9]), look: add(o, [-0.2, 0.95, -1.85]), fov: 34 } },
+  };
+};
+
+export const CENARIOS = { quarto, carro, piscina, ruaNeon, teatro, cozinha };

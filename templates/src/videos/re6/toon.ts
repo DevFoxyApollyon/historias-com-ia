@@ -57,6 +57,10 @@ export type Outfit = {
   saia?: string;
   /** gravata (uniforme escolar, agente) */
   gravata?: string;
+  /** cor da íris DENTRO do olho (zumbi/monstro: "#ff2a1e"); nunca brilho solto fora do olho */
+  olhos?: string;
+  /** cara de vilão: sem bochecha rosada, pálpebra pesada, sobrancelha em V, sorriso de canto e olheira */
+  vilao?: boolean;
 };
 type P2 = [number, number];
 
@@ -432,19 +436,29 @@ const mouth = (p: Pen, kind: MouthK, mx: number, my: number, u: number, k = 1) =
 /** face v2 (front / 3-4). u = 1 % of the head path width W. Eyes 26u apart on the centre line, brows 20u up, mouth 20u
  *  down, everything slid toward the facing side. No blush, no catchlights. */
 const faceFront = (p: Pen, cx: number, cy: number, W: number, expr: Expr, facing: number, look: number, lid: number, brim: boolean,
-  skin: string, moustache?: string, stout = false, fala = 0, fofo = false) => {
-  const u = W / 100, F = FACE[expr], fx = cx + 7 * u * facing;
+  skin: string, moustache?: string, stout = false, fala = 0, fofo = false, olhos?: string, vilao = false) => {
+  const u = W / 100, F0 = FACE[expr], fx = cx + 7 * u * facing;
+  // vilão: sorriso vira sorriso de canto, sobrancelha em V forte (inner bem baixo)
+  const VMOUTH: Partial<Record<MouthK, MouthK>> = { smile: "smirk", smileWide: "smirk", grin: "smirk", laugh: "teeth", gato: "smirk", aberta: "teeth", wave: "frown", o: "frown", pout: "frown" };
+  const F = vilao && expr !== "zombie" ? { ...F0, brow: [8, -4] as [number, number], mouth: VMOUTH[F0.mouth] ?? F0.mouth } : F0;
   // estilo próprio: olhos mais afastados e mais baixos, ovais altos; bochecha rosada sempre; sobrancelha curta e fina
   const ex = (fofo ? 19 : F.eye[0] === "shock" ? 12 : 13) * u, ey = cy + (fofo ? 6 : 0) * u;
-  if (fofo && !EXTRA[expr]?.blush) for (const sd of [-1, 1]) p.ell(fx + sd * (ex + 3 * u), ey + 13 * u, 9 * u, 5 * u, "rgba(255,120,140,0.42)", 0);
+  if (fofo && !vilao && !EXTRA[expr]?.blush) for (const sd of [-1, 1]) p.ell(fx + sd * (ex + 3 * u), ey + 13 * u, 9 * u, 5 * u, "rgba(255,120,140,0.42)", 0);
   for (const side of [-1, 1]) {
     const x = fx + side * ex;
     let kind = eyeKind(F.eye[(facing ? side === facing : side > 0) ? 1 : 0], lid);
     if (fofo && (kind === "dot" || kind === "small" || kind === "lid")) kind = kind === "lid" ? "ovalLid" : "oval";
+    if (vilao && expr !== "zombie" && (kind === "oval" || kind === "happy" || kind === "squeeze" || kind === "linhaV")) kind = "ovalLid";
     eye(p, kind, x, ey, u, side, look, skin);
-    const [dI, dO] = F.brow, by = ey - (brim ? 17 : fofo ? 22 : 20) * u;
+    if (vilao && expr !== "zombie") p.arc(x, ey + 9 * u, 6 * u, 2.5 * u, 20, 160, 2 * u, "rgba(60,30,70,0.55)"); // olheira
+    if (olhos && kind === "blank") { // íris colorida dentro do olho + brilho só em volta dele
+      p.g.save(); const gl = p.g.createRadialGradient(x, ey, 2 * u, x, ey, 13 * u); gl.addColorStop(0, olhos + "aa"); gl.addColorStop(1, olhos + "00");
+      p.g.fillStyle = gl; p.g.beginPath(); p.g.arc(x, ey, 13 * u, 0, 7); p.g.fill(); p.g.restore();
+      p.ell(x, ey, 9.5 * u, 9 * u, "#f2e6d6", 2.6 * u); p.ell(x + side * 1.2 * u, ey + 0.8 * u, 5 * u, 5.2 * u, olhos, 0); p.dot(x + side * 1.2 * u, ey + 0.8 * u, 1.8 * u);
+    }
+    const [dI, dO] = F.brow, by = ey - (brim ? 17 : vilao ? 15 : fofo ? 22 : 20) * u;
     if (kind === "shock" || kind === "shockHalf") p.arc(x, by - 6 * u, 9 * u, 3 * u, 200, 340, 4 * u);
-    else if (fofo) taper(p, [x - side * 5 * u, by + dI * 0.8 * u], [x + side * 5 * u, by + dO * 0.8 * u], 3.4 * u, 2 * u);
+    else if (fofo) taper(p, [x - side * (vilao ? 7 : 5) * u, by + dI * 0.8 * u], [x + side * (vilao ? 7 : 5) * u, by + dO * 0.8 * u], (vilao ? 5 : 3.4) * u, 2 * u);
     else taper(p, [x - side * 8.5 * u, by + dI * u], [x + side * 8.5 * u, by + dO * u], 5 * u, 2.5 * u);
   }
   const mx = cx + 8 * u * facing, my = cy + (fofo ? 24 : 20) * u;
@@ -922,11 +936,14 @@ export const bodyFront = (p: Pen, o0: Outfit, opts: FrontOpts) => {
     } else if (prop === "torch") {
       const S = sh(1);
       arms.push({ pts: [S, [tcx + 1.05 * T.a + 4 * u, S[1] + 0.45 * HH], [tcx + 0.45 * T.a, S[1] + 0.36 * HH]], front: true });
-    } else if (prop === "phone" || prop === "pistol" || prop === "launcher" || (Array.isArray(prop) && prop[0] === "sign")) {
+    } else if (prop === "pistol") {
+      const sd = facing || 1, S = sh(sd), aim = facing !== 0;
+      arms.push({ pts: [S, [tcx + sd * (1.2 * T.a + (aim ? 18 : 8) * u), S[1] + (aim ? 0.12 : 0.36) * HH], [tcx + sd * (1.3 * T.a + (aim ? 40 : 18) * u), chin + (aim ? 0.2 : 0.62) * HH]], front: true });
+    } else if (prop === "phone" || prop === "launcher" || (Array.isArray(prop) && prop[0] === "sign")) {
       // both hands in front of the chest (phone) or holding a sheet up (sign)
       arms.length = 0; // replaces the hanging left arm
-      const up = prop === "phone" ? 0.55 : prop === "pistol" ? 0.45 : prop === "launcher" ? 0.4 : 0.3;
-      const spread = prop === "phone" ? 0.32 : prop === "pistol" ? 0.18 : prop === "launcher" ? 0.95 : 1.95;
+      const up = prop === "phone" ? 0.55 : prop === "launcher" ? 0.4 : 0.3;
+      const spread = prop === "phone" ? 0.32 : prop === "launcher" ? 0.95 : 1.95;
       for (const sd of [-1, 1]) {
         const S = sh(sd);
         arms.push({ pts: [S, [tcx + sd * (1.05 * T.a + 6 * u), S[1] + 0.42 * HH], [tcx + sd * spread * T.a, chin + up * HH]], front: true });
@@ -1121,10 +1138,14 @@ export const bodyFront = (p: Pen, o0: Outfit, opts: FrontOpts) => {
     p.poly([[px - pw, py - ph], [px + pw, py - ph], [px + pw, py + ph], [px - pw, py + ph]], "#151820", 2.2 * u);
     p.poly([[px - pw + 3 * u, py - ph + 4 * u], [px + pw - 3 * u, py - ph + 4 * u], [px + pw - 3 * u, py + ph - 4 * u], [px - pw + 3 * u, py + ph - 4 * u]], "#a8d6ff", 0);
   }
-  if (prop === "pistol") {
-    const px = tcx, py = chin + 0.43 * HH;
-    p.poly([[px - 11 * u, py - 9 * u], [px + 11 * u, py - 9 * u], [px + 11 * u, py + 9 * u], [px - 11 * u, py + 9 * u]], "#22242a", 2.4 * u);
-    p.ell(px, py, 5 * u, 5 * u, "#050507", 1.6 * u);
+  if (prop === "pistol") { // pistola de lado na mão: cano para fora, cabo para baixo (silhueta sempre legível)
+    const sd = facing || 1, aim = facing !== 0, hx = tcx + sd * (1.3 * T.a + (aim ? 40 : 18) * u), hy = chin + (aim ? 0.2 : 0.62) * HH;
+    const g = 1.7, X = (dx: number) => hx + sd * dx * g * u, Y = (dy: number) => hy + dy * g * u;
+    const tip = aim ? 30 : 22, rot = aim ? 0 : 0.5;
+    const R = (dx: number, dy: number): P2 => [X(dx * Math.cos(rot) - dy * Math.sin(rot) * sd), Y(dx * Math.sin(rot) * 1 + dy * Math.cos(rot))];
+    p.poly([R(-6, -10), R(tip, -10), R(tip, -2), R(4, -2), R(2, 12), R(-7, 12), R(-6, -2)], "#2a2c34", 3.4 * u);
+    p.poly([R(-4, -8), R(tip - 3, -8), R(tip - 3, -6), R(-4, -6)], "#5a5e6a", 0);
+    p.ell(hx, hy, 6.5 * u, 6.5 * u, o.luvas ?? skin, 2.4 * u);
   }
   if (prop === "launcher") {
     p.band([[tcx - 1.9 * T.a, chin + 0.47 * HH], [tcx + 1.9 * T.a, chin + 0.33 * HH]], "#4a5a3c", 15 * u, 2.6 * u, "butt");
@@ -1193,7 +1214,7 @@ export const bodyFront = (p: Pen, o0: Outfit, opts: FrontOpts) => {
       p.clip(hp, () => p.clip([[0, hc + 0.3 * H.b], [600, hc + 0.3 * H.b], [600, 1000], [0, 1000]], () => { p.poly(bp, o.barba!, 0); p.ell(300 + 8 * u * facing, hc + 20 * u, 13 * u, 7 * u, skin, 0); }));
     }
     if (o.hat === "tufos" || (o.fofo && o.hat === "long") || (o.hat === "capuz" && o.hair)) franja(p, o, H, 300, hc, seed, ow); // franja na testa; a sobrancelha fica por cima (estilo próprio)
-    faceFront(p, 300, hc, W, expr, facing, look, lid, brim, skin, o.moustache, o.build === "stout", fala, !!o.fofo);
+    faceFront(p, 300, hc, W, expr, facing, look, lid, brim, skin, o.moustache, o.build === "stout", fala, !!o.fofo, o.olhos, !!o.vilao);
     if (o.glasses) {
       const gx = 300 + 7 * u * facing;
       for (const sd of [-1, 1]) p.ell(gx + sd * 13 * u, hc - 0.5 * u, 11 * u, 7.5 * u, o.glasses, 2.6 * u);

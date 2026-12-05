@@ -22,10 +22,10 @@
 - Legendas e etiquetas de cada vídeo ficam em `templates/public/<nome>/texto.json` (fora do git), lidas por `useTexto("<nome>")`
   (`templates/src/videos/texto.ts`). Nunca escrever o texto da narração dentro do código.
 
-## Entrega: sempre duas versões
+## Entrega: só a versão com música (usuário, 05/12/2026)
 - `out/<nome>/<nome>_com_musica.mp4`: narração + música por baixo (música ~-16 dB sob a voz, sobe no final).
-- `out/<nome>/<nome>_sem_musica.mp4`: só a narração (a música entra pelo app).
-- Como: renderize o vídeo mudo uma vez, renderize o áudio duas vezes (composição `<Nome>Audio` com `musica: true/false`,
+  Vale para música e games. Não fazer mais a versão sem música.
+- Como: renderize o vídeo mudo uma vez, renderize o áudio (composição `<Nome>Audio` com `musica: true`,
   `--codec aac`) e junte com o ffmpeg do Remotion: `-map 0:v:0 -map 1:a:0 -c copy`. Exemplo completo: `videos/lovely3d/`.
 - Os áudios vão em `templates/public/<nome>/` (fora do git) para o Remotion ler.
 
@@ -129,6 +129,14 @@ Confira tudo na folha `Elenco` (dentro de `templates/`: `npx remotion still src/
     u = 0.5); nunca corte seco nem fade simples entre cenários.
 26. **Personagens novos:** extras `moletomVerde`, `casacoVermelho`, `colegial`; games `encapuzado` (`hat: "capuz"`, `capa`),
     `bruxa` (`hat: "bruxa"`), `cavaleira`, `maga`. Peças novas: `capa`, `saia` (com `xadrez` = saia xadrez), `gravata`.
+27. **Braços (usuário, 05/12/2026):** não usar `maos: "cruzados"` (fica estranho no boneco redondo). Mão no bolso, no peito,
+    acenando ou solta.
+28. **Arma aparece:** `prop: "pistol"` = um braço para o lado com a pistola de perfil na mão (cano para fora, cabo para baixo).
+    Com `facing` ±1 o braço mira reto para aquele lado. Nunca a arma escondida na frente do peito.
+29. **Olho vermelho dentro do olho:** zumbi/monstro usa `olhos: "#ff2a1e"` no Outfit (íris vermelha + brilho só em volta do
+    olho). Nunca brilho solto em cima do rosto (fica fora do olho).
+30. **Vilão com cara de vilão:** `vilao: true` no Outfit = sem bochecha rosada, pálpebra pesada, sobrancelha em V, olheira e
+    sorriso de canto (o sorriso fofo vira sorriso de lado). Todo vilão usa; os heróis seguem fofos.
 O roteiro (`roteiros/MODELO.md`) tem o bloco **Plano visual** e as colunas de plano e transição para isso.
 
 ## Personagens: dois tipos de história

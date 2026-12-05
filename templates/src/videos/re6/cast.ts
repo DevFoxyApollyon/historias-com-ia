@@ -233,11 +233,11 @@ const HELENA: Outfit = vestirDeJogo("agente", { jacket: "#1e2c52", pants: "#2a2a
 // Benford: dark suit, white shirt, red tie, grey hair
 const BENFORD: Outfit = { jacket: "#2a2e3c", pants: "#2a2e3c", boots: "#141418", hat: "hair", hair: "#c8c8c6", gola: "#f2f0ea", golaForma: "camisa",
   gravata: "#a82a2a", skin: "#f0d4bc", fofo: true, seed: 61 };
-const BENFORD_Z: Outfit = { ...BENFORD, skin: "#a8b298", gravata: "#5a1a1a", jacket: "#26282e" };
+const BENFORD_Z: Outfit = { ...BENFORD, skin: "#a8b298", gravata: "#5a1a1a", jacket: "#26282e", olhos: "#ff2a1e" };
 // Simmons: black suit, purple tie, slicked dark hair
 const SIMMONS: Outfit = { jacket: "#18181e", pants: "#18181e", boots: "#0c0c10", hat: "hair", hair: "#3a2a20", gola: "#f2f0ea", golaForma: "camisa",
-  gravata: "#5a2a7a", skin: "#ecd0b8", fofo: true, seed: 64 };
-const SIMMONS_Z: Outfit = { ...SIMMONS, skin: "#8a7a8e", jacket: "#2a1a24", pants: "#2a1a24", gola: "#6a5a6a" };
+  gravata: "#5a2a7a", skin: "#ecd0b8", fofo: true, seed: 64, vilao: true };
+const SIMMONS_Z: Outfit = { ...SIMMONS, skin: "#8a7a8e", jacket: "#2a1a24", pants: "#2a1a24", gola: "#6a5a6a", olhos: "#ff2a1e" };
 // Chris: olive shirt and vest, short brown hair
 const CHRIS: Outfit = vestirDeJogo("soldado", { jacket: "#56603e", colete: "#3e4630", pants: "#4a4a3c", hair: "#4a3424", skin: "#e8c09a", seed: 31 });
 // Piers: blue-grey shirt, sand vest, a cap
@@ -251,7 +251,7 @@ const ADA: Outfit = vestirDeJogo("agente", { jacket: "#b81e2a", pants: "#16161c"
 // zombies: everyday clothes, grey-green skin, red eyes
 const ZB: Outfit[] = ["#c8c2b4", "#7a3a34", "#3e5a7a", "#8a7a4a", "#5a4a6a"].map((c, i) => ({
   jacket: c, pants: ["#3a3a44", "#4a4034", "#2e2e30"][i % 3], boots: "#2a2420", hat: i % 2 ? "hair" : "tufos", hair: ["#2a1e1a", "#5a3a26", "#1a1414"][i % 3],
-  skin: "#a6b096", fofo: true, seed: 80 + i } as Outfit));
+  skin: "#a6b096", olhos: "#ff2a1e", fofo: true, seed: 80 + i } as Outfit));
 // the audience in the hall
 const AUD: Outfit[] = ["#2a2e3c", "#4a3a3a", "#3a4a5a", "#5a4a3a", "#2e3a2e", "#6a3a4a"].map((c, i) => ({
   jacket: c, pants: "#22242c", boots: "#141418", hat: i % 3 === 1 ? "long" : "hair", hair: ["#2a1e1a", "#c8a060", "#4a2e1e", "#1a1414", "#8a5a3a", "#d0d0cc"][i],
@@ -292,7 +292,8 @@ const glow = (out: Stage, col: string, x: number, y: number, z: number, s: numbe
   gr.addColorStop(0, col); gr.addColorStop(1, col.replace(/[\d.]+\)$/, "0)")); g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
 }, x, y, z, w: s, h: s, soft: true, op } as FxPlace);
 /** two red eyes on a zombie card (head height hy) */
-const eyes = (out: Stage, x: number, hy: number, z: number, sc = 1) => { for (const dx of [-0.07, 0.07]) glow(out, "rgba(255,40,30,0.9)", x + dx * sc, hy, z + 0.05, 0.13 * sc, 0.85); };
+/** red eyes are drawn inside the eyes now (Outfit.olhos); kept as a no-op so the scenes read the same */
+const eyes = (_out: Stage, _x: number, _hy: number, _z: number, _sc = 1) => {};
 const INK = "#241726";
 const FLOOR = 0, STAGE = 0.48;
 /** the secret file: a folder with a stamped red seal (no text); k = how much of it has burned away */
@@ -383,7 +384,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
         : { expr: ex(t, T.y2013, "smile", "determined", "smile_closed", "feliz", "smile"), fala: t < T.leon ? talk(t) : 0, maos: t > T.truth && t < T.leon ? "peito" : undefined }, t);
       put(out, cam, leon, HX + 1.3, STAGE, -4.15, virus
         ? { expr: ex(t, T.speech, "surprised", "worried", "determined"), prop: t > T.virusC ? "pistol" : null }
-        : { expr: ex(t, T.y2013, "stern", "neutral", "smile_closed", "determined", "smile"), maos: "cruzados" }, t);
+        : { expr: ex(t, T.y2013, "stern", "neutral", "smile_closed", "determined", "smile"), maos: undefined }, t);
       aud.forEach((w, i) => {
         const x = HX - 3.6 + (i % 7) * 1.2 + 0.25 * Math.sin(i * 1.7), z = 0.8 + Math.floor(i / 7) * 1.9 + (i % 2) * 0.4;
         const fall = virus ? T.spread + 0.25 + ((i * 7) % 14) * 0.18 : 99;
@@ -416,7 +417,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     }
     case "simmons": {
       if (t < T.hide || t > T.price) put(out, cam, simmons, OX - 0.9, FLOOR, -0.5, { expr: ex(t, T.simmons, "grin", "neutral", "stern", "piscadinha", "grin"),
-        maos: t < T.advisor ? "cruzados" : t > T.price ? "peito" : undefined, fala: t > T.price ? 0 : undefined }, t);
+        maos: t < T.advisor ? "bolso" : undefined, fala: t > T.price ? 0 : undefined }, t);
       const k = q(clamp01((t - T.hide - 1.0) / 2.2), 10);
       out.fx.push({ key: `file|${k}`, cw: 500, ch: 400, draw: fileDraw(k), x: OX + 0.05, y: 0.81, z: -1.0, w: 0.75, h: 0.6, flat: true, rot: 0.04 });
       if (t > T.hide + 1.0 && t < T.price) glow(out, "rgba(255,140,40,0.9)", OX + 0.05, 0.95, -1.0, 0.9, 0.8);
@@ -445,10 +446,10 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     }
     case "ada": {
       const two = t > T.notada, sim = t > T.bysim;
-      put(out, cam, ada, LX, FLOOR, 0, { expr: two ? ex(t, T.notada, "surprised", "stern", "annoyed") : ex(t, T.ada, "piscadinha", "smile_closed"), maos: two ? undefined : "cruzados" }, t);
+      put(out, cam, ada, LX, FLOOR, 0, { expr: two ? ex(t, T.notada, "surprised", "stern", "annoyed") : ex(t, T.ada, "piscadinha", "smile_closed"), maos: undefined }, t);
       if (two) put(out, cam, ada, LX + 0.75, FLOOR, 0.1, { expr: ex(t, T.notada, "neutral", "grin", "piscadinha"), facing: -1 }, t);
       for (const tz of [0, 3]) put(out, cam, ada, LX - 6.2, 0.35, tz, { expr: "sleepy", blink: 1, encolher: 0.2 }, t, 0.92);
-      if (sim) put(out, cam, simmons, LX - 0.6, FLOOR, -2.4, { expr: ex(t, T.bysim, "grin", "laugh"), maos: "cruzados" }, t);
+      if (sim) put(out, cam, simmons, LX - 0.6, FLOOR, -2.4, { expr: ex(t, T.bysim, "grin", "laugh"), maos: undefined }, t);
       break;
     }
     case "night": {
@@ -507,7 +508,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     }
     case "end": {
       const row: [Who, number, FrontOpts][] = [
-        [chris, -5.28, { expr: ex(t, T.you, "smile_closed", "smile"), maos: "cruzados" }],
+        [chris, -5.28, { expr: ex(t, T.you, "smile_closed", "smile"), maos: undefined }],
         [leon, -4.56, { expr: ex(t, T.you, "smile", "feliz"), maos: "acenar", sinal: t > T.which ? "pergunta" : undefined, sinalT: clamp01((t - T.which) / 0.3) }],
         [ada, -3.84, { expr: ex(t, T.you, "piscadinha", "smile_closed") }],
         [jake, -3.12, { expr: ex(t, T.you, "tedio", "piscadinha"), maos: "bolso" }],

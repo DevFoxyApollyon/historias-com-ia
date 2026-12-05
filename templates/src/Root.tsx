@@ -17,6 +17,7 @@ import { RECV, RECVAudio, RECV_FRAMES } from "./videos/recv/RECV";
 import { RE4, RE4Audio, RE4_FRAMES } from "./videos/re4/RE4";
 import { RE5, RE5Audio, RE5_FRAMES } from "./videos/re5/RE5";
 import { RE6, RE6Audio, RE6_FRAMES } from "./videos/re6/RE6";
+import { RE7, RE7Audio, RE7_FRAMES } from "./videos/re7/RE7";
 import { EOB, EOBAudio, EOB_FRAMES } from "./videos/eob/EOB";
 import { TekIt, TekItAudio, TEKIT_FRAMES } from "./videos/tekit/TekIt";
 import { Fire, FireAudio, FIRE_FRAMES } from "./videos/eof/Fire";
@@ -40,6 +41,8 @@ export const Root: React.FC = () => (
     <Composition id="RE5Audio" component={RE5Audio} durationInFrames={RE5_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ musica: false, musicStart: 0, musicFile: "musica.mp3" }} />
     <Composition id="RE6" component={RE6} durationInFrames={RE6_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="RE6Audio" component={RE6Audio} durationInFrames={RE6_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ musica: false, musicStart: 0, musicFile: "musica.mp3" }} />
+    <Composition id="RE7Audio" component={RE7Audio} durationInFrames={RE7_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ musica: false, musicStart: 0, musicFile: "musica.mp3" }} />
+    <Composition id="RE7" component={RE7} durationInFrames={RE7_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="TekIt" component={TekIt} durationInFrames={TEKIT_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="Fire" component={Fire} durationInFrames={FIRE_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="FireAudio" component={FireAudio} durationInFrames={FIRE_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ musica: false, musicStart: 60, musicFile: "musica.m4a" }} />

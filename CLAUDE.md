@@ -1,5 +1,10 @@
 # Regras do repositório Histórias com IA
 
+## Estude o canal antes de cada vídeo (usuário, 05/12/2026)
+- Música: Instagram https://www.instagram.com/foxyapollyon.m/reels/ — Games: YouTube https://www.youtube.com/@Foxyapollyon-l2c/shorts
+- Antes do roteiro: abra o canal do tipo do vídeo, veja o que já saiu (não repetir), como foi (views) e o que precisa melhorar.
+- Use e atualize `referencias/canais/CANAIS.md` (tabela de vídeos + "O que melhorar"). Título e legenda seguem o padrão que mais rendeu ali.
+
 ## Antes de fazer qualquer vídeo: roteiro primeiro
 1. Escreva o roteiro em `roteiros/<tipo>/<nome>.md` (modelo: `roteiros/MODELO.md`).
 2. **Mostre o roteiro completo ao usuário no chat** (tabela de cenas com tempo, etiqueta e legenda) e **espere a aprovação**.

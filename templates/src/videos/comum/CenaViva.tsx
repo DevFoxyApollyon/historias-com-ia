@@ -9,7 +9,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { EffectComposer, EffectPass, RenderPass, ToneMappingEffect, ToneMappingMode } from "postprocessing";
 import { Mat, Montado, V3 } from "./kitcenarios";
 import { TODOS_CENARIOS, LUZ_TODOS } from "./kitcidade";
-import { montaMoveis } from "./movimento";
+import { montaMoveis, Movel } from "./movimento";
 import { moldura } from "./transicoes";
 import { Outfit, FrontOpts } from "./toon";
 import { bonecoMesh, olheParaCamera, sentarEm, NOINK } from "./integra";
@@ -38,7 +38,9 @@ const brilhoTex = () => {
   return (brilhoT = new THREE.CanvasTexture(c));
 };
 
-export const CenaViva: React.FC<{ nome: NomeCenario; t: number; elenco: Ator[]; cam?: (t: number, cams: Montado["cameras"]) => CamK; moldura?: boolean; desenhos?: number }> = ({ nome, t, elenco, cam, moldura: comMoldura = false, desenhos = 12 }) => {
+export const CenaViva: React.FC<{ nome: NomeCenario; t: number; elenco: Ator[]; cam?: (t: number, cams: Montado["cameras"]) => CamK; moldura?: boolean; desenhos?: number;
+  /** ajusta ou tira (null) carros/pessoas do cenário nesta cena (ex.: tirar pedestres da calçada onde a câmera está) */
+  moveis?: (m: Movel) => Movel | null }> = ({ nome, t, elenco, cam, moldura: comMoldura = false, desenhos = 12, moveis: ajusta }) => {
   const { camera, scene, gl, size } = useThree();
   const L = LUZ_TODOS[nome];
   const { root, r, cam0, moveis, atores } = useMemo(() => {
@@ -58,7 +60,7 @@ export const CenaViva: React.FC<{ nome: NomeCenario; t: number; elenco: Ator[]; 
     }
     root.add(new THREE.HemisphereLight(L.ceu, L.chao, L.intensidade));
     const sun = new THREE.DirectionalLight(L.cor, 0.7); sun.position.set(3, 6, 5); root.add(sun);
-    const moveis = montaMoveis(r.movem ?? [], L.cor, L.forca, !!r.molhado); root.add(moveis.grupo);
+    const moveis = montaMoveis((r.movem ?? []).map((x) => (ajusta ? ajusta(x) : x)).filter((x): x is Movel => !!x), L.cor, L.forca, !!r.molhado); root.add(moveis.grupo);
     const reflexo = r.molhado ? 0.3 : AGUA[nome] ?? 0;
     const atores = elenco.map((a) => {
       const f0 = a.f(0), b = bonecoMesh({ ...a.o, rim: L.rim ?? a.o.rim }, { ...f0, ...(a.senta !== undefined ? { assento: sentarEm(a.senta).assento } : {}) }, L.cor, 2, L.forca, reflexo);

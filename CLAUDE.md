@@ -158,7 +158,7 @@ Confira tudo na folha `Elenco` (dentro de `templates/`: `npx remotion still src/
     caído nas costas; o fone mostra só o arco atrás da nuca e a beirada das conchas nos lados (as conchas ficam na frente).
 O roteiro (`roteiros/MODELO.md`) tem o bloco **Plano visual** e as colunas de plano e transição para isso.
 
-## Regras de animação (lista do usuário, 05/12/2026) — 50 regras
+## Regras de animação (lista do usuário, 05/12/2026) — 55 regras (cada linha do usuário = uma regra)
 Valem para todo vídeo, junto com o kit acima. Antes de entregar, confira cada cena contra esta lista.
 
 ### A. Tipos de animação que o kit precisa cobrir
@@ -181,7 +181,7 @@ Valem para todo vídeo, junto com o kit acima. Antes de entregar, confira cada c
 
 ### C. Personagem 2D dentro do mundo 3D
 15. **Profundidade:** o personagem respeita o eixo Z do mundo.
-16. **Colisão:** o corpo interage com os objetos 3D (regra 31).
+16. **Colisão:** o corpo interage com os objetos 3D (kit, regra 31).
 17. **Gravidade:** acompanha a física do cenário (no chão, cai quando pula, nada fica no ar).
 18. **Sombra:** acompanha a posição dos pés (`sombraContato`).
 19. **Iluminação:** combina com o ambiente (`LUZ_CENARIO`).
@@ -189,46 +189,50 @@ Valem para todo vídeo, junto com o kit acima. Antes de entregar, confira cada c
 21. **Escala:** coerente com os objetos (porta, banco, carro).
 22. **Oclusão:** objetos podem passar na frente do personagem.
 23. **Orientação pelo movimento (regra especial):** nunca deixar o personagem sempre virado para a câmera sem considerar
-    para onde ele anda. A vista certa é escolhida pela direção do movimento em relação à câmera: frente, costas, lateral
-    esquerda, lateral direita e diagonais. Hoje o kit tem frente/3-4 (`facing`), costas (`back`, regra 32) e perfil
-    (`bodySide`); diagonais de costas ainda não existem: até existirem, evite o movimento que pediria essa vista.
+    para onde ele anda; a vista certa sai da direção do movimento em relação à câmera. O personagem precisa de desenho para:
+24. Frente (`facing: 0`).
+25. Costas (`back: true`, kit, regra 32).
+26. Lateral esquerda (`bodySide` espelhado).
+27. Lateral direita (`bodySide`).
+28. Diagonais (`facing: -1 | 1` = 3/4 de frente; 3/4 de costas ainda não existe no kit: até existir, evite o movimento
+    que pediria essa vista).
 
 ### D. Personagem
-24. Manter o mesmo design durante toda a animação.
-25. Não alterar rosto, cabelo, roupas ou proporções.
-26. Preservar o estilo de desenho.
-27. Manter a espessura dos contornos.
-28. Evitar deformações involuntárias.
+29. Manter o mesmo design durante toda a animação.
+30. Não alterar rosto, cabelo, roupas ou proporções.
+31. Preservar o estilo de desenho.
+32. Manter a espessura dos contornos.
+33. Evitar deformações involuntárias.
 
 ### E. Cenário 3D
-29. O cenário mantém sua geometria.
-30. Objetos não desaparecem nem mudam de posição sem motivo.
-31. Iluminação coerente com o ambiente.
-32. Perspectiva e profundidade consistentes.
-33. Sombras compatíveis com a posição do personagem.
+34. O cenário mantém sua geometria.
+35. Objetos não desaparecem nem mudam de posição sem motivo.
+36. Iluminação coerente com o ambiente.
+37. Perspectiva e profundidade consistentes.
+38. Sombras compatíveis com a posição do personagem.
 
 ### F. Movimentação
-34. Movimentos naturais e contínuos.
-35. Pés tocam corretamente o chão.
-36. O personagem nunca flutua.
-37. Respeitar aceleração e desaceleração (começa e para devagar: `chaves`, `assenta`).
-38. Sem teletransporte entre quadros.
-39. Manter proporções durante os movimentos.
+39. Movimentos naturais e contínuos.
+40. Pés tocam corretamente o chão.
+41. O personagem nunca flutua.
+42. Respeitar aceleração e desaceleração (começa e para devagar: `chaves`, `assenta`).
+43. Sem teletransporte entre quadros.
+44. Manter proporções durante os movimentos.
 
 ### G. Integração 2D + 3D
-40. O personagem respeita a perspectiva do cenário.
-41. Fica na frente ou atrás dos objetos corretamente.
-42. Sombras acompanham seus movimentos.
-43. Respeita a escala dos objetos.
-44. A câmera considera o personagem e o cenário.
+45. O personagem respeita a perspectiva do cenário.
+46. Fica na frente ou atrás dos objetos corretamente.
+47. Sombras acompanham seus movimentos.
+48. Respeita a escala dos objetos.
+49. A câmera considera o personagem e o cenário.
 
 ### H. Regras para a IA
-45. Não redesenhar o personagem a cada quadro.
-46. Não modificar roupas ou acessórios.
-47. Não alterar o cenário sem pedido do usuário.
-48. Não criar membros extras.
-49. Não mudar a direção do movimento aleatoriamente.
-50. Manter continuidade entre os quadros.
+50. Não redesenhar o personagem a cada quadro.
+51. Não modificar roupas ou acessórios.
+52. Não alterar o cenário sem pedido do usuário.
+53. Não criar membros extras.
+54. Não mudar a direção do movimento aleatoriamente.
+55. Manter continuidade entre os quadros.
 
 ## Personagens: dois tipos de história
 Cada roteiro diz no topo se é **música** (`roteiros/musica/`) ou **games** (`roteiros/games/`).

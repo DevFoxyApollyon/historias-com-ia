@@ -199,7 +199,7 @@ Respeitando as regras de conteúdo acima, a narração segue este ritmo:
   Música: card branco que desce no topo.
   Games (`tipo="games"`, estilo do usuário de 05/12/2026): card escuro arredondado embaixo (top 930, acima da legenda em 1430).
   Tem quadro do vídeo com borda laranja, "🎮 JOGANDO AGORA", título grande branco, "A HISTÓRIA" laranja e pílula
-  "plataforma · ano" (`detalhe`). Embaixo do card: barra laranja em segmentos (`progresso` 0..1), "CAPÍTULO N" (`capitulo`)
+  "plataforma · ano" (`detalhe`). No rodapé do card: barra laranja em segmentos (`progresso` 0..1), "CAPÍTULO N" (`capitulo`)
   e "▶ PRESS START" piscando. Fora do card: cruz direcional e botões B/A com aro laranja.
   Nunca a caixa oficial do jogo no quadrado: só quadro do nosso vídeo.
 - **Capa:** `out/<nome>/capa.png` (seção abaixo). Vídeo sem banner ou sem capa não está entregue.

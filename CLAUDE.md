@@ -160,6 +160,10 @@ O roteiro (`roteiros/MODELO.md`) tem o bloco **Plano visual** e as colunas de pl
 
 ## Regras de animação (lista do usuário, 05/12/2026) — 55 regras (cada linha do usuário = uma regra)
 Valem para todo vídeo, junto com o kit acima. Antes de entregar, confira cada cena contra esta lista.
+**Lista completa: `regras-animacao.md` (520 regras em 32 categorias, cada uma com a classificação Obrigatória / Condicional /
+Artística / Automática / Manual).** As 55 abaixo são o núcleo. Antes de animar, leia no arquivo as categorias que a cena usa
+(andar → 06 e 07; pulo → 08; luta → 09; rosto → 10; roupa/cabelo → 11; cenário → 12 e 28; câmera → 13; cartão 2D no 3D → 14;
+fala → 19; luz/efeitos → 20; atuação → 25; vilão → 32) e confira a cena contra elas antes de entregar (categoria 29).
 
 ### A. Tipos de animação que o kit precisa cobrir
 1. Animações com armas.

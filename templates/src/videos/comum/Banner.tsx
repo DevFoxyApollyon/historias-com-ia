@@ -88,11 +88,11 @@ const BannerGame: React.FC<BannerProps> = ({ titulo, detalhe, imagem, cor = "#22
   return (
     <AbsoluteFill style={{ pointerEvents: "none", fontFamily: fonte }}>
       <div style={{ position: "absolute", left: 56, right: 56, top: 930, transform: `translateY(${y}px)`, opacity: op }}>
-        <div style={{ background: "rgba(14,14,20,0.94)", borderRadius: 36, padding: "30px 32px 26px",
+        <div style={{ background: "rgba(14,14,20,0.985)", borderRadius: 36, padding: "30px 32px 26px",
           boxShadow: "0 20px 60px rgba(0,0,0,0.55)", border: "2px solid rgba(255,255,255,0.08)" }}>
           <div style={{ display: "flex", gap: 30, alignItems: "center" }}>
-            <div style={{ width: 200, height: 200, borderRadius: 22, overflow: "hidden", background: cor, flexShrink: 0,
-              border: `3px solid ${LARANJA}` }}>
+            <div style={{ width: 180, height: 250, borderRadius: 14, overflow: "hidden", background: cor, flexShrink: 0,
+              boxShadow: "0 8px 24px rgba(0,0,0,0.6)" }}>
               {imagem ? <Img src={staticFile(imagem)} style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : null}
             </div>
             <div style={{ flex: 1, minWidth: 0 }}>
@@ -104,11 +104,11 @@ const BannerGame: React.FC<BannerProps> = ({ titulo, detalhe, imagem, cor = "#22
                 </svg>
                 JOGANDO AGORA
               </div>
-              <div style={{ color: "#fff", fontSize: 58, fontWeight: 900, lineHeight: 1.05, marginTop: 8 }}>{titulo}</div>
+              <div style={{ color: "#fff", fontSize: 64, fontWeight: 900, lineHeight: 1.02, marginTop: 8, textTransform: "uppercase" }}>{titulo}</div>
               <div style={{ color: LARANJA, fontSize: 30, fontWeight: 800, letterSpacing: 4, marginTop: 8 }}>A HISTÓRIA</div>
               {detalhe ? (
                 <div style={{ display: "inline-block", marginTop: 12, padding: "6px 18px", borderRadius: 20,
-                  background: "rgba(255,255,255,0.1)", color: "#d8d8e0", fontSize: 24, fontWeight: 600 }}>{detalhe}</div>
+                  background: "rgba(255,255,255,0.12)", color: "#fff", fontSize: 26, fontWeight: 800 }}>{detalhe}</div>
               ) : null}
             </div>
           </div>
@@ -118,7 +118,7 @@ const BannerGame: React.FC<BannerProps> = ({ titulo, detalhe, imagem, cor = "#22
             ))}
           </div>
           <div style={{ display: "flex", justifyContent: "space-between", marginTop: 14, fontSize: 24, fontWeight: 800, letterSpacing: 3 }}>
-            <span style={{ color: "#bbb" }}>CAPÍTULO {capitulo}</span>
+            <span style={{ color: "#fff" }}>CAPÍTULO {capitulo}</span>
             <span style={{ color: LARANJA, opacity: pisca }}>▶ PRESS START</span>
           </div>
         </div>

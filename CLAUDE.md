@@ -199,7 +199,7 @@ Respeitando as regras de conteúdo acima, a narração segue este ritmo:
   Quadradinho = quadro do próprio vídeo (nada de capa de álbum nem logo). Ver o visual: composição `BannerDemo`.
   Música: card branco que desce no topo.
   Games (`tipo="games"`, estilo do usuário de 05/12/2026): card escuro arredondado embaixo (top 930, acima da legenda em 1430).
-  Tem quadro do vídeo com borda laranja, "🎮 JOGANDO AGORA", título grande branco, "A HISTÓRIA" laranja e pílula
+  Tem capa do jogo em pé (180x250), "🎮 JOGANDO AGORA", título grande branco MAIÚSCULO, "A HISTÓRIA" laranja e pílula
   "plataforma · ano" (`detalhe`). No rodapé do card: barra laranja em segmentos (`progresso` 0..1), "CAPÍTULO N" (`capitulo`)
   e "▶ PRESS START" piscando. Fora do card: cruz direcional e botões B/A com aro laranja.
   Quadrado do banner de games = foto da capa original do jogo (pedido do usuário, 05/12/2026), em

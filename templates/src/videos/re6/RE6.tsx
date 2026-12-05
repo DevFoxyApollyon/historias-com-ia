@@ -162,7 +162,7 @@ export const RE6: React.FC = () => {
       {!(getInputProps() as { semTexto?: boolean }).semTexto && <TextLayer data={{ ...TEXT, ...tx }} />}
       {!(getInputProps() as { semTexto?: boolean }).semTexto && (
         <Sequence from={Math.round(T.game * FPS)} durationInFrames={130} layout="none">
-          <Banner titulo="Resident Evil 6" subtitulo="Capcom" detalhe="PS3 · Xbox 360 · 2012" imagem="resident-evil-6/jogo.jpg" tipo="games" capitulo={6} progresso={0.6} duracao={130} />
+          <Banner titulo="Resident Evil 6" subtitulo="Capcom" detalhe="PS3 e Xbox 360 · 2012" imagem="resident-evil-6/jogo.jpg" tipo="games" capitulo={6} progresso={0.6} duracao={130} />
         </Sequence>
       )}
     </AbsoluteFill>

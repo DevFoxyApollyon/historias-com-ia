@@ -1,6 +1,6 @@
 import React from "react";
 import { Composition, Still } from "remotion";
-import { Capa, CapaVariantes, capaPadrao } from "./videos/capa/Capa";
+import { Capa, capaPadrao } from "./videos/capa/Capa";
 import { CapaGame, capaGamePadrao } from "./videos/capa/CapaGame";
 import { CapaShort, capaShortPadrao } from "./videos/capa/CapaShort";
 import { BannerDemo } from "./videos/comum/Banner";
@@ -22,6 +22,8 @@ import { EOB, EOBAudio, EOB_FRAMES } from "./videos/eob/EOB";
 import { TekIt, TekItAudio, TEKIT_FRAMES } from "./videos/tekit/TekIt";
 import { Fire, FireAudio, FIRE_FRAMES } from "./videos/eof/Fire";
 import { Yga, YgaAudio, YGA_FRAMES } from "./videos/yga/Yga";
+import { LoveMeNot, LoveMeNotAudio, LMN_FRAMES } from "./videos/lmn/LoveMeNot";
+import { LetDown, LetDownAudio, LD_FRAMES } from "./videos/letdown/LetDown";
 import { LovelyM, LovelyMAudio, LOVELYM_FRAMES } from "./videos/lovelym/LovelyM";
 import { Lovely3D, Lovely3DAudio, LOVELY3D_FRAMES } from "./videos/lovely3d/Lovely3D";
 import { LovelyShort, LOVELY_FRAMES } from "./videos/lovely/Lovely";
@@ -47,6 +49,10 @@ export const Root: React.FC = () => (
     <Composition id="Fire" component={Fire} durationInFrames={FIRE_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="FireAudio" component={FireAudio} durationInFrames={FIRE_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ musica: false, musicStart: 60, musicFile: "musica.m4a" }} />
     <Composition id="Yga" component={Yga} durationInFrames={YGA_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="LoveMeNot" component={LoveMeNot} durationInFrames={LMN_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="LoveMeNotAudio" component={LoveMeNotAudio} durationInFrames={LMN_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ musica: false, musicStart: 0, musicFile: "musica.m4a" }} />
+    <Composition id="LetDown" component={LetDown} durationInFrames={LD_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="LetDownAudio" component={LetDownAudio} durationInFrames={LD_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ musica: false, musicStart: 0, musicFile: "musica.m4a" }} />
     <Composition id="YgaAudio" component={YgaAudio} durationInFrames={YGA_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ musica: false, musicStart: 0, musicFile: "musica.mp3" }} />
     <Composition id="TekItAudio" component={TekItAudio} durationInFrames={TEKIT_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ musica: false, musicStart: 0, musicFile: "musica.mp3" }} />
     <Composition id="EOB" component={EOB} durationInFrames={EOB_FRAMES} fps={30} width={1080} height={1920} />
@@ -68,7 +74,6 @@ export const Root: React.FC = () => (
     <Composition id="Vivo" component={Vivo} durationInFrames={VIVO_QUADROS} fps={30} width={1080} height={1920} />
     <Composition id="Elenco" component={Elenco} durationInFrames={4} fps={30} width={1080} height={1920} />
     <Still id="Capa" component={Capa} width={1080} height={1920} defaultProps={capaPadrao} />
-    <Composition id="CapaVariantes" component={CapaVariantes} durationInFrames={9} fps={30} width={1080} height={1920} defaultProps={capaPadrao} />
     <Still id="CapaGame" component={CapaGame} width={1080} height={1920} defaultProps={capaGamePadrao} />
     <Still id="CapaShort" component={CapaShort} width={1080} height={1920} defaultProps={capaShortPadrao} />
   </>

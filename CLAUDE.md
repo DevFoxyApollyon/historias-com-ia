@@ -324,6 +324,12 @@ Respeitando as regras de conteúdo acima, a narração segue este ritmo:
 - **Capa:** `out/<nome>/capa.png` (seção abaixo). Vídeo sem banner ou sem capa não está entregue.
 
 ## Capa (thumbnail)
+- **Título do vídeo no topo de TODA capa (usuário, 05/12/2026, padrão do Instagram):** letra grossa MAIÚSCULA centralizada com
+  contorno preto grosso, 2 a 4 linhas; o começo em branco e o final (a frase-chave) em amarelo. Ex.: "O PAI QUE ENSINOU" +
+  **"A NÃO CHORAR..."**; "ELA SÓ QUERIA ELE QUANDO ELE" + **"NÃO APARECIA."**. Vem do gancho do Título do roteiro (a parte antes do "|").
+  Componente `capa/TituloCapa.tsx`, já ligado em `Capa`, `CapaShort` e `CapaGame`: props `chamada` (branco) e `destaque` (amarelo)
+  no `capa.json`/`capa_short.json`. Começa em y≈270 (dentro do corte 3:4), acima das cabeças; escolha um quadro de fundo com o
+  rosto abaixo de y≈650 para o título não cobrir ninguém.
 - **Música:** Still `Capa` (`templates/src/videos/capa/Capa.tsx`): quadro do nosso vídeo (o casal) em tela cheia e,
   embaixo, card "tocando agora" com a **foto da música no Spotify**, título, artista, barra de progresso e controles.
   Foto: `node scripts/capa-spotify.mjs <nome> <link da faixa no Spotify>` (em `templates/`) grava `public/<nome>/spotify.jpg`

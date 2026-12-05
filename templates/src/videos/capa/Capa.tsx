@@ -1,5 +1,6 @@
 import React from "react";
 import { AbsoluteFill, Img, staticFile } from "remotion";
+import { TituloCapa } from "./TituloCapa";
 
 // Capa (thumbnail) das histórias de MÚSICA: um estilo só.
 // Fundo = quadro do nosso próprio vídeo (o casal) em tela cheia; embaixo, um card "tocando agora"
@@ -17,6 +18,8 @@ export type CapaProps = {
   total: string; // "04:05"
   progresso: number; // 0..1
   linha?: string; // frase pequena em cima do card
+  chamada?: string; // título do vídeo no topo da capa, parte branca (ex.: "O pai que ensinou")
+  destaque?: string; // final do título em amarelo (ex.: "a não chorar...")
   foco?: number; // 0..100: que altura do quadro vertical fica no centro (0 = topo)
 };
 
@@ -94,6 +97,7 @@ export const Capa: React.FC<CapaProps> = (p) => {
         <Play />
         <Pula />
       </div>
+      <TituloCapa chamada={p.chamada} destaque={p.destaque} />
     </AbsoluteFill>
   );
 };

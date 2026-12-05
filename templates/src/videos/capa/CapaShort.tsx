@@ -1,5 +1,6 @@
 import React from "react";
 import { AbsoluteFill, Img, Sequence, staticFile } from "remotion";
+import { TituloCapa } from "./TituloCapa";
 import { Banner } from "../comum/Banner";
 
 // Capa do Short (YouTube/TikTok) de games: quadro do nosso vídeo em tela cheia, uma legenda curta e o card
@@ -13,6 +14,8 @@ export type CapaShortProps = {
   capitulo?: number;
   progresso?: number;
   foco?: number; // 0..100, posição horizontal do fundo
+  chamada?: string; // título do vídeo no topo da capa, parte branca (ex.: "O pai que ensinou")
+  destaque?: string; // final do título em amarelo (ex.: "a não chorar...")
 };
 
 export const capaShortPadrao: CapaShortProps = {
@@ -20,7 +23,7 @@ export const capaShortPadrao: CapaShortProps = {
   detalhe: "PS3 e Xbox 360 · 2012", legenda: "", capitulo: 6, progresso: 0.6, foco: 50,
 };
 
-export const CapaShort: React.FC<CapaShortProps> = ({ fundo, jogo, titulo, detalhe, legenda, capitulo = 1, progresso = 0.5, foco = 50 }) => (
+export const CapaShort: React.FC<CapaShortProps> = ({ fundo, jogo, titulo, detalhe, legenda, capitulo = 1, progresso = 0.5, foco = 50, chamada, destaque }) => (
   <AbsoluteFill style={{ background: "#000" }}>
     <Img src={staticFile(fundo)} style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: `${foco}% 50%` }} />
     <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(0,0,0,0) 45%, rgba(0,0,0,0.75) 100%)" }} />
@@ -33,5 +36,6 @@ export const CapaShort: React.FC<CapaShortProps> = ({ fundo, jogo, titulo, detal
       <Banner titulo={titulo} subtitulo="" detalhe={detalhe} imagem={jogo} tipo="games" capitulo={capitulo}
         progresso={progresso} duracao={100000} topo={1140} />
     </Sequence>
+    <TituloCapa chamada={chamada} destaque={destaque} />
   </AbsoluteFill>
 );

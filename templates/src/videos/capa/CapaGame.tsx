@@ -1,5 +1,6 @@
 import React from "react";
 import { AbsoluteFill, Img, staticFile } from "remotion";
+import { TituloCapa } from "./TituloCapa";
 
 // Capa (thumbnail) das histórias de GAMES, no mesmo estilo da capa de música:
 // fundo = quadro do nosso próprio vídeo em tela cheia; embaixo, card "jogando agora" com a imagem do jogo
@@ -16,6 +17,8 @@ export type CapaGameProps = {
   cor: string; // cor de destaque (tirada da arte)
   progresso?: number; // 0..1, barra "capítulo" (padrão 0.35)
   linha?: string; // frase em cima do card
+  chamada?: string; // título do vídeo no topo da capa, parte branca (ex.: "O pai que ensinou")
+  destaque?: string; // final do título em amarelo (ex.: "a não chorar...")
   foco?: number; // 0..100: altura do quadro vertical que fica no centro
 };
 
@@ -102,6 +105,7 @@ export const CapaGame: React.FC<CapaGameProps> = (p) => {
           <Botao letra="B" cor={p.cor} />
         </div>
       </div>
+      <TituloCapa chamada={p.chamada} destaque={p.destaque} />
     </AbsoluteFill>
   );
 };

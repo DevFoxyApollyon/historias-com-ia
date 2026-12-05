@@ -134,6 +134,7 @@ Confira tudo na folha `Elenco` (dentro de `templates/`: `npx remotion still src/
     acenando ou solta.
 28. **Arma aparece:** `prop: "pistol"` = um braço para o lado com a pistola de perfil na mão (cano para fora, cabo para baixo).
     Com `facing` ±1 o braço mira reto para aquele lado. Nunca a arma escondida na frente do peito.
+    A mão e o cano cabem inteiros no desenho do boneco (600 de largura): arma cortada na borda não pode.
 29. **Olho vermelho dentro do olho:** zumbi/monstro usa `olhos: "#ff2a1e"` no Outfit (íris vermelha + brilho só em volta do
     olho). Nunca brilho solto em cima do rosto (fica fora do olho).
 30. **Vilão com cara de vilão:** `vilao: true` no Outfit = sem bochecha rosada, pálpebra pesada, sobrancelha em V, olheira e

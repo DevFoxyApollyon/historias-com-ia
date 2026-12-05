@@ -939,7 +939,7 @@ export const bodyFront = (p: Pen, o0: Outfit, opts: FrontOpts) => {
     } else if (prop === "pistol") {
       const sd = facing || 1, S = sh(sd), aim = facing !== 0;
       if (sd < 0) arms[0] = { pts: hang(1, sw), front: false }; // a pistola vai na mão esquerda: a outra mão fica solta à direita (nunca duas no mesmo lado)
-      arms.push({ pts: [S, [tcx + sd * (1.2 * T.a + (aim ? 18 : 8) * u), S[1] + (aim ? 0.12 : 0.36) * HH], [tcx + sd * (1.3 * T.a + (aim ? 40 : 18) * u), chin + (aim ? 0.2 : 0.62) * HH]], front: true });
+      arms.push({ pts: [S, [tcx + sd * (1.1 * T.a + (aim ? 10 : 6) * u), S[1] + (aim ? 0.12 : 0.36) * HH], [tcx + sd * (1.12 * T.a + (aim ? 16 : 10) * u), chin + (aim ? 0.2 : 0.62) * HH]], front: true });
     } else if (prop === "phone" || prop === "launcher" || (Array.isArray(prop) && prop[0] === "sign")) {
       // both hands in front of the chest (phone) or holding a sheet up (sign)
       arms.length = 0; // replaces the hanging left arm
@@ -1140,9 +1140,9 @@ export const bodyFront = (p: Pen, o0: Outfit, opts: FrontOpts) => {
     p.poly([[px - pw + 3 * u, py - ph + 4 * u], [px + pw - 3 * u, py - ph + 4 * u], [px + pw - 3 * u, py + ph - 4 * u], [px - pw + 3 * u, py + ph - 4 * u]], "#a8d6ff", 0);
   }
   if (prop === "pistol") { // pistola de lado na mão: cano para fora, cabo para baixo (silhueta sempre legível)
-    const sd = facing || 1, aim = facing !== 0, hx = tcx + sd * (1.3 * T.a + (aim ? 40 : 18) * u), hy = chin + (aim ? 0.2 : 0.62) * HH;
-    const g = 1.7, X = (dx: number) => hx + sd * dx * g * u, Y = (dy: number) => hy + dy * g * u;
-    const tip = aim ? 30 : 22, rot = aim ? 0 : 0.5;
+    const sd = facing || 1, aim = facing !== 0, hx = tcx + sd * (1.12 * T.a + (aim ? 16 : 10) * u), hy = chin + (aim ? 0.2 : 0.62) * HH;
+    const g = 1.35, X = (dx: number) => hx + sd * dx * g * u, Y = (dy: number) => hy + dy * g * u;
+    const tip = aim ? 26 : 20, rot = aim ? 0 : 0.5; // mão + cano cabem no desenho (600 de largura): a arma nunca sai cortada
     const R = (dx: number, dy: number): P2 => [X(dx * Math.cos(rot) - dy * Math.sin(rot) * sd), Y(dx * Math.sin(rot) * 1 + dy * Math.cos(rot))];
     p.poly([R(-6, -10), R(tip, -10), R(tip, -2), R(4, -2), R(2, 12), R(-7, 12), R(-6, -2)], "#2a2c34", 3.4 * u);
     p.poly([R(-4, -8), R(tip - 3, -8), R(tip - 3, -6), R(-4, -6)], "#5a5e6a", 0);

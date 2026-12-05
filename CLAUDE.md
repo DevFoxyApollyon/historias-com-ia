@@ -22,10 +22,11 @@
 - Legendas e etiquetas de cada vídeo ficam em `templates/public/<nome>/texto.json` (fora do git), lidas por `useTexto("<nome>")`
   (`templates/src/videos/texto.ts`). Nunca escrever o texto da narração dentro do código.
 
-## Entrega: só a versão com música (usuário, 05/12/2026)
-- `out/<nome>/<nome>_com_musica.mp4`: narração + música por baixo (música ~-16 dB sob a voz, sobe no final).
-  Vale para música e games. Não fazer mais a versão sem música.
-- Como: renderize o vídeo mudo uma vez, renderize o áudio (composição `<Nome>Audio` com `musica: true`,
+## Entrega: uma versão só (usuário, 05/12/2026)
+- **História de música:** só `out/<nome>/<nome>_com_musica.mp4` (narração + música por baixo, ~-16 dB sob a voz, sobe no
+  final). Não fazer mais a versão sem música.
+- **Games:** só `out/<nome>/<nome>_sem_musica.mp4` (só a narração; nada de música por baixo).
+- Como: renderize o vídeo mudo uma vez, renderize o áudio (composição `<Nome>Audio` com `musica: true` na música, `false` nos games,
   `--codec aac`) e junte com o ffmpeg do Remotion: `-map 0:v:0 -map 1:a:0 -c copy`. Exemplo completo: `videos/lovely3d/`.
 - Os áudios vão em `templates/public/<nome>/` (fora do git) para o Remotion ler.
 

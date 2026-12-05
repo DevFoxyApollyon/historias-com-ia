@@ -33,7 +33,8 @@ const faixa = (g: CanvasRenderingContext2D, x0: number, x1: number, y: number, h
 export const Pincelada: React.FC<{ u: number; cor?: string; seed?: number }> = ({ u, cor = "#f2e6cf", seed = 1 }) => {
   const ref = useRef<HTMLCanvasElement>(null);
   useLayoutEffect(() => {
-    const g = ref.current!.getContext("2d")!; g.clearRect(0, 0, W, H);
+    if (!ref.current) return;
+    const g = ref.current.getContext("2d")!; g.clearRect(0, 0, W, H);
     if (u <= 0 || u >= 1) return;
     const N = 9, h = H / N * 1.5;
     for (let i = 0; i < N; i++) {
@@ -50,7 +51,8 @@ export const Pincelada: React.FC<{ u: number; cor?: string; seed?: number }> = (
 export const FolhaPassa: React.FC<{ u: number; cores?: [string, string]; seed?: number }> = ({ u, cores = ["#ffb040", "#c8402a"], seed = 1 }) => {
   const ref = useRef<HTMLCanvasElement>(null);
   useLayoutEffect(() => {
-    const g = ref.current!.getContext("2d")!; g.clearRect(0, 0, W, H);
+    if (!ref.current) return;
+    const g = ref.current.getContext("2d")!; g.clearRect(0, 0, W, H);
     if (u <= 0 || u >= 1) return;
     for (let k = 0; k < 14; k++) { // folhinhas voando na frente
       const p = clamp01(u * 1.3 - sorte(seed + k) * 0.3), x = -200 + p * (W + 400) + Math.sin(p * 6 + k) * 80, y = H * (0.9 - p * 0.9) + (sorte(seed + 20 + k) - 0.5) * H * 0.8;

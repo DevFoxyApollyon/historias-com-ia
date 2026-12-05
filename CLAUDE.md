@@ -34,21 +34,12 @@
 - Partir de `templates/src/videos/pisa/` (2D em 3D) e copiar para `templates/src/videos/<nome>/`. Guia do estilo: `referencias/estudo-estilo/STYLE_BIBLE.md`.
 - O 2D puro em SVG (`videos/lovely/`) fica só como versão rápida, se o usuário pedir.
 
-### Estilo dos personagens: ANIME NATURAL — padrão desde 04/12/2026 (substitui o chibi redondo)
-O usuário achou o chibi redondo "com cara de IA" e mandou referências de personagem anime de corpo inteiro: corpo
-natural de ~7 cabeças, magro, calça larga e reta, mão no bolso, olho mais estreito. Desenho em `comum/anime.ts`
-(`corpoAnime`), usado sozinho pelo `bodyFront` em todo personagem `fofo: true` (ou `build: "natural"`); `build: "chibi"`
-só se pedirem.
-- Rosto com queixo, orelha, nariz de um traço; olhos anime (íris em degradê, pupila, 2 brilhos, cílio grosso com asa;
-  feminino com olho um pouco maior e cílio extra); sobrancelha fina; blush em risquinhos só quando a expressão pede.
-- Cabelo em **mechas** (franja pontuda, mechas laterais na frente da orelha, mechas soltas no contorno, brilho em arco);
-  longo/rabo/bob atrás; sombra da franja na testa.
-- Corpo: pescoço, ombro caído, cintura, quadril (feminino mais estreito no ombro); braço do lado do corpo fica ATRÁS
-  do tronco; parado = mão no bolso; calça larga com dobra no joelho e amontoando no tênis; tênis grande com sola.
-- Cor chapada com **uma sombra dura** do lado oposto à luz (cel shading) e contorno de tinta limpo, traço que "ferve"
-  de leve (`boil`). Sem textura de lápis pesada.
-- **Sem sentar/agachar/chão** (o usuário pediu para tirar): o corpo natural sempre fica em pé ou andando; lugar de
-  banco/cadeira vira "em pé na frente".
+### Estilo próprio (personagens "fofo" redondos) — padrão (confirmado de novo em 04/12/2026)
+O usuário testou o corpo anime natural e o estilo HQ e achou "bugado"/diferente das referências: o padrão é o redondo.
+- Cabeça grande, tronco curto e largo, perna curta: `build: "chibi"` (automático com `fofo: true`); olhos ovais,
+  bochecha rosada, cabelo em tufos com franja, textura de lápis leve, `Acabamento` por cima do 3D.
+- `build: "natural"` / `"hq"` (`comum/anime.ts`) existem só como experimento; não usar em vídeo sem o usuário pedir.
+- **Sem sentar** em nenhum estilo (o usuário pediu para tirar): em pé ou andando; banco/cadeira = em pé na frente.
 - Fundos **pintados**: céu de pincelada (`ceuTex`), copas de folhas em cartões cruzados (`arvore`), chão com risquinhos e
   folhas (`chaoTex`), partículas `folhas`/`vagalumes`. Luz quente de contra-luz sempre que der.
 - Roupa sempre com detalhe: costura/punho/barra canelada, gola, estampa simples (`onda`, `estrela`, `listras`, `coracao`;

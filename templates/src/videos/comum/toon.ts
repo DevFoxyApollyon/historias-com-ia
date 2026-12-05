@@ -18,7 +18,7 @@ const SH_SKIN: C3 = [0.96, 0.86, 0.84]; // measured shadow/lit ratio on skin hea
 const SH_CLOTH: C3 = [0.64, 0.66, 0.74]; // torsos: lit side -> far side ~0.65
 const SH_FELT: C3 = [0.62, 0.62, 0.7];
 
-export type Build = "adult" | "stout" | "kid" | "chibi" | "natural";
+export type Build = "adult" | "stout" | "kid" | "chibi" | "natural" | "hq";
 export type Outfit = {
   jacket: string; pants: string; boots: string; hat?: string | null; belt?: string | null; buttons?: string; rifle?: boolean;
   sash?: string; sword?: boolean; moustache?: string; skin?: string; head?: number; cap?: string; hair?: string; dress?: string;
@@ -721,6 +721,7 @@ const BUILD: Record<Build, { a: number; torso: number; legs: number; tw: number 
   chibi: { a: 138, torso: 0.82, legs: 0.62, tw: 1.0 },
   /** proporção natural (anime): cabeça ~1/5.5 da altura, ombro marcado, cintura fina, perna longa, queixo afinado */
   natural: { a: 104, torso: 1.3, legs: 1.75, tw: 0.78 },
+  hq: { a: 120, torso: 1.1, legs: 1.4, tw: 0.8 },
 };
 
 export type FrontOpts = {
@@ -790,8 +791,8 @@ const footStroke = (p: Pen, a: P2, b: P2, w: number, col: string, tenis?: string
 };
 
 export const bodyFront = (p: Pen, o0: Outfit, opts: FrontOpts) => {
-  // estilo atual (dez/2026, pedido do usuário): anime natural para todo personagem "fofo" sem build próprio
-  if (o0.build === "natural" || (o0.fofo && !o0.build)) return corpoAnime(p, o0, opts);
+  // corpo natural/HQ só quando pedido no build; o padrão do "fofo" voltou a ser o redondo (pedido do usuário 04/12)
+  if (o0.build === "natural" || o0.build === "hq") return corpoAnime(p, o0, opts);
   const { phase = 0, expr = "neutral", mode = "march", look = 0, blink = false, prop = null, headTilt: ht0 = 0, back = false,
     light = DEF_LIGHT, facing = 0, reach, hug, give, gift = "ticket", idle, fala = 0, maos, sinal, sinalT = 1, pulo = 0, encolher = 0,
     vento = 0, molhado = false, neve = false, guardaChuva, jeito = "normal", hd = false, assento = 0.55 } = opts;

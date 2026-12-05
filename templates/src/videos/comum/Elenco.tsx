@@ -162,15 +162,15 @@ const Novos: React.FC = () => (
   </AbsoluteFill>
 );
 
-const NAT = (o: Outfit): Outfit => ({ ...o, build: "natural" });
+const NAT = (o: Outfit): Outfit => ({ ...o, build: "hq" });
 const Natural: React.FC = () => (
   <AbsoluteFill style={{ background: "linear-gradient(180deg,#26303f,#2a2234)" }}>
-    <T big>Proporção: fofo (redondo) x natural</T>
+    <T big>Teste: redondo (padrão) x estilo HQ</T>
     <Row>
       <Boneco o={GAROTO} f={{ expr: "smile_closed", idle: 1 }} w={200} rotulo="fofo" />
       <Boneco o={GAROTA} f={{ expr: "feliz", idle: 2 }} w={200} rotulo="fofo" />
-      <Boneco o={NAT(GAROTO)} f={{ expr: "neutral", idle: 1 }} w={300} rotulo="natural" />
-      <Boneco o={NAT(GAROTA)} f={{ expr: "smile", idle: 2, look: -0.5 }} w={300} rotulo="natural" />
+      <Boneco o={NAT(GAROTO)} f={{ expr: "neutral", idle: 1 }} w={300} rotulo="HQ" />
+      <Boneco o={NAT(GAROTA)} f={{ expr: "smile", idle: 2, look: -0.5 }} w={300} rotulo="HQ" />
     </Row>
     <T>Natural: andar e mãos</T>
     <Row>

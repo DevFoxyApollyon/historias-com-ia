@@ -10,7 +10,7 @@ type P = [number, number];
 type G = CanvasRenderingContext2D;
 const LUZ: P = [-0.6, -0.8]; // direção de onde vem a luz (cima/esquerda)
 
-let JIT = 0, JSEED = 1; // "traço vivo": o contorno treme um pouquinho a cada desenho (boil)
+let JIT = 0, JSEED = 1, HQ = false, TK = 1; // HQ = estilo quadrinho (contorno grosso, olho de pálpebra pesada) // "traço vivo": o contorno treme um pouquinho a cada desenho (boil)
 const jit = (x: number, y: number): P => {
   if (!JIT) return [x, y];
   const s = Math.sin(x * 12.9898 + y * 78.233 + JSEED * 37.7) * 43758.5453;
@@ -33,6 +33,7 @@ const caminho = (g: G, pts: P[], fechado = true) => {
 };
 /** forma pintada: cor base + sombra chapada (a forma deslocada para a luz recorta a parte iluminada) + contorno */
 const forma = (g: G, pts: P[], cor: string, { tinta = 3.2, sombra = 0.78 as number | null, desloc = 9 } = {}) => {
+  tinta *= TK;
   caminho(g, pts); g.fillStyle = sombra === null ? cor : shade(cor, sombra); g.fill();
   if (sombra !== null) {
     g.save(); caminho(g, pts); g.clip();
@@ -42,6 +43,7 @@ const forma = (g: G, pts: P[], cor: string, { tinta = 3.2, sombra = 0.78 as numb
 };
 /** membro (manga/perna): traço grosso com contorno e uma faixa de sombra do lado direito */
 const membro = (g: G, pts: P[], w0: number, w1: number, cor: string, tinta = 3.2) => {
+  tinta *= TK;
   const seg = (k: number, w: number, col: string, dx = 0) => {
     g.lineCap = "round"; g.lineJoin = "round";
     for (let i = 0; i < pts.length - 1; i++) {
@@ -95,6 +97,16 @@ const olho = (g: G, cx: number, cy: number, lado: -1 | 1, ol: Olho, fem: boolean
   const w = fem ? 13 : 12.5, h = fem ? 7 : 6, topo = cy - h;
   if (ol.tipo === "fechado") { linha(g, [[cx - w, cy], [cx, cy + 3], [cx + w, cy]], 2.8); return; }
   if (ol.tipo === "feliz") { linha(g, [[cx - w, cy + 1], [cx, cy - 4], [cx + w, cy + 1]], 3); return; }
+  if (HQ && (ol.tipo === "aberto" || ol.tipo === "meio" || ol.tipo === "baixo" || ol.tipo === "choro")) { // pálpebra pesada, íris escura
+    const W2 = w * 1.05, ix = cx + ol.dx * 0.6;
+    caminho(g, [[cx - W2, cy + 1], [cx - W2 * 0.3, cy - 7], [cx + W2 * 0.5, cy - 7], [cx + W2, cy], [cx + W2 * 0.3, cy + 6], [cx - W2 * 0.4, cy + 6]]); g.fillStyle = "#fffdfb"; g.fill();
+    ell(g, ix, cy + 1, 5.5, 6.5, "#241c24");
+    g.fillStyle = INK; g.beginPath(); g.moveTo(cx - W2 - 2, cy + 1); g.quadraticCurveTo(cx, cy - 12, cx + W2 + 3, cy - 1); g.lineTo(cx + W2 + 2, cy - 1 + (ol.tipo === "aberto" ? 3 : 6)); g.quadraticCurveTo(cx, cy - (ol.tipo === "aberto" ? 6 : 1), cx - W2, cy + 3); g.fill();
+    linha(g, [[cx - W2 * 0.5, cy + 7], [cx + W2 * 0.4, cy + 7]], 1.2, "rgba(60,40,50,0.6)");
+    linha(g, [[cx - W2 * 0.7, cy - 12], [cx + W2 * 0.6, cy - 13]], 1.2, "rgba(60,40,50,0.45)"); // olheira de cima (cansado, estilo HQ)
+    if (ol.tipo === "choro") { g.fillStyle = "rgba(140,200,255,0.85)"; caminho(g, [[cx - 2, cy + 6], [cx + 4, cy + 30], [cx - 4, cy + 38], [cx - 7, cy + 24]]); g.fill(); }
+    return;
+  }
   const meio = ol.tipo === "meio" || ol.tipo === "baixo";
   const sc: P[] = [[cx - w, cy], [cx - w * 0.4, topo - 1], [cx + w * 0.4, topo - 1], [cx + w, cy - 1], [cx + w * 0.5, cy + h * 0.9], [cx - w * 0.5, cy + h * 0.9]];
   caminho(g, sc); g.fillStyle = "#fffdfb"; g.fill();
@@ -209,15 +221,16 @@ export const corpoAnime = (p: Pen, o: Outfit, opts: FrontOpts) => {
   const { phase = 0, expr = "neutral", mode: mode0 = "stand", look = 0, blink = false, back = false, idle, fala = 0, maos, sinal, sinalT = 1, pulo = 0, encolher = 0,
     vento = 0, neve = false, guardaChuva, assento = 0.55, headTilt = 0 } = opts;
   // sentar/agachar no corpo natural ficava estranho: o usuário pediu para tirar -> sempre em pé
-  const mode = mode0 === "anda" || mode0 === "march" || mode0 === "stroll" ? mode0 : "stand";
+  const mode: string = mode0 === "anda" || mode0 === "march" || mode0 === "stroll" ? mode0 : "stand";
   JIT = opts.boil !== undefined ? 0.9 : 0; JSEED = sd * 13 + (opts.boil ?? 0) * 7;
   const bl = typeof blink === "number" ? blink : blink ? 1 : 0;
   const skin = o.skin ?? (fem ? "#fbe3d2" : "#f6dcc8"), iris = o.olhos ?? (fem ? "#6a3a5a" : "#4a3428");
-  const S = 975, Hc = fem ? 117 : 120; // altura da cabeça (~7,5 cabeças no total, como as referências)
+  HQ = o.build === "hq"; TK = HQ ? 1.55 : 1;
+  const S = 975, Hc = HQ ? (fem ? 150 : 154) : fem ? 117 : 120; // altura da cabeça (~7,5 cabeças no total, como as referências)
   const t = idle ?? 0, resp = idle !== undefined ? Math.sin(t * 1.85 + sd) : 0;
   const anda = mode === "anda" || mode === "march" || mode === "stroll", two = Math.PI * 2, sw = anda ? Math.sin(two * phase) : 0;
   // alturas de pé (cada parte medida em cabeças)
-  const pernaL = 3.5 * Hc, troncoL = 2.4 * Hc;
+  const pernaL = (HQ ? 2.5 : 3.5) * Hc, troncoL = (HQ ? 1.75 : 2.4) * Hc;
   let crotch = S - pernaL;
   const sentado = mode === "senta" || mode === "sit", chao = mode === "chao", agacha = mode === "agacha" || mode === "ajoelha";
   if (sentado) crotch = S - pernaL * assento * 0.86;
@@ -228,8 +241,8 @@ export const corpoAnime = (p: Pen, o: Outfit, opts: FrontOpts) => {
   g.save(); g.translate(0, dy);
   const hipY = crotch - 0.36 * Hc, waistY = hipY - 0.55 * Hc, shY = crotch - troncoL + encolher * 0.1 * Hc - resp * 1.2;
   const neckBot = shY + 0.08 * Hc, chin = neckBot - 0.26 * Hc + encolher * 0.18 * Hc, crown = chin - Hc;
-  const cx = 300, sw0 = fem ? 0.62 * Hc : 0.8 * Hc, ww = fem ? 0.4 * Hc : 0.55 * Hc, hw0 = fem ? 0.55 * Hc : 0.52 * Hc, largo = o.hoodie || o.aberta || o.capa ? 1.12 : 1;
-  const hwHead = 0.42 * Hc;
+  const hk = HQ ? 0.62 : 1, cx = 300, sw0 = (fem ? 0.62 : 0.8) * Hc * hk, ww = (fem ? 0.4 : 0.55) * Hc * hk, hw0 = (fem ? 0.55 : 0.52) * Hc * hk, largo = o.hoodie || o.aberta || o.capa ? 1.12 : 1;
+  const hwHead = (HQ ? 0.46 : 0.42) * Hc;
   // ---- capa e cabelo atrás ----
   if (o.capa) { const v = vento * 50, fim = sentado || chao || agacha ? S - 10 : S - 0.6 * Hc; forma(g, [[cx - sw0, shY + 4], [cx + sw0, shY + 4], [cx + sw0 * 1.6 + v, fim], [cx + v * 1.2, fim + 14], [cx - sw0 * 1.6 + v, fim]], o.capa, { desloc: 16 }); }
   g.save(); g.translate(cx, chin); g.rotate((headTilt * Math.PI) / 180); g.translate(-cx, -chin);
@@ -249,7 +262,7 @@ export const corpoAnime = (p: Pen, o: Outfit, opts: FrontOpts) => {
       joelho = [cx + l * (0.2 * Hc + (anda ? f * 4 : 2)), crotch + 1.45 * Hc - lev * 0.6];
       tornozelo = [cx + l * (0.2 * Hc + (anda ? f * 3 : 4)), S - 0.16 * Hc + (anda ? f * 5 : 0) - lev];
     }
-    const wT = (o.saia ? 0.26 : fem ? 0.42 : 0.5) * Hc, wB = o.saia ? 0.62 : o.calca === "jeans" ? 0.8 : 0.92; // calça larga e reta
+    const wT = (HQ ? (o.saia ? 0.2 : fem ? 0.26 : 0.32) : o.saia ? 0.26 : fem ? 0.42 : 0.5) * Hc, wB = o.saia ? 0.62 : o.calca === "jeans" ? 0.8 : 0.92; // calça larga e reta
     if (chao) membro(g, [[hx, crotch - 6], joelho, tornozelo], wT * 1.05, wT * 0.7, calca);
     else membro(g, [[hx, crotch - 10], joelho, tornozelo], wT, wT * wB, calca);
     if (!o.saia && !chao) { // dobras: joelho e calça amontoando no tênis
@@ -259,9 +272,11 @@ export const corpoAnime = (p: Pen, o: Outfit, opts: FrontOpts) => {
     }
     if (o.calca === "barra" && !chao) forma(g, [[tornozelo[0] - wT * 0.42, tornozelo[1] - 14], [tornozelo[0] + wT * 0.42, tornozelo[1] - 14], [tornozelo[0] + wT * 0.4, tornozelo[1] - 2], [tornozelo[0] - wT * 0.4, tornozelo[1] - 2]], mix(o.pants, "#ffffff", 0.2), { tinta: 2.4, sombra: null });
     // sapato/tênis (de frente: bico arredondado, sola clara)
-    const [fx, fy] = tornozelo, sx = chao ? -l : l, fyS = chao ? fy : fy + 0.13 * Hc, bota = o.boots;
+    const [fx, fy] = tornozelo, sx = chao ? -l : l, fyS = chao ? fy : fy + (HQ ? 0.1 : 0.13) * Hc, bota = o.boots;
+    if (HQ) { g.save(); g.translate(fx, fy); g.scale(1.25, 1.25); g.translate(-fx, -fy); }
     forma(g, [[fx - 20, fy - 8], [fx + 20, fy - 8], [fx + 27 + sx * 8, fyS - 6], [fx + 22 + sx * 8, fyS + 6], [fx + sx * 8, fyS + 9], [fx - 22 + sx * 8, fyS + 6], [fx - 27 + sx * 8, fyS - 6]], bota, { tinta: 3, desloc: 5 });
     if (o.tenis) { linha(g, [[fx - 25 + sx * 8, fyS + 1], [fx + sx * 8, fyS + 8], [fx + 25 + sx * 8, fyS + 1]], 6, "#f4f2ee"); linha(g, [[fx - 10, fy + 2], [fx + 10, fy]], 3.4, o.tenis); linha(g, [[fx - 6, fy - 4], [fx + 6, fy - 4]], 1.6, shade(bota, 0.6)); }
+    if (HQ) g.restore();
   };
   const ordem: (-1 | 1)[] = anda && sw > 0 ? [1, -1] : [-1, 1];
   for (const l of ordem) perna(l);
@@ -270,7 +285,7 @@ export const corpoAnime = (p: Pen, o: Outfit, opts: FrontOpts) => {
   const mk0 = maos ?? "", kL0 = mk0 === "pazDupla" ? "paz" : mk0 === "acenar" || mk0 === "paz" ? "" : mk0, kR0 = mk0 === "pazDupla" ? "paz" : guardaChuva ? "guarda" : mk0;
   // ---- braços ----
   const mao = (x: number, y: number, r = 0.12 * Hc, rot = 0) => { const c = o.luvas ?? skin; ell(g, x, y, r * 0.9, r, c, 2.6, rot); linha(g, [[x - r * 0.5, y - r * 0.2], [x - r * 0.7, y + r * 0.3]], 1.6, shade(c, 0.7)); };
-  const manga = (pts: P[]) => membro(g, pts, (fem ? 0.27 : 0.3) * Hc * (o.hoodie ? 1.12 : 1), 0.22 * Hc, o.manga ?? o.jacket);
+  const manga = (pts: P[]) => membro(g, pts, (fem ? 0.27 : 0.3) * Hc * (o.hoodie ? 1.12 : 1) * (HQ ? 0.62 : 1), 0.22 * Hc * (HQ ? 0.6 : 1), o.manga ?? o.jacket);
   const ombro = (l: number): P => [cx + l * sw0 * 0.86 * largo, shY + 0.2 * Hc];
   const solto = (l: -1 | 1, f: number) => { const s = ombro(l), e: P = [s[0] + l * 0.1 * Hc + f * 6, s[1] + 0.95 * Hc], w: P = [e[0] + l * 0.02 * Hc + f * 16, e[1] + 0.9 * Hc - Math.abs(f) * 6]; manga([s, e, w]); if (o.punho || o.hoodie) linha(g, [[w[0] - 12, w[1] - 4], [w[0] + 12, w[1] - 4]], 6, shade(o.manga ?? o.jacket, 0.78)); mao(w[0], w[1] + 0.08 * Hc); return w; };
   const pose = (l: -1 | 1, k0: string) => {

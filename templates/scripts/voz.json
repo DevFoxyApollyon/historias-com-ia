@@ -1,0 +1,15 @@
+{
+  "_comentario": "Voz do ElevenLabs de cada tipo de vídeo. Preencha voice_id (veja com: node scripts/narrar.mjs --vozes). A chave da API NUNCA vai aqui: fica na variável de ambiente ELEVENLABS_API_KEY.",
+  "musica": {
+    "voice_id": "",
+    "model_id": "eleven_multilingual_v2",
+    "seed": 7,
+    "voice_settings": { "stability": 0.45, "similarity_boost": 0.8, "style": 0.25, "use_speaker_boost": true, "speed": 1.0 }
+  },
+  "games": {
+    "voice_id": "",
+    "model_id": "eleven_multilingual_v2",
+    "seed": 7,
+    "voice_settings": { "stability": 0.45, "similarity_boost": 0.8, "style": 0.25, "use_speaker_boost": true, "speed": 1.0 }
+  }
+}

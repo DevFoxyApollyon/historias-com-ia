@@ -1,6 +1,6 @@
 """Tempo de cada palavra da narração com o faster-whisper (roda local).
-Uso (na raiz do repo): python -P scripts/palavras_whisper.py audio/<nome>/narracao.mp3 [modelo=small]
-Saída: audio/<nome>/palavras.json  [[ini, fim, "palavra"], ...]
+Uso (na raiz do repo): python -P scripts/palavras_whisper.py audio/<tipo>/<nome>/narracao.mp3 [modelo=small]
+Saída: audio/<tipo>/<nome>/palavras.json  [[ini, fim, "palavra"], ...]
 Instalar uma vez: python -m pip install faster-whisper
 """
 import json, os, subprocess, sys, tempfile, wave

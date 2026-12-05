@@ -1,13 +1,15 @@
 """Acerta o início de cada legenda (e etiqueta) pelo tempo das palavras do Whisper.
 Uso (na raiz do repo): python -P scripts/legendas_palavras.py <nome> [gravar]
-Lê audio/<nome>/palavras.json (scripts/palavras_whisper.py) e templates/public/<nome>/texto.json.
-Sem "gravar" só mostra as diferenças. Com "gravar" atualiza o texto.json e salva audio/<nome>/retime.json
+Lê audio/<tipo>/<nome>/palavras.json (tipo = games ou musica) (scripts/palavras_whisper.py) e templates/public/<nome>/texto.json.
+Sem "gravar" só mostra as diferenças. Com "gravar" atualiza o texto.json e salva audio/<tipo>/<nome>/retime.json
 ({tempo_antigo: tempo_novo}) para acertar os tempos de cena (T) do story.ts.
 """
 import difflib, json, re, sys, unicodedata
 
 nome = sys.argv[1]; gravar = len(sys.argv) > 2 and sys.argv[2] == "gravar"
-pal = json.load(open(f"audio/{nome}/palavras.json", encoding="utf-8"))
+import os
+pasta = next((f"audio/{t}/{nome}" for t in ("games", "musica") if os.path.isdir(f"audio/{t}/{nome}")), f"audio/{nome}")
+pal = json.load(open(f"{pasta}/palavras.json", encoding="utf-8"))
 tj = json.load(open(f"templates/public/{nome}/texto.json", encoding="utf-8"))
 norm = lambda w: re.sub(r"[^a-z0-9]", "", unicodedata.normalize("NFD", w.lower()).encode("ascii", "ignore").decode())
 asr = [norm(w[2]) for w in pal]
@@ -30,7 +32,7 @@ for i, k in enumerate(dono):
     if k not in novo: novo[k] = round(ini[i], 2)
 # o início de palavra do Whisper pode escorregar ~0.3 s: encaixa no começo de trecho de fala mais próximo (até 0.4 s)
 try:
-    tr = [t["ini"] for t in json.load(open(f"audio/{nome}/narracao_trechos.json", encoding="utf-8"))]
+    tr = [t["ini"] for t in json.load(open(f"{pasta}/narracao_trechos.json", encoding="utf-8"))]
     usados, ant = set(), -1.0
     for k in sorted(novo):
         v = novo[k]; c = min(tr, key=lambda x: abs(x - v))
@@ -50,5 +52,5 @@ if gravar:
     for lb in tj["labels"]:
         lb[0] = mapa.get(f"{lb[0]:.2f}", lb[0])
     json.dump(tj, open(f"templates/public/{nome}/texto.json", "w", encoding="utf-8"), ensure_ascii=False)
-    json.dump(mapa, open(f"audio/{nome}/retime.json", "w", encoding="utf-8"), indent=0)
+    json.dump(mapa, open(f"{pasta}/retime.json", "w", encoding="utf-8"), indent=0)
     print("gravado")

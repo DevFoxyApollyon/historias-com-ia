@@ -1,6 +1,6 @@
 """Marca os trechos falados de uma narração (pausas = troca de frase).
-Uso (na raiz do repo): python -P scripts/tempos_narracao.py audio/<nome>/narracao.mp3 [pausa_min_s=0.28]
-Saída: audio/<nome>/narracao_trechos.json  [{"ini": s, "fim": s}, ...]
+Uso (na raiz do repo): python -P scripts/tempos_narracao.py audio/<tipo>/<nome>/narracao.mp3 [pausa_min_s=0.28]
+Saída: audio/<tipo>/<nome>/narracao_trechos.json  [{"ini": s, "fim": s}, ...]
 """
 import json, os, subprocess, sys, tempfile, wave
 import numpy as np

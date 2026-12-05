@@ -16,9 +16,13 @@
    - **Hashtags:** 5-8 hashtags.
    Mostre os quatro no chat também. **O roteiro não vai para o git**: fica só no PC (`roteiros/*/` está no `.gitignore`).
 4. **Antes da aprovação, peça os dois áudios** e espere recebê-los:
-   - o áudio da música (o trecho que vai tocar), em `audio/<nome>/musica.*`;
-   - o áudio do roteiro (o usuário lendo o Texto da narração), em `audio/<nome>/narracao.*`.
+   - o áudio da música (o trecho que vai tocar), em `audio/musica/<nome>/musica.*` (games: `audio/games/<nome>/`);
+   - o áudio do roteiro (o usuário lendo o Texto da narração), em `audio/<tipo>/<nome>/narracao.*` (tipo = `games` ou `musica`).
    Os tempos de cenas e legendas são marcados em cima desses áudios. Áudio não vai para o git.
+   **Narração pelo ElevenLabs (sempre a mesma voz e os mesmos ajustes por tipo):** `node scripts/narrar.mjs <nome>` (em `templates/`)
+   lê o Texto da narração do roteiro e grava `audio/<tipo>/<nome>/narracao.mp3` + `palavras.json` e `public/<nome>/narracao.mp3`.
+   Voz e ajustes em `templates/scripts/voz.json` (`musica` e `games`; `voice_id` de `--vozes`). A chave fica só na variável
+   `ELEVENLABS_API_KEY` do PC do usuário: nunca no código, no git nem no chat. Narração antiga nunca é apagada (vira `narracao_antiga_*.mp3`).
 5. Depois da aprovação e dos áudios: anime, renderize e confira.
 
 ## O que vai para o git

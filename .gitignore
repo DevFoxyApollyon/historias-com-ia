@@ -18,3 +18,4 @@ roteiros/*/*
 audio/
 edicoes/*/
 !edicoes/entrada/
+__pycache__/

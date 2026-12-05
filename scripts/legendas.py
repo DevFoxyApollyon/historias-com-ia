@@ -1,6 +1,6 @@
 """Alinha o Texto da narração aos trechos de fala do áudio e grava legendas.json ([[tempo, texto], ...]).
 
-Uso: python -P scripts/legendas.py audio/<nome>/narracao_trechos.json texto.txt audio/<nome>/legendas.json
+Uso: python -P scripts/legendas.py audio/<tipo>/<nome>/narracao_trechos.json texto.txt audio/<tipo>/<nome>/legendas.json
 - narracao_trechos.json: saída de scripts/tempos_narracao.py
 - texto.txt: o Texto da narração (uma frase por linha), em UTF-8
 Cada frase vira pedaços cortados em , : ; . ? ! e cada pedaço recebe o tempo em que começa,

@@ -1,6 +1,6 @@
 # Áudios
 
-Uma pasta por vídeo: `audio/<nome>/`, com o mesmo nome do roteiro.
+Uma pasta por vídeo, separada por tipo: `audio/games/<nome>/` (histórias de games) e `audio/musica/<nome>/` (histórias de música), com o mesmo nome do roteiro.
 
 - `musica.mp3` (ou .wav/.m4a): o trecho da música que vai tocar no vídeo.
 - `narracao.mp3` (ou .wav/.m4a): você lendo o **Texto da narração** do roteiro.

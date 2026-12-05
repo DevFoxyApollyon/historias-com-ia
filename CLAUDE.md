@@ -156,7 +156,8 @@ Cada roteiro diz no topo se é **música** (`roteiros/musica/`) ou **games** (`r
 ### História de games: roupas copiadas do jogo
 - Os bonecos usam a **roupa, as cores e o cabelo do personagem do jogo** (ex.: jaqueta, colete, uniforme, arma na mão),
   sempre no traço do canal (boneco 2D chapado, contorno preto). Não usar o casal fixo da música.
-- Nada de logos nem arte oficial do jogo copiada; o visual é desenhado por nós.
+- Nada de logos nem arte oficial do jogo copiada; o visual é desenhado por nós. Única exceção: o quadrado do banner de games
+  (ver "Banner e capa").
 - Figurantes e inimigos também seguem o visual do jogo.
 - Kit: `comum/games.ts` → `ARQUETIPOS` (soldado, policial, aventureira, heroi, sobrevivente, cavaleiro, piloto,
   sobreviventeGarota, agente, loira, guerreira; `manga` = manga longa de outra cor) e
@@ -201,7 +202,8 @@ Respeitando as regras de conteúdo acima, a narração segue este ritmo:
   Tem quadro do vídeo com borda laranja, "🎮 JOGANDO AGORA", título grande branco, "A HISTÓRIA" laranja e pílula
   "plataforma · ano" (`detalhe`). No rodapé do card: barra laranja em segmentos (`progresso` 0..1), "CAPÍTULO N" (`capitulo`)
   e "▶ PRESS START" piscando. Fora do card: cruz direcional e botões B/A com aro laranja.
-  Nunca a caixa oficial do jogo no quadrado: só quadro do nosso vídeo.
+  Quadrado do banner de games = foto da capa original do jogo (pedido do usuário, 05/12/2026), em
+  `templates/public/<nome>/jogo.jpg` (fora do git). É o único lugar com arte oficial; desenho e capa do vídeo seguem nossos.
 - **Capa:** `out/<nome>/capa.png` (seção abaixo). Vídeo sem banner ou sem capa não está entregue.
 
 ## Capa (thumbnail)

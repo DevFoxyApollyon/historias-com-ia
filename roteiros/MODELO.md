@@ -23,6 +23,9 @@
 ## Texto da narração (pronto para copiar)
 <!-- bloco de código: só o texto corrido, uma frase por linha, sem etiquetas nem marcações -->
 
+## Título (pronto para copiar)
+<!-- bloco de código: 1 linha, gancho curto + nome da música/jogo -->
+
 ## Descrição (pronta para copiar)
 <!-- bloco de código: 1-3 linhas -->
 

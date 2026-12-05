@@ -1,25 +1,23 @@
 import React from "react";
-import { AbsoluteFill, Img, staticFile, useCurrentFrame } from "remotion";
-import { CAPA_ESTILO, ESTILOS_CAPA, EstiloCapa } from "./CapaEstilos";
+import { AbsoluteFill, Img, staticFile } from "remotion";
 
-// Capa (thumbnail) estilo "player de música": arte grande com cantos redondos,
-// título + artista em cima da arte, barra de progresso colorida e controles.
-// A arte é SEMPRE um quadro do nosso próprio vídeo (nada de capa de álbum nem logo).
-// Render: npx remotion still Capa ../out/<nome>/capa.png --props=public/<nome>/capa.json
+// Capa (thumbnail) das histórias de MÚSICA: um estilo só.
+// Fundo = quadro do nosso próprio vídeo (o casal) em tela cheia; embaixo, um card "tocando agora"
+// com a foto da música no Spotify, título, artista, barra de progresso e controles.
+// Foto do Spotify: node scripts/capa-spotify.mjs <nome> <link da faixa> (grava public/<nome>/spotify.jpg e o capa.json).
+// Games usam CapaGame (estilo tela de título do jogo).
+// Render: npx remotion still src/index.ts Capa ../out/<nome>/capa.png --props=public/<nome>/capa.json
 export type CapaProps = {
-  imagem: string; // caminho dentro de public/, ex.: "eob/capa.jpg"
+  imagem: string; // quadro do vídeo sem legenda em public/, ex.: "eob/capa.jpg"
+  spotify?: string; // foto da música no Spotify em public/, ex.: "eob/spotify.jpg" (sem ela, usa a imagem)
   titulo: string;
   artista: string;
   cor: string; // cor de destaque da barra (pegue da arte)
   atual: string; // "01:18"
   total: string; // "04:05"
   progresso: number; // 0..1
-  linha?: string; // linha pequena acima da barra
-  foco?: number; // 0..100: que altura do quadro vertical aparece no quadrado (0 = topo)
-  /** estilo da capa: NUNCA o mesmo de um dos 3 vídeos anteriores (node scripts/proxima-capa.mjs sugere) */
-  estilo?: EstiloCapa;
-  hora?: string; // relógio do estilo "bloqueio"
-  data?: string; // data do estilo "bloqueio"
+  linha?: string; // frase pequena em cima do card
+  foco?: number; // 0..100: que altura do quadro vertical fica no centro (0 = topo)
 };
 
 export const capaPadrao: CapaProps = {
@@ -30,83 +28,72 @@ export const capaPadrao: CapaProps = {
   atual: "01:18",
   total: "02:39",
   progresso: 0.48,
-  linha: "Este telefone",
-  foco: 25,
+  linha: "Tocando agora",
+  foco: 30,
 };
 
 const W = 1080;
-const ART = 940;
-const ART_TOP = 380;
+const CARD_X = 60;
+const CARD_Y = 1150; // o que importa fica entre y≈380 e y≈1640 (corte 3:4 do Instagram)
+const CARD_W = W - CARD_X * 2;
+const CARD_H = 470;
+const FOTO = 300;
 
-const Pause: React.FC = () => (
-  <svg width="44" height="44" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1" fill="#fff" /><rect x="14" y="5" width="4" height="14" rx="1" fill="#fff" /></svg>
+const Play: React.FC = () => (
+  <svg width="96" height="96" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#fff" /><rect x="8.2" y="7" width="2.6" height="10" rx="0.8" fill="#111" /><rect x="13.2" y="7" width="2.6" height="10" rx="0.8" fill="#111" /></svg>
 );
-const Next: React.FC = () => (
-  <svg width="44" height="44" viewBox="0 0 24 24"><path d="M6 5l9 7-9 7z" fill="#fff" /><rect x="16" y="5" width="3" height="14" rx="1" fill="#fff" /></svg>
+const Pula: React.FC<{ volta?: boolean }> = ({ volta }) => (
+  <svg width="52" height="52" viewBox="0 0 24 24" style={{ transform: volta ? "scaleX(-1)" : undefined }}><path d="M5 5l10 7-10 7z" fill="#fff" /><rect x="16.5" y="5" width="2.8" height="14" rx="1" fill="#fff" /></svg>
 );
-const Check: React.FC = () => (
-  <svg width="48" height="48" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#fff" /><path d="M7.5 12.5l3 3 6-6.5" stroke="#222" strokeWidth="2.4" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
-);
-const Speaker: React.FC = () => (
-  <svg width="34" height="34" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke="#ddd" strokeWidth="1.6" fill="none" /><circle cx="12" cy="12" r="3" fill="#ddd" /></svg>
-);
-const Nota: React.FC = () => (
-  <svg width="40" height="40" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#fff" /><path d="M10 16.5V7.5l6-1.5v8.5" stroke="#111" strokeWidth="1.8" fill="none" /><circle cx="8.6" cy="16.5" r="1.9" fill="#111" /><circle cx="14.6" cy="15" r="1.9" fill="#111" /></svg>
+const Coracao: React.FC<{ cor: string }> = ({ cor }) => (
+  <svg width="54" height="54" viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z" fill={cor} /></svg>
 );
 
 export const Capa: React.FC<CapaProps> = (p) => {
-  if (p.estilo && p.estilo !== "player") { const E = CAPA_ESTILO[p.estilo]; return <E p={p} />; }
-  const src = staticFile(p.imagem);
-  const barY = ART_TOP + ART + 150;
-  const barX = 70;
-  const barW = W - barX * 2;
-  const knobX = barX + barW * Math.max(0, Math.min(1, p.progresso));
+  const fundo = staticFile(p.imagem);
+  const foto = staticFile(p.spotify ?? p.imagem);
+  const barX = CARD_X + 44;
+  const barW = CARD_W - 88;
+  const barY = CARD_Y + FOTO + 76;
+  const prog = Math.max(0, Math.min(1, p.progresso));
   return (
-    <AbsoluteFill style={{ background: "#2a2a2c", fontFamily: "Inter, 'Segoe UI', Arial, sans-serif" }}>
-      {/* fundo: a própria arte borrada + degradê cinza */}
-      <Img src={src} style={{ position: "absolute", inset: -80, width: W + 160, height: 1920 + 160, objectFit: "cover", filter: "blur(70px) saturate(0.6) brightness(0.55)" }} />
-      <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(70,70,72,0.85) 0%, rgba(40,40,42,0.6) 45%, rgba(25,25,27,0.9) 100%)" }} />
+    <AbsoluteFill style={{ background: "#111", fontFamily: "Inter, 'Segoe UI', Arial, sans-serif" }}>
+      {/* fundo: o casal do nosso vídeo */}
+      <Img src={fundo} style={{ position: "absolute", inset: 0, width: W, height: 1920, objectFit: "cover", objectPosition: `50% ${p.foco ?? 30}%` }} />
+      <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0) 18%, rgba(0,0,0,0) 48%, rgba(0,0,0,0.75) 72%, rgba(0,0,0,0.92) 100%)" }} />
 
-      {/* arte */}
-      <div style={{ position: "absolute", left: (W - ART) / 2, top: ART_TOP, width: ART, height: ART, borderRadius: 48, overflow: "hidden", boxShadow: "0 30px 80px rgba(0,0,0,0.55)" }}>
-        <Img src={src} style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: `50% ${p.foco ?? 30}%` }} />
-        <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 320, background: "linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.75) 100%)" }} />
-        <div style={{ position: "absolute", left: 0, right: 0, bottom: 56, textAlign: "center", color: "#fff" }}>
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 14, fontSize: 56, fontWeight: 800, textShadow: "0 3px 10px rgba(0,0,0,0.6)" }}>
-            <Nota />
-            {p.titulo}
-          </div>
-          <div style={{ fontSize: 34, fontWeight: 500, opacity: 0.9, marginTop: 8, textShadow: "0 2px 8px rgba(0,0,0,0.6)" }}>{p.artista}</div>
+      {/* frase em cima do card */}
+      {p.linha && (
+        <div style={{ position: "absolute", left: CARD_X, right: CARD_X, top: CARD_Y - 96, color: "#fff", fontSize: 44, fontWeight: 800, textShadow: "0 3px 12px rgba(0,0,0,0.8)" }}>
+          {p.linha}
         </div>
-      </div>
+      )}
 
-      {/* linha do aparelho */}
-      <div style={{ position: "absolute", left: barX, right: barX, top: barY - 92, display: "flex", justifyContent: "space-between", alignItems: "center", color: "#ddd", fontSize: 30, fontWeight: 500 }}>
-        <span>{p.linha ?? "Este telefone"}</span>
-        <Speaker />
+      {/* card "tocando agora" */}
+      <div style={{ position: "absolute", left: CARD_X, top: CARD_Y, width: CARD_W, height: CARD_H, borderRadius: 40, background: "rgba(24,24,26,0.82)", backdropFilter: "blur(18px)", boxShadow: "0 30px 80px rgba(0,0,0,0.6)", border: "2px solid rgba(255,255,255,0.08)" }} />
+      <Img src={foto} style={{ position: "absolute", left: CARD_X + 44, top: CARD_Y + 44, width: FOTO - 44, height: FOTO - 44, borderRadius: 18, objectFit: "cover", boxShadow: "0 12px 30px rgba(0,0,0,0.6)" }} />
+      <div style={{ position: "absolute", left: CARD_X + FOTO + 30, right: CARD_X + 44, top: CARD_Y + 60, color: "#fff" }}>
+        <div style={{ fontSize: 28, fontWeight: 600, letterSpacing: 3, color: p.cor, textTransform: "uppercase" }}>Tocando agora</div>
+        <div style={{ fontSize: 66, fontWeight: 900, lineHeight: 1.05, marginTop: 12, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{p.titulo}</div>
+        <div style={{ fontSize: 38, fontWeight: 500, opacity: 0.8, marginTop: 10 }}>{p.artista}</div>
       </div>
+      <div style={{ position: "absolute", right: CARD_X + 44, top: CARD_Y + 196 }}><Coracao cor={p.cor} /></div>
 
       {/* barra de progresso */}
-      <div style={{ position: "absolute", left: barX, top: barY - 4, width: barW, height: 8, borderRadius: 4, background: "rgba(255,255,255,0.28)" }} />
-      <div style={{ position: "absolute", left: barX, top: barY - 7, width: knobX - barX, height: 14, borderRadius: 7, background: `linear-gradient(90deg, ${p.cor}aa, ${p.cor})`, boxShadow: `0 0 18px ${p.cor}88` }} />
-      <div style={{ position: "absolute", left: knobX - 22, top: barY - 22, width: 44, height: 44, borderRadius: 22, background: "#fff", border: `9px solid ${p.cor}`, boxSizing: "border-box" }} />
-      <div style={{ position: "absolute", left: barX, right: barX, top: barY + 34, display: "flex", justifyContent: "space-between", color: "#ccc", fontSize: 26 }}>
+      <div style={{ position: "absolute", left: barX, top: barY, width: barW, height: 10, borderRadius: 5, background: "rgba(255,255,255,0.25)" }} />
+      <div style={{ position: "absolute", left: barX, top: barY, width: barW * prog, height: 10, borderRadius: 5, background: p.cor }} />
+      <div style={{ position: "absolute", left: barX + barW * prog - 14, top: barY - 9, width: 28, height: 28, borderRadius: 14, background: "#fff" }} />
+      <div style={{ position: "absolute", left: barX, width: barW, top: barY + 26, display: "flex", justifyContent: "space-between", color: "#bbb", fontSize: 26 }}>
         <span>{p.atual}</span>
         <span>{p.total}</span>
       </div>
 
       {/* controles */}
-      <div style={{ position: "absolute", left: 0, right: 0, top: barY + 110, display: "flex", justifyContent: "center", gap: 70, alignItems: "center" }}>
-        <Pause />
-        <Next />
-        <Check />
+      <div style={{ position: "absolute", left: CARD_X, width: CARD_W, top: CARD_Y + CARD_H + 28, display: "flex", justifyContent: "center", alignItems: "center", gap: 80 }}>
+        <Pula volta />
+        <Play />
+        <Pula />
       </div>
     </AbsoluteFill>
   );
-};
-
-/** conferência: um estilo por quadro (composição "CapaVariantes") */
-export const CapaVariantes: React.FC<CapaProps> = (p) => {
-  const e = ESTILOS_CAPA[Math.min(ESTILOS_CAPA.length - 1, useCurrentFrame())];
-  return <Capa {...p} estilo={e} />;
 };

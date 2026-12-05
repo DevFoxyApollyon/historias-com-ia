@@ -6,7 +6,7 @@ import { ARQUETIPOS } from "./games";
 import { celular, chat, bloqueio, mapa, passagem, tocando, ingresso } from "./telas";
 import { PALETAS } from "./clima";
 
-// Folha de conferência do kit (composição "Elenco", 4 quadros; 2 = poses, 3 = personagens novos + Pipo):
+// Folha de conferência do kit (composição "Elenco", 4 quadros; 2 = poses, 3 = personagens novos):
 //   quadro 0 = HISTÓRIAS DE MÚSICA (casal fixo, expressões, mãos, sinais, clima, extras)
 //   quadro 1 = HISTÓRIAS DE GAMES (arquétipos com roupa de jogo) + telas + paletas
 // Render: npx remotion still src/index.ts Elenco ../out/elenco_musica.png --frame=0  (e --frame=1 para games)
@@ -125,14 +125,14 @@ const Poses: React.FC = () => (
       <Boneco o={GAROTO} f={{ mode: "chao", expr: "pensativo" }} w={150} rotulo="chao" />
       <Boneco o={GAROTA} f={{ mode: "agacha", expr: "olhosGrandes" }} w={150} rotulo="agacha" />
       <Boneco o={GAROTO} f={{ mode: "ajoelha", expr: "choro" }} w={150} rotulo="ajoelha" />
-      <Boneco o={GAROTA} f={{ mode: "chao", expr: "gatinho", mascote: "pe" }} w={150} rotulo="chao + Pipo" />
+      <Boneco o={GAROTA} f={{ mode: "chao", expr: "gatinho" }} w={150} rotulo="chao + gatinho" />
     </Row>
-    <T>Mãos novas e mascote Pipo</T>
+    <T>Mãos novas</T>
     <Row>
-      <Boneco o={GAROTO} f={{ expr: "piscadinha", maos: "paz", mascote: "cabeca" }} w={150} rotulo="paz + Pipo" />
+      <Boneco o={GAROTO} f={{ expr: "piscadinha", maos: "paz" }} w={150} rotulo="paz" />
       <Boneco o={GAROTA} f={{ expr: "estrelas", maos: "pazDupla" }} w={150} rotulo="pazDupla" />
       <Boneco o={GAROTO} f={{ expr: "feliz", maos: "camera" }} w={150} rotulo="camera" />
-      <Boneco o={GAROTA} f={{ expr: "linha", maos: "segurar", mascote: "ombro" }} w={150} rotulo="segurar + Pipo" />
+      <Boneco o={GAROTA} f={{ expr: "linha", maos: "segurar" }} w={150} rotulo="segurar" />
       <Boneco o={GAROTO} f={{ expr: "smile", fala: 0.7, blink: 1 }} w={150} rotulo="piscando" />
     </Row>
   </AbsoluteFill>
@@ -140,7 +140,7 @@ const Poses: React.FC = () => (
 
 const Novos: React.FC = () => (
   <AbsoluteFill style={{ background: "linear-gradient(180deg,#1f2a3a,#2a1f34)" }}>
-    <T big>Personagens novos (refs) e Pipo</T>
+    <T big>Personagens novos (refs)</T>
     <T>Música: extras novos</T>
     <Row>
       <Boneco o={EXTRAS.moletomVerde} f={{ expr: "linha", maos: "bolso", idle: 1 }} w={170} rotulo="moletomVerde" />
@@ -155,10 +155,6 @@ const Novos: React.FC = () => (
       <Boneco o={ARQUETIPOS.cavaleira} f={{ expr: "linha", idle: 3, vento: -0.5 }} w={170} rotulo="cavaleira" />
       <Boneco o={ARQUETIPOS.maga} f={{ expr: "piscadinha", maos: "segurar", idle: 4 }} w={170} rotulo="maga" />
     </Row>
-    <T>Pipo reagindo junto (pipo: ...)</T>
-    <Row>{(["normal", "pula", "esconde", "dorme", "susto", "feliz"] as const).map((r, i) => (
-      <Boneco key={r} o={i % 2 ? GAROTA : GAROTO} f={{ expr: r === "susto" ? "assustado" : r === "dorme" ? "linha" : r === "esconde" ? "choro" : "feliz", mascote: "cabeca", pipo: r, idle: 0.6 + i }} w={150} rotulo={r} />
-    ))}</Row>
   </AbsoluteFill>
 );
 

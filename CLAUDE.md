@@ -9,11 +9,12 @@
 1. Escreva o roteiro em `roteiros/<tipo>/<nome>.md` (modelo: `roteiros/MODELO.md`).
 2. **Mostre o roteiro completo ao usuário no chat** (tabela de cenas com tempo, etiqueta e legenda) e **espere a aprovação**.
    O usuário usa esse texto no vídeo e na postagem. Não comece animação nem render antes do "ok".
-3. Todo roteiro tem três blocos prontos para copiar, cada um num bloco de código:
+3. Todo roteiro tem quatro blocos prontos para copiar, cada um num bloco de código:
    - **Texto da narração:** SEMPRE só o texto corrido da história, uma frase por linha, sem etiquetas, tempos ou marcações.
+   - **Título:** 1 linha, gancho curto + nome da música/jogo.
    - **Descrição:** texto da postagem (1-3 linhas).
    - **Hashtags:** 5-8 hashtags.
-   Mostre os três no chat também. **O roteiro não vai para o git**: fica só no PC (`roteiros/*/` está no `.gitignore`).
+   Mostre os quatro no chat também. **O roteiro não vai para o git**: fica só no PC (`roteiros/*/` está no `.gitignore`).
 4. **Antes da aprovação, peça os dois áudios** e espere recebê-los:
    - o áudio da música (o trecho que vai tocar), em `audio/<nome>/musica.*`;
    - o áudio do roteiro (o usuário lendo o Texto da narração), em `audio/<nome>/narracao.*`.
@@ -34,6 +35,8 @@
 - Como: renderize o vídeo mudo uma vez, renderize o áudio (composição `<Nome>Audio` com `musica: true` na música, `false` nos games,
   `--codec aac`) e junte com o ffmpeg do Remotion: `-map 0:v:0 -map 1:a:0 -c copy`. Exemplo completo: `videos/lovely3d/`.
 - Os áudios vão em `templates/public/<nome>/` (fora do git) para o Remotion ler.
+- **Página do vídeo:** `out/<nome>/postagem.txt` com Título, Descrição e Hashtags do roteiro, prontos para colar.
+  Gere com `node scripts/postagem.mjs <nome>` (em `templates/`; sem nome = todos os vídeos de `out/`).
 
 ## Estilo de animação (padrão)
 - **Bonecos 2D chapados num mundo 3D** (three.js + Remotion), personalizados para cada história: cenário, luz, câmera e bonecos próprios.
@@ -53,8 +56,8 @@ O usuário testou o corpo anime natural e o estilo HQ e achou "bugado"/diferente
 
 ### Kit compartilhado (`templates/src/videos/comum/`) — usar em todo vídeo novo
 Confira tudo na folha `Elenco` (dentro de `templates/`: `npx remotion still src/index.ts Elenco ../out/elenco_musica.png --frame=0`;
-`--frame=1` = games, close HD, telas e paletas; `--frame=2` = expressões novas, andar, sentar, agachar, mãos e Pipo;
-`--frame=3` = personagens novos e reações do Pipo).
+`--frame=1` = games, close HD, telas e paletas; `--frame=2` = expressões novas, andar, sentar, agachar, mãos;
+`--frame=3` = personagens novos).
 1. **Expressões a cada fala:** `comum/toon.ts` substitui o `toon.ts` copiado (mesma API). O rosto troca junto com a legenda;
    nunca a mesma expressão por mais de 2 legendas. Novas: `blush`, `shy`, `love` (brilho), `cry` (lágrima), `surprised`,
    `sweat` (gota), `annoyed` (marca de raiva), `sleepy`, `determined`.
@@ -114,8 +117,7 @@ Confira tudo na folha `Elenco` (dentro de `templates/`: `npx remotion still src/
 20. **Mais expressões:** `linha`, `olhaLado`, `olhosGrandes`, `apaixonado`, `estrelas`, `emburrado`, `choro`, `piscadinha`,
     `pensativo`, `envergonhado`, `assustado`, `feliz`, `gatinho`, `tedio`, `olhaBaixo`. Mãos novas: `paz`, `pazDupla`,
     `camera`, `segurar`. Sempre `...vida(t, o.seed)` (respira, pisca sozinho e o traço do lápis "ferve" a cada 3 quadros).
-21. **Mascote Pipo** (pintinho com folhinha, nosso): `mascote: "cabeca" | "ombro" | "pe"`; aparece em todo vídeo de música.
-    Reage junto com o casal: `pipo: "pula"` (riso/festa), `"esconde"` (chuva/medo), `"dorme"`, `"susto"`, `"feliz"`.
+21. **Sem mascote/pet:** não colocar o pintinho Pipo (`mascote`/`pipo`) nem outro bicho de estimação nos vídeos.
 22. **Animação com cara de desenho, não de IA** (`comum/animacao.ts`): o boneco anda "em dois" (`emDois`, 12 desenhos/s;
     câmera, carros e luz ficam lisos); passo com 8 desenhos (`fasePasso`); movimento de pose em pose com segura
     (`chaves`), nunca seno infinito; antecipação (`antecipa`) e passa-do-ponto (`assenta`); cabelo/cachecol/capa atrasados
@@ -180,7 +182,7 @@ Cada roteiro diz no topo se é **música** (`roteiros/musica/`) ou **games** (`r
   ("ela", "ele"), como uma história, e ir explicando o sentido mais fundo (o que a música quer dizer, a ironia do título,
   o sentimento por trás). Os fatos da música entram no meio da história, não como lista. Fechar com uma frase que toque quem assiste.
 - Música: nunca a letra nem tradução verso por verso; contar com palavras próprias.
-- Personagens, cenários e textos originais. Nada de rostos reais, logos ou capas de álbum.
+- Personagens, cenários e textos originais. Nada de rostos reais nem logos. Capa de álbum/caixa do jogo só no card da capa (foto do Spotify / imagem do jogo).
 - Vídeos de referência e vídeos do usuário não vão para o git (`*.mp4` está no `.gitignore`).
 
 ## Forma da narração (referência: shorts animados de casal com música)
@@ -216,23 +218,22 @@ Respeitando as regras de conteúdo acima, a narração segue este ritmo:
 - **Capa:** `out/<nome>/capa.png` (seção abaixo). Vídeo sem banner ou sem capa não está entregue.
 
 ## Capa (thumbnail)
-- **Nunca duas capas iguais seguidas.** Prop `estilo` da `Capa`: `player`, `playerClaro`, `vinil`, `cassete`, `polaroid`,
-  `bloqueio` (tela de bloqueio com `hora`/`data`), `letreiro`, `caderno`, `adesivo` (o casal recortado com borda branca). Antes de cada capa rode
-  `node scripts/proxima-capa.mjs` (em `templates/`): ele lê `public/*/capa.json` e sugere um estilo que não saiu nas 3
-  últimas. Grave o `estilo` no `capa.json`. Conferir todos: composição `CapaVariantes` (`--frame=0..7`).
-- **Música:** `out/<nome>/capa.png`: Still `Capa` (`templates/src/videos/capa/Capa.tsx`) com o `estilo` escolhido.
+- **Música:** Still `Capa` (`templates/src/videos/capa/Capa.tsx`): quadro do nosso vídeo (o casal) em tela cheia e,
+  embaixo, card "tocando agora" com a **foto da música no Spotify**, título, artista, barra de progresso e controles.
+  Foto: `node scripts/capa-spotify.mjs <nome> <link da faixa no Spotify>` (em `templates/`) grava `public/<nome>/spotify.jpg`
+  e põe `spotify` no `capa.json`. Props: `imagem`, `spotify`, `titulo`, `artista`, `cor` (tirada da arte), `atual`, `total`,
+  `progresso`, `linha?` (frase em cima do card), `foco`.
+  Render: `npx remotion still src/index.ts Capa ../out/<nome>/capa.png --props=public/<nome>/capa.json`.
 - **Games (capa do Short do YouTube/TikTok, usuário 05/12/2026):** Still `CapaShort` (`templates/src/videos/capa/CapaShort.tsx`):
   quadro do nosso vídeo em tela cheia, uma legenda curta (o gancho) e o card "JOGANDO AGORA" do banner parado embaixo
   (top 1140, legenda acima das cabeças), com a capa original do jogo (`jogo.jpg`) no quadrado. Props em `public/<nome>/capa_short.json`
   (`fundo`, `jogo`, `titulo`, `detalhe`, `legenda`, `capitulo`, `progresso`, `foco`).
   Render: `npx remotion still src/index.ts CapaShort ../out/<nome>/capa.png --props=public/<nome>/capa_short.json`.
-- **Games (antigo, só se pedirem):** estilo tela de título do jogo: Still `CapaGame` (`templates/src/videos/capa/CapaGame.tsx`): arte em tela cheia,
-  nome do jogo grande, "A HISTÓRIA", "PRESS START" e selo plataforma · ano. Props: `imagem`, `titulo`, `subtitulo?`, `plataforma`, `ano`, `cor`, `foco`.
+- **Games (alternativa, só se pedirem):** Still `CapaGame` (`templates/src/videos/capa/CapaGame.tsx`): cena do nosso vídeo em tela cheia
+  e card "jogando agora" com a imagem do jogo (`node scripts/capa-jogo.mjs <nome> "<página do jogo na Wikipédia>"`), nome do jogo,
+  "A HISTÓRIA", selo plataforma · ano, barra "CAPÍTULO" + "PRESS START". Props: `imagem`, `jogo`, `titulo`, `subtitulo?`, `plataforma`, `ano`, `cor`, `progresso?`, `linha?`, `foco`.
   Render: `npx remotion still src/index.ts CapaGame ../out/<nome>/capa.png --props=public/<nome>/capa.json`.
-- Para tirar a arte sem legenda, renderize um quadro do vídeo com `--props='{"semTexto":true}'`.
-- Arte = um quadro do próprio vídeo **sem legenda** (nada de capa de álbum nem logo de app); vai em `templates/public/<nome>/`.
-- Props em `templates/public/<nome>/capa.json`: `imagem`, `titulo`, `artista`, `cor` (tirada da arte), `atual`, `total`, `progresso`, `foco`.
-- Render: `npx remotion still src/index.ts Capa ../out/<nome>/capa.png --props=public/<nome>/capa.json` (dentro de `templates/`).
+- `imagem` = um quadro do próprio vídeo **sem legenda** (`--props='{"semTexto":true}'`), em `templates/public/<nome>/`.
 - O que importa fica entre y≈380 e y≈1640, dentro do corte 3:4 da grade do Instagram.
 
 ## Edições de vídeo (`edicoes/`)

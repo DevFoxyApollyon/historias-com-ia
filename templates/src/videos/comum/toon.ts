@@ -339,11 +339,11 @@ const EXTRA: Partial<Record<Expr, Extra>> = {
 const BLUSH = "rgba(255,110,130,0.55)", SWEAT = "#9fd4ff", TEAR = "#7cc4ff", ANGER = "#e0364a";
 const spark = (p: Pen, x: number, y: number, r: number) =>
   p.poly([[x, y - r], [x + 0.28 * r, y - 0.28 * r], [x + r, y], [x + 0.28 * r, y + 0.28 * r], [x, y + r], [x - 0.28 * r, y + 0.28 * r], [x - r, y], [x - 0.28 * r, y - 0.28 * r]], "#fff6c8", 0.18 * r);
-const extras = (p: Pen, expr: Expr, cx: number, cy: number, ex: number, fx: number, u: number, facing: number, side = false) => {
+const extras = (p: Pen, expr: Expr, cx: number, cy: number, ex: number, fx: number, u: number, facing: number, side = false, blushY = cy + 11 * u) => {
   const E = EXTRA[expr];
   if (!E) return;
   const s = facing || 1;
-  if (E.blush) for (const sd of side ? [1] : [-1, 1]) p.ell(fx + sd * (ex + 4 * u), cy + 11 * u, 8.5 * u, 4.5 * u, BLUSH, 0);
+  if (E.blush) for (const sd of side ? [1] : [-1, 1]) p.ell(fx + sd * (ex + 4 * u), blushY, 8.5 * u, 4.5 * u, BLUSH, 0);
   if (E.sweat) {
     const x = side ? cx - 30 * u : cx + 40 * u * s, y = cy - 22 * u;
     p.poly([[x, y - 9 * u], [x + 4.5 * u, y + 1 * u], [x, y + 6 * u], [x - 4.5 * u, y + 1 * u]], SWEAT, 2 * u);
@@ -443,7 +443,7 @@ const faceFront = (p: Pen, cx: number, cy: number, W: number, expr: Expr, facing
   const F = vilao && expr !== "zombie" ? { ...F0, brow: [8, -4] as [number, number], mouth: VMOUTH[F0.mouth] ?? F0.mouth } : F0;
   // estilo próprio: olhos mais afastados e mais baixos, ovais altos; bochecha rosada sempre; sobrancelha curta e fina
   const ex = (fofo ? 19 : F.eye[0] === "shock" ? 12 : 13) * u, ey = cy + (fofo ? 6 : 0) * u;
-  if (fofo && !vilao && !EXTRA[expr]?.blush) for (const sd of [-1, 1]) p.ell(fx + sd * (ex + 3 * u), ey + 13 * u, 9 * u, 5 * u, "rgba(255,120,140,0.42)", 0);
+  if (fofo && !vilao && !EXTRA[expr]?.blush) for (const sd of [-1, 1]) p.ell(fx + sd * (ex + 3 * u), ey + 15 * u, 9 * u, 4.5 * u, "rgba(255,120,140,0.42)", 0); // abaixo do olho oval (ey ± 8.2u)
   for (const side of [-1, 1]) {
     const x = fx + side * ex;
     let kind = eyeKind(F.eye[(facing ? side === facing : side > 0) ? 1 : 0], lid);
@@ -470,7 +470,7 @@ const faceFront = (p: Pen, cx: number, cy: number, W: number, expr: Expr, facing
   } else mouth(p, F.mouth, mx, my, u, fofo ? 0.7 : 1);
   if (moustache) for (const s of [-1, 1])
     taper(p, [mx + s * 1.5 * u, cy + 12.5 * u], [mx + s * (stout ? 19 : 15) * u, cy + (stout ? 10.5 : 15) * u], stout ? 5.5 * u : 4.5 * u, 1.6 * u, moustache);
-  extras(p, expr, cx, cy, ex, fx, u, facing);
+  extras(p, expr, cx, cy, ex, fx, u, facing, false, fofo ? ey + 15 * u : cy + 11 * u);
 };
 
 /** profile face (facing screen-right): one eye, brow, nose tick, mouth near the front edge; no skin bump nose, no ear */
@@ -1045,23 +1045,28 @@ export const bodyFront = (p: Pen, o0: Outfit, opts: FrontOpts) => {
         p.poly([[xc - 3.5 * u, yc - 3.5 * u], [xc + 3.5 * u, yc - 3.5 * u], [xc + 3.5 * u, yc + 3.5 * u], [xc - 3.5 * u, yc + 3.5 * u]], "#d9dde0", 1.5 * u);
       }
       if (o.sash) p.band([[tcx - 1.3 * T.a, torsoBot - 0.32 * HH], [tcx + 1.3 * T.a, torsoBot - 0.32 * HH]], o.sash, 0.13 * HH, 1.8 * u);
-      if (o.hoodie) { // moletom: bolso canguru no lugar dos botões
+      if (o.hoodie && back) { // de costas: o capuz caído em cima das costas, sem bolso nem estampa
+        const hb: P2[] = [[tcx - 0.62 * T.a, chin + 0.02 * HH], [tcx + 0.62 * T.a, chin + 0.02 * HH], [tcx + 0.4 * T.a, chin + 0.34 * HH], [tcx, chin + 0.42 * HH], [tcx - 0.4 * T.a, chin + 0.34 * HH]];
+        p.poly(hb, shade(o.jacket, 0.8), 2.2 * u);
+        p.arc(tcx, chin + 0.1 * HH, 0.34 * T.a, 0.14 * HH, 20, 160, 1.6 * u, shade(o.jacket, 0.6)); // dobra do capuz
+      }
+      if (o.hoodie && !back) { // moletom: bolso canguru no lugar dos botões
         const py = torsoBot - 0.42 * HH;
         p.poly([[tcx - 0.55 * T.a, py + 0.22 * HH], [tcx - 0.4 * T.a, py], [tcx + 0.4 * T.a, py], [tcx + 0.55 * T.a, py + 0.22 * HH]], shade(o.jacket, 0.82), 2 * u);
       }
-      if (o.aberta) { // jaqueta aberta: camiseta no meio + zíper/aba
+      if (o.aberta && !back) { // jaqueta aberta: camiseta no meio + zíper/aba
         p.poly([[tcx - 0.22 * T.a, chin - 0.05 * HH], [tcx + 0.22 * T.a, chin - 0.05 * HH], [tcx + 0.26 * T.a, torsoBot + 0.1 * HH], [tcx - 0.26 * T.a, torsoBot + 0.1 * HH]], o.aberta, 2 * u);
         for (const sd of [-1, 1]) p.stroke([[tcx + sd * 0.24 * T.a, chin], [tcx + sd * 0.27 * T.a, torsoBot]], 1.4 * u, shade(o.jacket, 0.6));
       }
-      if (o.estampa) { // estampa simples no peito (nunca logo)
+      if (o.estampa && !back) { // estampa simples no peito (nunca logo)
         const ex = tcx + 3 * u * facing, ey = chin + 0.42 * HH, k = 0.16 * T.a, fm = o.estampaForma ?? "onda";
         if (fm === "onda") { const w: P2[] = []; for (let i = 0; i <= 16; i++) w.push([ex - 1.6 * k + (3.2 * k * i) / 16, ey + 0.35 * k * Math.sin(i * 0.9)]); p.stroke(w, 2.6 * u, o.estampa); p.stroke(w.map(([x, y]) => [x, y + 0.6 * k] as P2), 1.6 * u, mix(o.estampa, o.jacket, 0.4)); }
         else if (fm === "estrela") spark(p, ex, ey, 1.2 * k);
         else if (fm === "coracao") p.poly([[ex, ey + k], [ex - k, ey - 0.1 * k], [ex - 0.5 * k, ey - 0.7 * k], [ex, ey - 0.3 * k], [ex + 0.5 * k, ey - 0.7 * k], [ex + k, ey - 0.1 * k]], o.estampa, 1.6 * u);
         else for (let i = 0; i < 3; i++) p.stroke([[tcx - 1.2 * T.a, ey - 0.4 * k + i * 0.5 * k], [tcx + 1.2 * T.a, ey - 0.4 * k + i * 0.5 * k]], 2.4 * u, o.estampa);
       }
-      if (o.gravata) { const gx = tcx + 2 * u * facing; p.poly([[gx - 4 * u, chin + 0.02 * HH], [gx + 4 * u, chin + 0.02 * HH], [gx + 6.5 * u, chin + 0.4 * HH], [gx, chin + 0.5 * HH], [gx - 6.5 * u, chin + 0.4 * HH]], o.gravata, 1.6 * u); p.poly([[gx - 5 * u, chin], [gx + 5 * u, chin], [gx + 3 * u, chin + 0.07 * HH], [gx - 3 * u, chin + 0.07 * HH]], shade(o.gravata, 0.8), 1.4 * u); }
-      if (o.colete) { // colete tático/aventureiro aberto sobre a roupa
+      if (o.gravata && !back) { const gx = tcx + 2 * u * facing; p.poly([[gx - 4 * u, chin + 0.02 * HH], [gx + 4 * u, chin + 0.02 * HH], [gx + 6.5 * u, chin + 0.4 * HH], [gx, chin + 0.5 * HH], [gx - 6.5 * u, chin + 0.4 * HH]], o.gravata, 1.6 * u); p.poly([[gx - 5 * u, chin], [gx + 5 * u, chin], [gx + 3 * u, chin + 0.07 * HH], [gx - 3 * u, chin + 0.07 * HH]], shade(o.gravata, 0.8), 1.4 * u); }
+      if (o.colete && !back) { // colete tático/aventureiro aberto sobre a roupa
         for (const sd of [-1, 1]) {
           const pts: P2[] = [[tcx + sd * 0.2 * T.a, chin - 0.05 * HH], [tcx + sd * 1.2 * T.a, chin - 0.05 * HH], [tcx + sd * 1.2 * T.a, torsoBot + 0.1 * HH], [tcx + sd * 0.26 * T.a, torsoBot + 0.1 * HH]];
           p.poly(pts, o.colete, 2.2 * u);
@@ -1072,7 +1077,7 @@ export const bodyFront = (p: Pen, o0: Outfit, opts: FrontOpts) => {
       if (o.mochila && !back) for (const sd of [-1, 1]) p.band([[tcx + sd * 0.62 * T.a, chin - 0.05 * HH], [tcx + sd * 0.7 * T.a, torsoBot - 0.15 * HH]], o.mochila, 4.5 * u, 1.4 * u);
       if (o.hoodie || o.punho) p.band([[tcx - 1.3 * T.a, torsoBot - 0.035 * HH], [tcx + 1.3 * T.a, torsoBot - 0.035 * HH]], shade(o.jacket, 0.8), 0.07 * HH, 0.8 * u); // barra canelada
       if (hd) for (const sd of [-1, 1]) p.stroke(curve([tcx + sd * 0.78 * T.a, chin + 0.05 * HH], [tcx + sd * 0.86 * T.a, chin + 0.5 * HH], [tcx + sd * 0.8 * T.a, torsoBot - 0.1 * HH], 8), 0.6 * u, shade(o.jacket, 0.6)); // costura
-      for (let i = 0; i < (o.hoodie || o.aberta || o.colete ? 0 : o.gola ? 3 : 4); i++) {
+      for (let i = 0; i < (back || o.hoodie || o.aberta || o.colete ? 0 : o.gola ? 3 : 4); i++) {
         const y = chin + 0.12 * HH + i * 0.2 * HH;
         if (o.sash && Math.abs(y - (torsoBot - 0.32 * HH)) < 0.08 * HH) continue;
         p.dot(tcx + 2 * u * facing, y, 2.2 * u + 0.8 * u, INK); p.dot(tcx + 2 * u * facing, y, 2.2 * u, o.buttons ?? shade(o.jacket, 0.7));
@@ -1100,7 +1105,7 @@ export const bodyFront = (p: Pen, o0: Outfit, opts: FrontOpts) => {
       });
       p.inkRing(sp2, ow * 0.9, thick);
     }
-    if (o.gola) { // gola por cima do tronco
+    if (o.gola && !(back && o.golaForma && o.golaForma !== "redonda")) { // gola por cima do tronco (de costas só a redonda)
       const fm = o.golaForma ?? "redonda";
       if (fm === "camisa") for (const sd of [-1, 1]) p.poly([[tcx, chin + 0.1 * HH], [tcx + sd * 0.42 * T.a, chin - 0.02 * HH], [tcx + sd * 0.4 * T.a, chin + 0.16 * HH]], o.gola, 2 * u);
       else if (fm === "v") p.poly([[tcx - 0.36 * T.a, chin], [tcx + 0.36 * T.a, chin], [tcx, chin + 0.22 * HH]], o.gola, 2 * u);

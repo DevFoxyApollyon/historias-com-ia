@@ -37,7 +37,7 @@ Shorts verticais (TikTok, Reels, YouTube Shorts) que **contam a história de uma
 2. Escrever o roteiro em `roteiros/<musica>.md`: 6 a 12 cenas, uma frase curta por cena, com palavras próprias.
 3. Marcar os tempos de cada cena na música (batidas/versos).
 4. Montar as cenas no template e renderizar em 1080x1920, 30 fps.
-5. Conferir quadro a quadro (`scripts/`) e entregar duas versões: com e sem música.
+5. Conferir quadro a quadro (`scripts/`) e entregar: música só a versão com música; games com e sem música.
 
 ## Três formatos
 O mesmo estilo (bonecos 2D, texto na tela, sem narração) serve para:

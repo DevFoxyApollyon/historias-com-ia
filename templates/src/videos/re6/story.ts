@@ -154,10 +154,10 @@ const CAMS: Record<Crowd, (f: number) => Cam> = {
     [T.knows, C([TOX + 1.6, 1.0, 4.4], [TOX - 0.6, 1.5, 0.6], 46), C([TOX + 1.4, 1.0, 4.0], [TOX - 0.6, 1.5, 0.6], 44)]),
   // Simmons, the president's adviser, in his office
   simmons: B("simmons",
-    [T.simmons, C([OX - 0.6, 1.3, 3.0], [OX - 0.9, 1.0, -0.5], 40), C([OX - 0.62, 1.28, 2.4], [OX - 0.9, 1.0, -0.5], 38)],
-    [T.advisor, C([OX - 2.6, 1.3, 1.6], [OX - 0.6, 1.0, -0.9], 44), C([OX - 2.4, 1.3, 1.3], [OX - 0.6, 1.0, -0.9], 42)],
+    [T.simmons, C([OX - 1.7, 1.3, 3.6], [OX - 2.1, 1.0, 0.1], 40), C([OX - 1.72, 1.28, 3.0], [OX - 2.1, 1.0, 0.1], 38)],
+    [T.advisor, C([OX - 3.4, 1.3, 2.6], [OX - 1.4, 1.0, -0.6], 44), C([OX - 3.2, 1.3, 2.3], [OX - 1.4, 1.0, -0.6], 42)],
     [T.hide, C([OX + 0.05, 1.7, -0.15], [OX + 0.05, 0.8, -1.0], 40), C([OX + 0.05, 1.45, -0.35], [OX + 0.05, 0.8, -1.0], 38)],
-    [T.price, C([OX - 0.85, 1.1, 1.3], [OX - 0.9, 1.0, -0.5], 36), C([OX - 0.85, 1.1, 1.05], [OX - 0.9, 1.0, -0.5], 34)]),
+    [T.price, C([OX - 2.05, 1.1, 1.9], [OX - 2.1, 1.0, 0.1], 36), C([OX - 2.05, 1.1, 1.65], [OX - 2.1, 1.0, 0.1], 34)]),
   // across a whole infected city
   cross: B("cross",
     [T.cross, C([TOX + 0.3, 3.4, 10], [TOX, 1.0, -8], 48), C([TOX + 0.3, 3.0, 9], [TOX, 1.0, -8], 46)],
@@ -262,7 +262,7 @@ export const DOF: Dof[] = [
   { f: S(T.monster), cInf: 4, focus: () => [HX - 1.4, 1.35, 0.6] },
   { f: S(T.choice), cInf: 3, focus: () => [HX + 0.6, 1.3, 1.4] },
   { f: S(T.beside), cInf: 2, focus: () => [TOX - 0.5, 1.4, 0.8] },
-  { f: S(T.simmons), cInf: 3, focus: () => [OX - 0.9, 1.0, -0.5] },
+  { f: S(T.simmons), cInf: 3, focus: () => [OX - 2.1, 1.0, 0.1] },
   { f: S(T.cross), cInf: 0 },
   { f: S(T.chris), cInf: 2, focus: () => [CNX - 0.4, 1.4, 0] },
   { f: S(T.jake), cInf: 2, focus: () => [NVX - 0.3, 1.4, 1.4] },

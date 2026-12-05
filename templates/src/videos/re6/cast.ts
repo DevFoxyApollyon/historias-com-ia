@@ -416,7 +416,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       break;
     }
     case "simmons": {
-      if (t < T.hide || t > T.price) put(out, cam, simmons, OX - 0.9, FLOOR, -0.5, { expr: ex(t, T.simmons, "grin", "neutral", "stern", "piscadinha", "grin"),
+      if (t < T.hide || t > T.price) put(out, cam, simmons, OX - 2.1, FLOOR, 0.1, { expr: ex(t, T.simmons, "grin", "neutral", "stern", "piscadinha", "grin"),
         maos: t < T.advisor ? "bolso" : undefined, fala: t > T.price ? 0 : undefined }, t);
       const k = q(clamp01((t - T.hide - 1.0) / 2.2), 10);
       out.fx.push({ key: `file|${k}`, cw: 500, ch: 400, draw: fileDraw(k), x: OX + 0.05, y: 0.81, z: -1.0, w: 0.75, h: 0.6, flat: true, rot: 0.04 });

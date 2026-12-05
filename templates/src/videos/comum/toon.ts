@@ -938,6 +938,7 @@ export const bodyFront = (p: Pen, o0: Outfit, opts: FrontOpts) => {
       arms.push({ pts: [S, [tcx + 1.05 * T.a + 4 * u, S[1] + 0.45 * HH], [tcx + 0.45 * T.a, S[1] + 0.36 * HH]], front: true });
     } else if (prop === "pistol") {
       const sd = facing || 1, S = sh(sd), aim = facing !== 0;
+      if (sd < 0) arms[0] = { pts: hang(1, sw), front: false }; // a pistola vai na mão esquerda: a outra mão fica solta à direita (nunca duas no mesmo lado)
       arms.push({ pts: [S, [tcx + sd * (1.2 * T.a + (aim ? 18 : 8) * u), S[1] + (aim ? 0.12 : 0.36) * HH], [tcx + sd * (1.3 * T.a + (aim ? 40 : 18) * u), chin + (aim ? 0.2 : 0.62) * HH]], front: true });
     } else if (prop === "phone" || prop === "launcher" || (Array.isArray(prop) && prop[0] === "sign")) {
       // both hands in front of the chest (phone) or holding a sheet up (sign)
@@ -1145,7 +1146,6 @@ export const bodyFront = (p: Pen, o0: Outfit, opts: FrontOpts) => {
     const R = (dx: number, dy: number): P2 => [X(dx * Math.cos(rot) - dy * Math.sin(rot) * sd), Y(dx * Math.sin(rot) * 1 + dy * Math.cos(rot))];
     p.poly([R(-6, -10), R(tip, -10), R(tip, -2), R(4, -2), R(2, 12), R(-7, 12), R(-6, -2)], "#2a2c34", 3.4 * u);
     p.poly([R(-4, -8), R(tip - 3, -8), R(tip - 3, -6), R(-4, -6)], "#5a5e6a", 0);
-    p.ell(hx, hy, 6.5 * u, 6.5 * u, o.luvas ?? skin, 2.4 * u);
   }
   if (prop === "launcher") {
     p.band([[tcx - 1.9 * T.a, chin + 0.47 * HH], [tcx + 1.9 * T.a, chin + 0.33 * HH]], "#4a5a3c", 15 * u, 2.6 * u, "butt");

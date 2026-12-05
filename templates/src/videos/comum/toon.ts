@@ -710,11 +710,16 @@ const neckWear = (p: Pen, o: Outfit, tcx: number, Ta: number, chin: number, HH: 
   }
   if (o.headphones) {
     const c = o.headphones, y = chin + 0.04 * HH;
-    if (!back) p.arc(tcx, y - 0.02 * HH, 0.6 * Ta, 0.13 * HH, 10, 170, 5.5 * u, shade(c, 0.7));
-    for (const sd of [-1, 1]) {
-      const x = tcx + sd * 0.64 * Ta;
-      p.ell(x, y, 11 * u, 14 * u, c, 2.6 * u);
-      p.ell(x - sd * 2 * u, y, 5.5 * u, 8 * u, shade(c, 0.55), 0);
+    if (back) { // de costas: só o arco passando atrás da nuca; as conchas ficam na frente, aparece só a beirada nos lados
+      p.arc(tcx, y - 0.04 * HH, 0.6 * Ta, 0.09 * HH, 190, 350, 5.5 * u, shade(c, 0.7));
+      for (const sd of [-1, 1]) p.ell(tcx + sd * 0.74 * Ta, y + 0.01 * HH, 4 * u, 10 * u, shade(c, 0.8), 2 * u);
+    } else {
+      p.arc(tcx, y - 0.02 * HH, 0.6 * Ta, 0.13 * HH, 10, 170, 5.5 * u, shade(c, 0.7));
+      for (const sd of [-1, 1]) {
+        const x = tcx + sd * 0.64 * Ta;
+        p.ell(x, y, 11 * u, 14 * u, c, 2.6 * u);
+        p.ell(x - sd * 2 * u, y, 5.5 * u, 8 * u, shade(c, 0.55), 0);
+      }
     }
   }
 };

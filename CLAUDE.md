@@ -146,7 +146,89 @@ Confira tudo na folha `Elenco` (dentro de `templates/`: `npx remotion still src/
     olho). Nunca brilho solto em cima do rosto (fica fora do olho).
 30. **Vilão com cara de vilão:** `vilao: true` no Outfit = sem bochecha rosada, pálpebra pesada, sobrancelha em V, olheira e
     sorriso de canto (o sorriso fofo vira sorriso de lado). Todo vilão usa; os heróis seguem fofos.
+31. **Colisão: nunca atravessar nada.** Os bonecos nunca entram, atravessam nem somem dentro de muro, parede, banco,
+    caixa, balcão, carro, poste ou outro objeto do cenário, nem um dentro do outro (o cartão de um não corta o do outro).
+    Antes de animar quem anda, confira o caminho inteiro (`onde(t)` do começo ao fim da cena) contra a geometria do
+    cenário (`box`/`banco`/`poste` em `kitcenarios.ts`/`kitcidade.ts`) e deixe ~0,4 m de folga de cada objeto e entre os dois.
+    Quem vai embora sai pela calçada/caminho livre ou pela lateral da tela, nunca para dentro de uma parede. Andando lado a
+    lado, ~0,55 m entre eles. Confira em quadros do começo, meio e fim de cada cena com movimento.
+32. **De costas = indo embora devagar, com a câmera recuando.** Boneco de costas (`back: true`) só andando para longe da câmera,
+    aos poucos (ficando menor), nunca parado de costas nem andando de lado. A câmera acompanha recuando devagar
+    (`empurra(cam, t / d, -0.12)`), sem corte. De costas o corpo inteiro vira: sem estampa, bolso, cordões nem botões; capuz
+    caído nas costas; o fone mostra só o arco atrás da nuca e a beirada das conchas nos lados (as conchas ficam na frente).
 O roteiro (`roteiros/MODELO.md`) tem o bloco **Plano visual** e as colunas de plano e transição para isso.
+
+## Regras de animação (lista do usuário, 05/12/2026) — 50 regras
+Valem para todo vídeo, junto com o kit acima. Antes de entregar, confira cada cena contra esta lista.
+
+### A. Tipos de animação que o kit precisa cobrir
+1. Animações com armas.
+2. Animações com objetos nas mãos.
+3. Interação com portas e móveis.
+4. Movimentos em escadas.
+5. Animações de natação.
+6. Movimentos em diferentes terrenos.
+7. Animações cinematográficas.
+
+### B. Toda animação (cada movimento)
+8. Posição inicial identificável.
+9. Movimento contínuo.
+10. Posição final identificável.
+11. Duração definida.
+12. Compatibilidade com outros movimentos (um emenda no outro sem salto).
+13. Ausência de deformações.
+14. Sincronização com o deslocamento real do personagem (o passo acompanha o quanto ele anda; pé não escorrega).
+
+### C. Personagem 2D dentro do mundo 3D
+15. **Profundidade:** o personagem respeita o eixo Z do mundo.
+16. **Colisão:** o corpo interage com os objetos 3D (regra 31).
+17. **Gravidade:** acompanha a física do cenário (no chão, cai quando pula, nada fica no ar).
+18. **Sombra:** acompanha a posição dos pés (`sombraContato`).
+19. **Iluminação:** combina com o ambiente (`LUZ_CENARIO`).
+20. **Câmera:** preserva a leitura visual do personagem.
+21. **Escala:** coerente com os objetos (porta, banco, carro).
+22. **Oclusão:** objetos podem passar na frente do personagem.
+23. **Orientação pelo movimento (regra especial):** nunca deixar o personagem sempre virado para a câmera sem considerar
+    para onde ele anda. A vista certa é escolhida pela direção do movimento em relação à câmera: frente, costas, lateral
+    esquerda, lateral direita e diagonais. Hoje o kit tem frente/3-4 (`facing`), costas (`back`, regra 32) e perfil
+    (`bodySide`); diagonais de costas ainda não existem: até existirem, evite o movimento que pediria essa vista.
+
+### D. Personagem
+24. Manter o mesmo design durante toda a animação.
+25. Não alterar rosto, cabelo, roupas ou proporções.
+26. Preservar o estilo de desenho.
+27. Manter a espessura dos contornos.
+28. Evitar deformações involuntárias.
+
+### E. Cenário 3D
+29. O cenário mantém sua geometria.
+30. Objetos não desaparecem nem mudam de posição sem motivo.
+31. Iluminação coerente com o ambiente.
+32. Perspectiva e profundidade consistentes.
+33. Sombras compatíveis com a posição do personagem.
+
+### F. Movimentação
+34. Movimentos naturais e contínuos.
+35. Pés tocam corretamente o chão.
+36. O personagem nunca flutua.
+37. Respeitar aceleração e desaceleração (começa e para devagar: `chaves`, `assenta`).
+38. Sem teletransporte entre quadros.
+39. Manter proporções durante os movimentos.
+
+### G. Integração 2D + 3D
+40. O personagem respeita a perspectiva do cenário.
+41. Fica na frente ou atrás dos objetos corretamente.
+42. Sombras acompanham seus movimentos.
+43. Respeita a escala dos objetos.
+44. A câmera considera o personagem e o cenário.
+
+### H. Regras para a IA
+45. Não redesenhar o personagem a cada quadro.
+46. Não modificar roupas ou acessórios.
+47. Não alterar o cenário sem pedido do usuário.
+48. Não criar membros extras.
+49. Não mudar a direção do movimento aleatoriamente.
+50. Manter continuidade entre os quadros.
 
 ## Personagens: dois tipos de história
 Cada roteiro diz no topo se é **música** (`roteiros/musica/`) ou **games** (`roteiros/games/`).

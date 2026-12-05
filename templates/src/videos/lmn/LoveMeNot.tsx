@@ -75,10 +75,10 @@ const CENAS: Cena[] = [
     a: T(12.98), nome: L("posteBanco"), trans: "pincel", cor: "#1a1a2a", canto: "topoEsq",
     elenco: [
       { o: GAROTO, f: (t) => ({ ...vivo(3, t), mode: t > 0.9 ? "anda" : "stand", back: t > 0.9, phase: fasePasso(t, 1.5, 8, 0), maos: t <= 0.9 ? "acenar" : undefined, expr: "smile_closed", jeito: "largado" }),
-        onde: (t, l) => em(l.poste, 1.4 + Math.max(0, t - 0.9) * 0.9, 0.6 - Math.min(Math.max(0, t - 0.9) * 0.3, 0.6)) }, // vai pela calçada para a direita, na frente do banco (nunca entra no muro)
-      { o: GAROTA, f: (t) => ({ ...vivo(5, t), expr: ex(t, [[0, "linha"], [1.6, "olhaBaixo"], [2.4, "sad"]]), maos: t > 2.4 ? "peito" : undefined, encolher: chaves(t, [[0, 0], [2.4, 0.35]]) }), onde: (_, l) => em(l.poste, 0.5, 1.6) },
+        onde: (t, l) => em(l.poste, 2.0 + Math.max(0, t - 0.9) * 0.22, 0.6 - Math.max(0, t - 0.9) * 0.35) }, // vai se afastando aos poucos pela calçada à direita do banco (x ≥ banco + 0,4 m); nunca chega no muro
+      { o: GAROTA, f: (t) => ({ ...vivo(5, t), expr: ex(t, [[0, "linha"], [1.6, "olhaBaixo"], [2.4, "sad"]]), maos: t > 2.4 ? "peito" : undefined, encolher: chaves(t, [[0, 0], [2.4, 0.35]]) }), onde: (_, l) => em(l.poste, 0.9, 1.6) },
     ],
-    cam: (t, d, l) => empurra({ pos: [l.poste[0] + 0.5, 1.15, l.poste[2] + 4.6], look: [l.poste[0] + 1.0, 0.8, l.poste[2] - 0.2], fov: 46 }, t / d, 0.12),
+    cam: (t, d, l) => empurra({ pos: [l.poste[0] + 1.2, 1.15, l.poste[2] + 4.8], look: [l.poste[0] + 1.5, 0.8, l.poste[2] - 0.2], fov: 48 }, t / d, -0.15), // câmera recua devagar enquanto ele vai embora
   },
   { // 5. quarto, chuva na janela: visto pela porta (quadro dentro do quadro); o celular sem mensagem em close
     a: T(17.92), nome: L("quarto"), trans: "folha", close: "celular", canto: "topoDir",

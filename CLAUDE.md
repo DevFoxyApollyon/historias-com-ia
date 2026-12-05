@@ -292,6 +292,14 @@ Cada roteiro diz no topo se é **música** (`roteiros/musica/`) ou **games** (`r
 - Vídeos de referência e vídeos do usuário não vão para o git (`*.mp4` está no `.gitignore`).
 
 ## Forma da narração (referência: shorts animados de casal com música)
+**Ordem obrigatória de todo vídeo de música (usuário, 05/12/2026):**
+1. **A história que a música canta:** a narração conta, com os personagens, o que a letra está contando.
+2. **O refrão toca sozinho por um tempo** (~4 a 8 s): a narração para, a música sobe (~0 dB) e os bonecos encenam o refrão.
+3. **Um fato real da música**, numa frase só (ano, artista, como foi feita, recorde), ligado ao personagem.
+4. **Fim da história:** a narração fecha o que a letra conta, com o final em eco.
+5. **A música fecha o vídeo:** depois da última frase, a música sobe e toca sozinha até o fim (~3 a 5 s), sem narração.
+No áudio: a narração é cortada nos pontos 2 e 5 (`SPLIT`/`PAUSE` como no `LoveMeNot.tsx`), e o volume da música
+(~-16 dB sob a voz) sobe nesses buracos. O roteiro marca na tabela de cenas onde entra o refrão e onde a música fecha.
 Respeitando as regras de conteúdo acima, a narração segue este ritmo:
 1. **Gancho de mistério nos 3 primeiros segundos**, com um objeto concreto e sem contexto
    (ex.: "Duas da manhã, ela mandou só uma localização. Sem nenhuma mensagem.").

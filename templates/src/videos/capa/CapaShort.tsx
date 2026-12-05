@@ -25,13 +25,13 @@ export const CapaShort: React.FC<CapaShortProps> = ({ fundo, jogo, titulo, detal
     <Img src={staticFile(fundo)} style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: `${foco}% 50%` }} />
     <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(0,0,0,0) 45%, rgba(0,0,0,0.75) 100%)" }} />
     {legenda ? (
-      <div style={{ position: "absolute", left: 70, right: 70, top: 1000, color: "#fff", fontSize: 52, fontWeight: 900,
+      <div style={{ position: "absolute", left: 70, right: 70, bottom: 1920 - 890, color: "#fff", fontSize: 54, lineHeight: 1.15, fontWeight: 900,
         fontFamily: "Inter, 'Segoe UI', Arial, sans-serif", textShadow: "0 3px 0 #000, 0 0 14px rgba(0,0,0,0.9)" }}>{legenda}</div>
     ) : null}
     {/* o banner começa 48 quadros antes: aqui ele já entrou e não sai */}
     <Sequence from={-48} layout="none">
       <Banner titulo={titulo} subtitulo="" detalhe={detalhe} imagem={jogo} tipo="games" capitulo={capitulo}
-        progresso={progresso} duracao={100000} topo={1100} />
+        progresso={progresso} duracao={100000} topo={1140} />
     </Sequence>
   </AbsoluteFill>
 );

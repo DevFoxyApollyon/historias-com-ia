@@ -218,7 +218,7 @@ Respeitando as regras de conteúdo acima, a narração segue este ritmo:
 - **Música:** `out/<nome>/capa.png`: Still `Capa` (`templates/src/videos/capa/Capa.tsx`) com o `estilo` escolhido.
 - **Games (capa do Short do YouTube/TikTok, usuário 05/12/2026):** Still `CapaShort` (`templates/src/videos/capa/CapaShort.tsx`):
   quadro do nosso vídeo em tela cheia, uma legenda curta (o gancho) e o card "JOGANDO AGORA" do banner parado embaixo
-  (top 1100), com a capa original do jogo (`jogo.jpg`) no quadrado. Props em `public/<nome>/capa_short.json`
+  (top 1140, legenda acima das cabeças), com a capa original do jogo (`jogo.jpg`) no quadrado. Props em `public/<nome>/capa_short.json`
   (`fundo`, `jogo`, `titulo`, `detalhe`, `legenda`, `capitulo`, `progresso`, `foco`).
   Render: `npx remotion still src/index.ts CapaShort ../out/<nome>/capa.png --props=public/<nome>/capa_short.json`.
 - **Games (antigo, só se pedirem):** estilo tela de título do jogo: Still `CapaGame` (`templates/src/videos/capa/CapaGame.tsx`): arte em tela cheia,

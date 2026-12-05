@@ -15,6 +15,7 @@ export type BannerProps = {
   tipo?: "musica" | "games"; // música: card branco no topo; games: card escuro "JOGANDO AGORA" embaixo
   capitulo?: number; // games: "CAPÍTULO N" no rodapé do card
   progresso?: number; // games: 0..1, quanto da barra laranja fica acesa
+  topo?: number; // games: y do card (930 no vídeo, acima da legenda; a capa do Short usa mais embaixo)
 };
 
 const LARANJA = "#ff8a1f";
@@ -69,7 +70,7 @@ const BannerMusica: React.FC<BannerProps> = ({ titulo, subtitulo, detalhe, image
 // Games: card escuro arredondado na parte de baixo (acima da legenda, que fica em y=1430).
 // Esquerda: quadro do próprio vídeo (nunca capa oficial). Direita: "JOGANDO AGORA", título, "A HISTÓRIA", plataforma.
 // Rodapé: barra laranja em segmentos, "CAPÍTULO N" e "PRESS START". Embaixo do card: cruz direcional e botões A/B.
-const BannerGame: React.FC<BannerProps> = ({ titulo, detalhe, imagem, cor = "#222", duracao = 120, capitulo = 1, progresso = 0.35 }) => {
+const BannerGame: React.FC<BannerProps> = ({ titulo, detalhe, imagem, cor = "#222", duracao = 120, capitulo = 1, progresso = 0.35, topo = 930 }) => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
   const entra = spring({ frame: f, fps, config: { damping: 16, stiffness: 140 } });
@@ -87,7 +88,7 @@ const BannerGame: React.FC<BannerProps> = ({ titulo, detalhe, imagem, cor = "#22
   );
   return (
     <AbsoluteFill style={{ pointerEvents: "none", fontFamily: fonte }}>
-      <div style={{ position: "absolute", left: 56, right: 56, top: 930, transform: `translateY(${y}px)`, opacity: op }}>
+      <div style={{ position: "absolute", left: 56, right: 56, top: topo, transform: `translateY(${y}px)`, opacity: op }}>
         <div style={{ background: "rgba(14,14,20,0.985)", borderRadius: 36, padding: "30px 32px 26px",
           boxShadow: "0 20px 60px rgba(0,0,0,0.55)", border: "2px solid rgba(255,255,255,0.08)" }}>
           <div style={{ display: "flex", gap: 30, alignItems: "center" }}>

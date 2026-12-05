@@ -2,6 +2,7 @@ import React from "react";
 import { Composition, Still } from "remotion";
 import { Capa, CapaVariantes, capaPadrao } from "./videos/capa/Capa";
 import { CapaGame, capaGamePadrao } from "./videos/capa/CapaGame";
+import { CapaShort, capaShortPadrao } from "./videos/capa/CapaShort";
 import { BannerDemo } from "./videos/comum/Banner";
 import { Elenco } from "./videos/comum/Elenco";
 import { Cenarios, NOMES } from "./videos/comum/Cenarios";
@@ -66,5 +67,6 @@ export const Root: React.FC = () => (
     <Still id="Capa" component={Capa} width={1080} height={1920} defaultProps={capaPadrao} />
     <Composition id="CapaVariantes" component={CapaVariantes} durationInFrames={9} fps={30} width={1080} height={1920} defaultProps={capaPadrao} />
     <Still id="CapaGame" component={CapaGame} width={1080} height={1920} defaultProps={capaGamePadrao} />
+    <Still id="CapaShort" component={CapaShort} width={1080} height={1920} defaultProps={capaShortPadrao} />
   </>
 );

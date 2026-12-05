@@ -216,7 +216,12 @@ Respeitando as regras de conteúdo acima, a narração segue este ritmo:
   `node scripts/proxima-capa.mjs` (em `templates/`): ele lê `public/*/capa.json` e sugere um estilo que não saiu nas 3
   últimas. Grave o `estilo` no `capa.json`. Conferir todos: composição `CapaVariantes` (`--frame=0..7`).
 - **Música:** `out/<nome>/capa.png`: Still `Capa` (`templates/src/videos/capa/Capa.tsx`) com o `estilo` escolhido.
-- **Games:** estilo tela de título do jogo: Still `CapaGame` (`templates/src/videos/capa/CapaGame.tsx`): arte em tela cheia,
+- **Games (capa do Short do YouTube/TikTok, usuário 05/12/2026):** Still `CapaShort` (`templates/src/videos/capa/CapaShort.tsx`):
+  quadro do nosso vídeo em tela cheia, uma legenda curta (o gancho) e o card "JOGANDO AGORA" do banner parado embaixo
+  (top 1100), com a capa original do jogo (`jogo.jpg`) no quadrado. Props em `public/<nome>/capa_short.json`
+  (`fundo`, `jogo`, `titulo`, `detalhe`, `legenda`, `capitulo`, `progresso`, `foco`).
+  Render: `npx remotion still src/index.ts CapaShort ../out/<nome>/capa.png --props=public/<nome>/capa_short.json`.
+- **Games (antigo, só se pedirem):** estilo tela de título do jogo: Still `CapaGame` (`templates/src/videos/capa/CapaGame.tsx`): arte em tela cheia,
   nome do jogo grande, "A HISTÓRIA", "PRESS START" e selo plataforma · ano. Props: `imagem`, `titulo`, `subtitulo?`, `plataforma`, `ano`, `cor`, `foco`.
   Render: `npx remotion still src/index.ts CapaGame ../out/<nome>/capa.png --props=public/<nome>/capa.json`.
 - Para tirar a arte sem legenda, renderize um quadro do vídeo com `--props='{"semTexto":true}'`.

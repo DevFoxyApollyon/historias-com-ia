@@ -196,7 +196,12 @@ Respeitando as regras de conteúdo acima, a narração segue este ritmo:
 - **Banner no vídeo:** `<Banner>` (`templates/src/videos/comum/Banner.tsx`) desce no topo quando a música (ou o jogo) entra na história,
   dentro de um `<Sequence>` de ~4 s. Música: faixa, artista, "Álbum (ano)". Games: jogo, estúdio, "plataforma (ano)".
   Quadradinho = quadro do próprio vídeo (nada de capa de álbum nem logo). Ver o visual: composição `BannerDemo`.
-  Games usam `tipo="games"` (ícone de controle no lugar da nota musical).
+  Música: card branco que desce no topo.
+  Games (`tipo="games"`, estilo do usuário de 05/12/2026): card escuro arredondado embaixo (top 930, acima da legenda em 1430).
+  Tem quadro do vídeo com borda laranja, "🎮 JOGANDO AGORA", título grande branco, "A HISTÓRIA" laranja e pílula
+  "plataforma · ano" (`detalhe`). Embaixo do card: barra laranja em segmentos (`progresso` 0..1), "CAPÍTULO N" (`capitulo`)
+  e "▶ PRESS START" piscando. Fora do card: cruz direcional e botões B/A com aro laranja.
+  Nunca a caixa oficial do jogo no quadrado: só quadro do nosso vídeo.
 - **Capa:** `out/<nome>/capa.png` (seção abaixo). Vídeo sem banner ou sem capa não está entregue.
 
 ## Capa (thumbnail)

@@ -196,7 +196,7 @@ Respeitando as regras de conteúdo acima, a narração segue este ritmo:
 ## Banner e capa: obrigatórios em TODO vídeo
 - **Banner no vídeo:** `<Banner>` (`templates/src/videos/comum/Banner.tsx`) desce no topo quando a música (ou o jogo) entra na história,
   dentro de um `<Sequence>` de ~4 s. Música: faixa, artista, "Álbum (ano)". Games: jogo, estúdio, "plataforma (ano)".
-  Quadradinho = quadro do próprio vídeo (nada de capa de álbum nem logo). Ver o visual: composição `BannerDemo`.
+  Música: quadradinho = quadro do próprio vídeo (nada de capa de álbum nem logo). Ver o visual: composição `BannerDemo`.
   Música: card branco que desce no topo.
   Games (`tipo="games"`, estilo do usuário de 05/12/2026): card escuro arredondado embaixo (top 930, acima da legenda em 1430).
   Tem capa do jogo em pé (180x250), "🎮 JOGANDO AGORA", título grande branco MAIÚSCULO, "A HISTÓRIA" laranja e pílula
@@ -204,6 +204,10 @@ Respeitando as regras de conteúdo acima, a narração segue este ritmo:
   e "▶ PRESS START" piscando. Fora do card: cruz direcional e botões B/A com aro laranja.
   Quadrado do banner de games = foto da capa original do jogo (pedido do usuário, 05/12/2026), em
   `templates/public/<nome>/jogo.jpg` (fora do git). É o único lugar com arte oficial; desenho e capa do vídeo seguem nossos.
+  **Sempre** buscar essa capa em todo vídeo de games (usuário, 05/12/2026): é a imagem do quadro de informações da página
+  do jogo na Wikipédia em inglês. Listar com
+  `api.php?action=query&titles=<Jogo>&prop=images` (arquivo "... box artwork"/"cover"), pegar a URL com
+  `prop=imageinfo&iiprop=url|size`, baixar com curl e converter para `jogo.jpg` com o ffmpeg do Remotion.
 - **Capa:** `out/<nome>/capa.png` (seção abaixo). Vídeo sem banner ou sem capa não está entregue.
 
 ## Capa (thumbnail)

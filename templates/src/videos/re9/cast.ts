@@ -422,9 +422,9 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       break;
     }
     case "hospital": {
-      put(out, cam, grace, CX + 0.35, FLOOR, -2.8, { expr: ex(t, T.hosp, "worried", "smile_closed", "worried"), reach: -1 }, t);
+      put(out, cam, grace, CX + 0.5, FLOOR, -2.8, { expr: ex(t, T.hosp, "worried", "smile_closed", "worried"), reach: -1 }, t);
       put(out, cam, emily, CX - 0.3, FLOOR, -2.8, { expr: ex(t, T.hosp, "linha", "smile_closed", "linha"), reach: 1 }, t);
-      put(out, cam, leonS, CX + 1.0, FLOOR, -3.6, { expr: ex(t, T.hosp, "stern", "pained"), prop: "pistol" }, t);
+      put(out, cam, leonS, CX - 1.0, FLOOR, -3.4, { expr: ex(t, T.hosp, "stern", "pained"), prop: "pistol" }, t); // left: the gurneys fill x +0.9..+1.5
       break;
     }
     case "girl": {

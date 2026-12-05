@@ -156,6 +156,18 @@ Confira tudo na folha `Elenco` (dentro de `templates/`: `npx remotion still src/
     aos poucos (ficando menor), nunca parado de costas nem andando de lado. A câmera acompanha recuando devagar
     (`empurra(cam, t / d, -0.12)`), sem corte. De costas o corpo inteiro vira: sem estampa, bolso, cordões nem botões; capuz
     caído nas costas; o fone mostra só o arco atrás da nuca e a beirada das conchas nos lados (as conchas ficam na frente).
+33. **Close sem cortar a cabeça (bug do RE9, usuário 05/12/2026).** No close/rosto a cabeça inteira cabe no quadro, com
+    folga entre o topo do cabelo e a etiqueta amarela; a etiqueta nunca fica em cima do cabelo nem do rosto. Boneco fofo
+    adulto: rosto em y ≈ 1,0 e topo da cabeça ≈ 1,3 (× escala); criança (`build: "kid"`): câmera a ≥ 2,8 m, y 0,9, olhando y 0,8,
+    fov ≥ 40. Nunca câmera a menos de ~1,3 m de um adulto ou ~2,5 m de uma criança.
+34. **Boneco nunca dentro de móvel do cenário (bug do RE9: Leon dentro da maca).** Antes de pôr alguém, leia no `world.ts`
+    as caixas daquele set (macas, balcões, mesas: `B(x0, y0, z0, x1, y1, z1)`) e deixe o boneco ≥ 0,4 m fora delas
+    (meia largura do cartão ≈ 0,3 m × escala). Se não cabe, mude o boneco de lado, nunca deixe a caixa cortar o corpo.
+35. **De mãos dadas sem braço por cima do outro (bug do RE9: braço da Grace na Emily).** Com `reach`, a distância em x entre os
+    dois é ≥ 0,8 m (adulto + criança ou adulto + adulto fofo); as mãos se encontram no meio e o braço não cruza o corpo do outro.
+    Quem fica atrás do par não fica escondido atrás de um deles: ponha de lado, com ≥ 0,6 m de folga.
+36. **Conferir em still antes do render:** todo close, toda cena com móvel perto de boneco e toda cena com `reach` ganha um
+    still; procurar cabeça cortada, etiqueta no rosto, boneco cortado por objeto e braço atravessando outro boneco.
 O roteiro (`roteiros/MODELO.md`) tem o bloco **Plano visual** e as colunas de plano e transição para isso.
 
 ## Regras de animação (lista do usuário, 05/12/2026) — 55 regras (cada linha do usuário = uma regra)

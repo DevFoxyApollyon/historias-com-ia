@@ -151,7 +151,7 @@ const CAMS: Record<Crowd, (f: number) => Cam> = {
   // the hospital: Grace, Leon and Emily
   hospital: B("hospital",
     [T.hosp, C([CX + 0.2, 1.4, 2.6], [CX, 1.0, -3], 48), C([CX + 0.2, 1.4, 2.2], [CX, 1.0, -3], 46)],
-    [T.emily, C([CX - 0.2, 0.85, -0.9], [CX - 0.35, 0.72, -2.8], 38), C([CX - 0.2, 0.85, -1.05], [CX - 0.35, 0.72, -2.8], 36)]),
+    [T.emily, C([CX - 0.2, 0.9, 0.0], [CX - 0.3, 0.8, -2.8], 42), C([CX - 0.2, 0.9, -0.15], [CX - 0.3, 0.8, -2.8], 40)]),
   // the giant girl in the corridor; the sun burns her
   girl: B("girl",
     [T.girl, C([CX + 0.3, 0.4, 0.8], [CX - 0.3, 2.0, -6.5], 56), C([CX + 0.3, 0.4, 0.5], [CX - 0.3, 2.1, -6.5], 54)],

@@ -59,7 +59,7 @@ export const Root: React.FC = () => (
     <Composition id="BannerDemo" component={BannerDemo} durationInFrames={120} fps={30} width={1080} height={1920} />
     <Composition id="Cenarios" component={Cenarios} durationInFrames={NOMES.length + 1} fps={30} width={1080} height={1920} />
     <Composition id="Vivo" component={Vivo} durationInFrames={VIVO_QUADROS} fps={30} width={1080} height={1920} />
-    <Composition id="Elenco" component={Elenco} durationInFrames={5} fps={30} width={1080} height={1920} />
+    <Composition id="Elenco" component={Elenco} durationInFrames={4} fps={30} width={1080} height={1920} />
     <Still id="Capa" component={Capa} width={1080} height={1920} defaultProps={capaPadrao} />
     <Composition id="CapaVariantes" component={CapaVariantes} durationInFrames={9} fps={30} width={1080} height={1920} defaultProps={capaPadrao} />
     <Still id="CapaGame" component={CapaGame} width={1080} height={1920} defaultProps={capaGamePadrao} />

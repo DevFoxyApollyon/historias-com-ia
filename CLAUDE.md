@@ -38,7 +38,7 @@
 O usuário testou o corpo anime natural e o estilo HQ e achou "bugado"/diferente das referências: o padrão é o redondo.
 - Cabeça grande, tronco curto e largo, perna curta: `build: "chibi"` (automático com `fofo: true`); olhos ovais,
   bochecha rosada, cabelo em tufos com franja, textura de lápis leve, `Acabamento` por cima do 3D.
-- `build: "natural"` / `"hq"` (`comum/anime.ts`) existem só como experimento; não usar em vídeo sem o usuário pedir.
+- Os testes natural/HQ foram apagados a pedido do usuário: não criar nem mostrar de novo.
 - **Sem sentar** em nenhum estilo (o usuário pediu para tirar): em pé ou andando; banco/cadeira = em pé na frente.
 - Fundos **pintados**: céu de pincelada (`ceuTex`), copas de folhas em cartões cruzados (`arvore`), chão com risquinhos e
   folhas (`chaoTex`), partículas `folhas`/`vagalumes`. Luz quente de contra-luz sempre que der.

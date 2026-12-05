@@ -162,30 +162,4 @@ const Novos: React.FC = () => (
   </AbsoluteFill>
 );
 
-const NAT = (o: Outfit): Outfit => ({ ...o, build: "hq" });
-const Natural: React.FC = () => (
-  <AbsoluteFill style={{ background: "linear-gradient(180deg,#26303f,#2a2234)" }}>
-    <T big>Teste: redondo (padrão) x estilo HQ</T>
-    <Row>
-      <Boneco o={GAROTO} f={{ expr: "smile_closed", idle: 1 }} w={200} rotulo="fofo" />
-      <Boneco o={GAROTA} f={{ expr: "feliz", idle: 2 }} w={200} rotulo="fofo" />
-      <Boneco o={NAT(GAROTO)} f={{ expr: "neutral", idle: 1 }} w={300} rotulo="HQ" />
-      <Boneco o={NAT(GAROTA)} f={{ expr: "smile", idle: 2, look: -0.5 }} w={300} rotulo="HQ" />
-    </Row>
-    <T>Natural: andar e mãos</T>
-    <Row>
-      <Boneco o={NAT(GAROTO)} f={{ mode: "anda", phase: 0.2, expr: "linha", maos: "bolso" }} w={230} rotulo="anda" />
-      <Boneco o={NAT(GAROTA)} f={{ mode: "anda", phase: 0.7, expr: "smile_closed", vento: 0.5 }} w={230} rotulo="anda + vento" />
-      <Boneco o={NAT(GAROTO)} f={{ expr: "pensativo", maos: "cruzados" }} w={230} rotulo="cruzados" />
-      <Boneco o={NAT(GAROTA)} f={{ expr: "envergonhado", maos: "segurar" }} w={230} rotulo="segurar" />
-    </Row>
-    <Row>
-      <Boneco o={NAT(EXTRAS.colegial)} f={{ expr: "assustado" }} w={230} rotulo="colegial" />
-      <Boneco o={NAT(ARQUETIPOS.encapuzado)} f={{ expr: "determined" }} w={230} rotulo="encapuzado" />
-      <Boneco o={NAT(ARQUETIPOS.sobreviventeGarota)} f={{ expr: "linha" }} w={230} rotulo="sobrevivente" />
-      <Boneco o={NAT(EXTRAS.casacoVermelho)} f={{ expr: "piscadinha" }} w={230} rotulo="casaco" />
-    </Row>
-  </AbsoluteFill>
-);
-
-export const Elenco: React.FC = () => { const f = useCurrentFrame(); return f === 0 ? <Musica /> : f === 1 ? <Games /> : f === 2 ? <Poses /> : f === 3 ? <Novos /> : <Natural />; };
+export const Elenco: React.FC = () => { const f = useCurrentFrame(); return f === 0 ? <Musica /> : f === 1 ? <Games /> : f === 2 ? <Poses /> : <Novos />; };

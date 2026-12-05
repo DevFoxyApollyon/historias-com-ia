@@ -1,4 +1,3 @@
-import { corpoAnime } from "./anime";
 // Base compartilhada do elenco (copie para src/videos/<nome>/toon.ts). Novidades sobre tekit/toon.ts:
 // expressões com blush / suor / lágrima / raiva / brilho, cabelo "long", moletom com capuz + fone no pescoço,
 // poses do casal (reach = dar a mão, hug = abraçar pelo ombro, give = entregar objeto) e o casal fixo GAROTO / GAROTA.
@@ -18,7 +17,7 @@ const SH_SKIN: C3 = [0.96, 0.86, 0.84]; // measured shadow/lit ratio on skin hea
 const SH_CLOTH: C3 = [0.64, 0.66, 0.74]; // torsos: lit side -> far side ~0.65
 const SH_FELT: C3 = [0.62, 0.62, 0.7];
 
-export type Build = "adult" | "stout" | "kid" | "chibi" | "natural" | "hq";
+export type Build = "adult" | "stout" | "kid" | "chibi";
 export type Outfit = {
   jacket: string; pants: string; boots: string; hat?: string | null; belt?: string | null; buttons?: string; rifle?: boolean;
   sash?: string; sword?: boolean; moustache?: string; skin?: string; head?: number; cap?: string; hair?: string; dress?: string;
@@ -58,8 +57,6 @@ export type Outfit = {
   saia?: string;
   /** gravata (uniforme escolar, agente) */
   gravata?: string;
-  /** build natural: corpo feminino (senão deduz pelo cabelo/saia) e cor da íris */
-  fem?: boolean; olhos?: string;
 };
 type P2 = [number, number];
 
@@ -719,9 +716,6 @@ const BUILD: Record<Build, { a: number; torso: number; legs: number; tw: number 
   kid: { a: 112, torso: 0.85, legs: 1.0, tw: 0.72 },
   /** estilo próprio: cabeça grande, tronco curto e largo (roupa larga), perna curta */
   chibi: { a: 138, torso: 0.82, legs: 0.62, tw: 1.0 },
-  /** proporção natural (anime): cabeça ~1/5.5 da altura, ombro marcado, cintura fina, perna longa, queixo afinado */
-  natural: { a: 104, torso: 1.3, legs: 1.75, tw: 0.78 },
-  hq: { a: 120, torso: 1.1, legs: 1.4, tw: 0.8 },
 };
 
 export type FrontOpts = {
@@ -791,8 +785,6 @@ const footStroke = (p: Pen, a: P2, b: P2, w: number, col: string, tenis?: string
 };
 
 export const bodyFront = (p: Pen, o0: Outfit, opts: FrontOpts) => {
-  // corpo natural/HQ só quando pedido no build; o padrão do "fofo" voltou a ser o redondo (pedido do usuário 04/12)
-  if (o0.build === "natural" || o0.build === "hq") return corpoAnime(p, o0, opts);
   const { phase = 0, expr = "neutral", mode = "march", look = 0, blink = false, prop = null, headTilt: ht0 = 0, back = false,
     light = DEF_LIGHT, facing = 0, reach, hug, give, gift = "ticket", idle, fala = 0, maos, sinal, sinalT = 1, pulo = 0, encolher = 0,
     vento = 0, molhado = false, neve = false, guardaChuva, jeito = "normal", hd = false, assento = 0.55 } = opts;
@@ -801,7 +793,7 @@ export const bodyFront = (p: Pen, o0: Outfit, opts: FrontOpts) => {
   // molhado: roupa e cabelo mais escuros
   const o: Outfit = molhado ? { ...o0, jacket: shade(o0.jacket, 0.8), pants: shade(o0.pants, 0.8), hair: o0.hair && shade(o0.hair, 0.85), dress: o0.dress && shade(o0.dress, 0.8) } : o0;
   const Bd = BUILD[o.build ?? (o.fofo ? "chibi" : "adult")], skin = o.skin ?? SKIN, two = Math.PI * 2, lid = lidOf(blink);
-  const nat = o.build === "natural";
+  const nat = false;
   const H = headBlob(seed, Bd.a, facing), W = 2 * H.a, HH = 2 * H.b, u = W / 100;
   if (nat) { H.nBot = 1.5; H.egg = -0.2; H.nTop = 2.0; } // rosto com queixo, não bola
   const tall = (1 + Bd.torso + Bd.legs) * HH, sole = 975;

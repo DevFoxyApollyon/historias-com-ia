@@ -142,6 +142,13 @@ Confira tudo na folha `Elenco` (dentro de `templates/`: `npx remotion still src/
     (monitor, soro, flores), `parqueDiversoes` (roda-gigante, barracas, `lugares.espelho` = espelho torto). `kitepocas.ts` →
     `castelo`, `vilaMedieval`, `florestaTochas`, `cidadeFutura`, `nave`, `laboratorio`. Todos já estão em `TODOS_CENARIOS`.
     Roupa de época: `roupaDeEpoca(GAROTO | GAROTA | extra, "medieval" | "futurista" | "acao")` (`musica.ts`).
+24c. **Músicas sombrias (rock pesado, emo, metal, rap/trap triste, luto, depressão; usuário 09/12/2026):** `kitsombrio.ts` →
+    `cemiterio` (`lugares.tumulo` = lápide com flores), `beco` (chuva, lâmpada falhando, neon vermelho), `florestaMorta` (lua
+    vermelha, fogo-fátuo), `casaAbandonada` (luar pela janela quebrada, vela, móveis cobertos), `quartoEscuro` (03:00, só a TV
+    chiando) e `palcoRock` (holofotes, fumaça, plateia em silhueta). Paleta fria e dessaturada com UMA cor forte numa luz
+    prática. Roupa: `roupaDeEpoca(o, "sombrio")` (o garoto mantém o fone azul). Metáfora do que a música fala (medo,
+    depressão, raiva): `EXTRAS.sombra` (o garoto todo preto, cara de vilão; `expr: "zombie"` = olho vermelho), que
+    persegue/encosta nele e some no fim. Mesmo sombrio, a história fecha com uma saída (luz, alguém, um objeto) se a letra deixar.
 25. **Transições pintadas** (`comum/TransicaoPintada.tsx`): `<Pincelada u cor />` ou `<FolhaPassa u />` (troca de cenário em
     u = 0.5); nunca corte seco nem fade simples entre cenários.
 26. **Personagens novos:** extras `moletomVerde`, `casacoVermelho`, `colegial`; games `encapuzado` (`hat: "capuz"`, `capa`),
@@ -200,6 +207,9 @@ Confira tudo na folha `Elenco` (dentro de `templates/`: `npx remotion still src/
     forca)` (`animacao.ts`) em `encolher`, `headTilt` e no `Ator.escala` (tranco do corpo), `blink: false`, cabeça
     baixando, mão no peito ou limpando o rosto (`maos: "rosto"`), e `<FundoEmocao simbolo="nuvem">` no berreiro.
     Exemplo: composição `ChoroAnime` (6 s).
+    **Fluidez automática no `CenaViva` (padrão; `fluido: false` desliga):** quem se move inclina para onde vai, cabelo e
+    roupa ficam para trás (`vento`), estica na subida/queda, amassa ao frear e, acima de 2,4 m/s, deixa rastro de 2 cópias
+    (smear). Não precisa animar isso à mão; só use `inclina`/`escala` para atuação (susto, choro).
 38. **Ferramentas de IA de animação (estudo de 63 repositórios, usuário 09/12/2026):** `referencias/ferramentas-ia/REPOS.md`.
     A RX 580 (AMD, sem CUDA) não roda os geradores de vídeo, e eles redesenham o personagem (fere 29-33 e 50-55): não usar.
     Licença não comercial (Wav2Lip, OpenPose, SMPL-X, rosto do LivePortrait) nunca entra em vídeo do canal. RIFE/interpolação

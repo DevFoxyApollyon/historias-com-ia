@@ -12,6 +12,7 @@ import {
 import { Movel, transito, calcada } from "./movimento";
 import { CENARIOS_VIDA, LUZ_VIDA } from "./kitvida";
 import { CENARIOS_EPOCAS, LUZ_EPOCAS } from "./kitepocas";
+import { CENARIOS_SOMBRIO, LUZ_SOMBRIO } from "./kitsombrio";
 
 // ---------------- texturas ----------------
 /** janelas de prédio (fundo transparente): acesas quentes/frias e apagadas, algumas com cortina */
@@ -471,5 +472,5 @@ export const LUZ_CIDADE: typeof LUZ_CENARIO = {
 };
 export const CENARIOS_CIDADE = { cruzamento, ruaNoite, ruaChuva, cerejeira, cabanaNeve, vilaOutono, vilaNevoa, corredorAzul, portaNuvens, quartoGamer, lojaConveniencia, abrigoOnibus, campoPorDoSol, trilhoNevoa };
 /** TODOS os cenários (kitcenarios + kitcidade + kitvida + kitepocas) e a luz de cada um: use estes nos vídeos */
-export const TODOS_CENARIOS = { ...CENARIOS, ...CENARIOS_CIDADE, ...CENARIOS_VIDA, ...CENARIOS_EPOCAS };
-export const LUZ_TODOS = { ...LUZ_CENARIO, ...LUZ_CIDADE, ...LUZ_VIDA, ...LUZ_EPOCAS };
+export const TODOS_CENARIOS = { ...CENARIOS, ...CENARIOS_CIDADE, ...CENARIOS_VIDA, ...CENARIOS_EPOCAS, ...CENARIOS_SOMBRIO };
+export const LUZ_TODOS = { ...LUZ_CENARIO, ...LUZ_CIDADE, ...LUZ_VIDA, ...LUZ_EPOCAS, ...LUZ_SOMBRIO };

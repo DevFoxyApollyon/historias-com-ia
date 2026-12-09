@@ -63,6 +63,13 @@ const POSES: Partial<Record<NomeCenario, Pose>> = {
   florestaTochas: { a: { expr: "assustado", look: 1 }, b: null, la: "trilha", oa: roupaDeEpoca(GAROTO, "medieval") },
   cidadeFutura: { a: { expr: "estrelas" }, b: { expr: "olhosGrandes", maos: "camera" }, la: "praca", oa: roupaDeEpoca(GAROTO, "futurista"), ob: roupaDeEpoca(GAROTA, "futurista") },
   nave: { a: { expr: "determined" }, b: null, la: "janela", oa: roupaDeEpoca(GAROTO, "futurista") },
+  // sombrio (kitsombrio): músicas pesadas/tristes; roupa "sombrio"; a sombra como metáfora
+  cemiterio: { a: { expr: "marejado", maos: "peito" }, b: null, la: "tumulo", oa: roupaDeEpoca(GAROTO, "sombrio") },
+  beco: { a: { expr: "emburrado", maos: "bolso" }, b: { expr: "zombie" }, la: "parede", lb: "cacamba", oa: roupaDeEpoca(GAROTO, "sombrio"), ob: EXTRAS.sombra },
+  florestaMorta: { a: { expr: "assustado" }, b: null, la: "trilha", oa: roupaDeEpoca(GAROTO, "sombrio") },
+  casaAbandonada: { a: { expr: "olhaBaixo" }, b: { expr: "pensativo" }, la: "centro", lb: "janela", oa: roupaDeEpoca(GAROTO, "sombrio"), ob: roupaDeEpoca(GAROTA, "sombrio") },
+  quartoEscuro: { a: { expr: "chorando" }, b: null, la: "centro" },
+  palcoRock: { a: { expr: "determined", fala: 0.9, maos: "peito" }, b: null, la: "mic", oa: roupaDeEpoca(GAROTO, "sombrio") },
   laboratorio: { a: { expr: "pensativo", maos: "segurar" }, b: { expr: "determined" }, la: "centro", lb: "bancada", oa: roupaDeEpoca(GAROTO, "acao"), ob: roupaDeEpoca(GAROTA, "acao") },
 };
 

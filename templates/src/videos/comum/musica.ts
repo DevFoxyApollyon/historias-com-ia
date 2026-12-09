@@ -10,6 +10,9 @@ export const EXTRAS: Record<string, Outfit> = {
   amiga: { jacket: "#7ab8a0", pants: "#e8dcc8", boots: "#8a5a3a", hat: "rabo", hair: "#b0703a", cap: "#ffd84a", fofo: true, seed: 11, golaForma: "v", gola: "#f8f2e4", punho: true, calca: "barra" },
   rival: { jacket: "#8a2a3a", pants: "#1e1e26", boots: "#1e1e26", hat: "espetado", hair: "#d8c8a8", fofo: true, seed: 14, aberta: "#f2f2f2", tenis: "#d8c8a8" },
   mae: { jacket: "#9a7ac8", pants: "#3b3f52", boots: "#5a3b2a", hat: "bob", hair: "#4a3020", fofo: true, seed: 17, gola: "#f4eef8", golaForma: "camisa", punho: true },
+  // a "sombra": metáfora do que a música sombria fala (medo, depressão, raiva, o lado ruim dele). Mesmo corpo do garoto,
+  // tudo preto, pele cinza-escura, cara de vilão; olho vermelho só com expr "zombie" (olho branco + íris)
+  sombra: { jacket: "#0a0a10", pants: "#0a0a10", boots: "#0a0a10", hat: "tufos", hair: "#05050a", skin: "#2a2834", hoodie: true, fofo: true, seed: 3, vilao: true, olhos: "#ff2a1e", rim: "#ff3a4a" },
   pai: { jacket: "#4a6a8a", pants: "#4a4a52", boots: "#3a2a20", hat: "hair", hair: "#3a3a3a", fofo: true, seed: 20, barba: "#3a3a3a", glasses: "#241726", gola: "#e8eef4", golaForma: "camisa" },
   crianca: { jacket: "#f08a2c", pants: "#3b5b9a", boots: "#f4f1ea", hat: "tufos", hair: "#5a3020", build: "kid", fofo: true, seed: 23, estampa: "#ffd84a", estampaForma: "estrela", tenis: "#e2453c" },
   // das referências (pixel art) redesenhados no nosso estilo
@@ -32,7 +35,7 @@ export const roupaDeClima = (o: Outfit, c: Clima): Outfit => {
   }
 };
 
-export type Epoca = "medieval" | "futurista" | "acao";
+export type Epoca = "medieval" | "futurista" | "acao" | "sombrio";
 /** roupa de época para músicas de outros gêneros (usuário, 05/12/2026): troca a roupa e mantém quem a pessoa é
  *  (rosto/seed, pele, cabelo, penteado). O garoto (quem tem fone) guarda um detalhe azul em toda época. */
 export const roupaDeEpoca = (o: Outfit, e: Epoca): Outfit => {
@@ -47,5 +50,10 @@ export const roupaDeEpoca = (o: Outfit, e: Epoca): Outfit => {
     case "acao": return ele
       ? { ...base, jacket: "#2a3028", pants: "#2c2c34", boots: "#2a2420", headphones: o.headphones, colete: "#3a3a34", luvas: "#1e1e26", cinturao: "#3a3028", calca: "jeans" }
       : { ...base, jacket: "#3a2a34", pants: "#24242c", boots: "#2a2024", aberta: o.jacket, luvas: "#1e1e26", calca: "jeans" };
+    // música sombria (rock pesado, emo, rap triste, metal): preto e roxo-escuro, gola alta, luva sem dedo; o garoto
+    // mantém o fone azul (o detalhe de quem ele é) e a garota ganha saia e gola pretas
+    case "sombrio": return ele
+      ? { ...base, jacket: "#16141c", pants: "#1c1a24", boots: "#0e0e12", headphones: o.headphones, hoodie: true, luvas: "#0e0e12", cinturao: "#3a2a44", estampa: "#5a3a7a", estampaForma: "listras", tenis: "#2f7de1", calca: "jeans", rim: "#b08aff" }
+      : { ...base, jacket: "#1a1620", pants: "#141218", boots: "#0e0e12", saia: "#2a1a2e", belt: "#5a3a6a", gola: "#0e0e12", golaForma: "camisa", punho: true, luvas: "#0e0e12", rim: "#ff8ab0" };
   }
 };

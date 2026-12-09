@@ -44,7 +44,7 @@ export const bonecoMesh = (o: Outfit, f: FrontOpts, luz = "#ffffff", escala = 2,
     const r = new THREE.Mesh(card.geometry, new THREE.MeshBasicMaterial({ map: t, transparent: true, opacity: reflexo, depthWrite: false, depthTest: false, color: new THREE.Color(luz).lerp(new THREE.Color("#6a7aa8"), 0.5), fog: true }));
     r.scale.y = -1; r.position.y = -0.01; r.layers.set(NOINK); r.renderOrder = 0; card.add(r);
   }
-  return { grupo, card, redesenha: (f2: FrontOpts) => { g.setTransform(escala, 0, 0, escala, 0, 0); g.clearRect(0, 0, 600, 1000); bodyFront(new Pen(g), o, { mode: "stand", ...f2 }); t.needsUpdate = true; } };
+  return { grupo, card, tex: t, redesenha: (f2: FrontOpts) => { g.setTransform(escala, 0, 0, escala, 0, 0); g.clearRect(0, 0, 600, 1000); bodyFront(new Pen(g), o, { mode: "stand", ...f2 }); t.needsUpdate = true; } };
 };
 /** gira só o cartão para a câmera (a sombra fica deitada no chão) */
 export const olheParaCamera = (card: THREE.Object3D, cam: THREE.Camera) => {

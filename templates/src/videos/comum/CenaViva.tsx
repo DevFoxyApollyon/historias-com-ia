@@ -12,7 +12,7 @@ import { TODOS_CENARIOS, LUZ_TODOS } from "./kitcidade";
 import { montaMoveis, Movel } from "./movimento";
 import { moldura } from "./transicoes";
 import { Outfit, FrontOpts } from "./toon";
-import { bonecoMesh, olheParaCamera, sentarEm, NOINK } from "./integra";
+import { bonecoMesh, olheParaCamera, sentarEm, NOINK, ventoDoMovimento } from "./integra";
 import { emDois } from "./animacao";
 import { InkPass } from "../tekit/ink";
 
@@ -30,7 +30,11 @@ export type Ator = {
   escala?: (t: number) => [number, number];
   /** inclinação do corpo inteiro (rad, + = para a esquerda da tela): corrida, susto, empurrão */
   inclina?: (t: number) => number;
+  /** fluidez automática (padrão: ligada; false desliga): quem se move inclina para onde vai, cabelo/roupa ficam para
+   *  trás (vento), estica na subida e na queda, amassa ao frear e, rápido (> 2,4 m/s), deixa rastro de 2 cópias (smear) */
+  fluido?: boolean;
 };
+const clamp = (x: number, a: number, b: number) => Math.max(a, Math.min(b, x));
 /** água parada no chão: reflexo mais forte */
 const AGUA: Partial<Record<NomeCenario, number>> = { pierNevoa: 0.4, ponteRiacho: 0.25, piscina: 0.3 };
 
@@ -68,7 +72,13 @@ export const CenaViva: React.FC<{ nome: NomeCenario; t: number; elenco: Ator[]; 
     const reflexo = r.molhado ? 0.3 : AGUA[nome] ?? 0;
     const atores = elenco.map((a) => {
       const f0 = a.f(0), b = bonecoMesh({ ...a.o, rim: L.rim ?? a.o.rim }, { ...f0, ...(a.senta !== undefined ? { assento: sentarEm(a.senta).assento } : {}) }, L.cor, 2, L.forca, reflexo);
-      root.add(b.grupo); return { a, b, ultimo: -1 };
+      root.add(b.grupo);
+      // rastro (smear): 2 cópias do mesmo desenho, transparentes, atrás do movimento
+      const rastro = [0.32, 0.16].map((op) => {
+        const me = new THREE.Mesh(b.card.geometry, new THREE.MeshBasicMaterial({ map: b.tex, transparent: true, opacity: op, depthWrite: false, color: new THREE.Color(L.cor).lerp(new THREE.Color("#ffffff"), 0.6) }));
+        me.layers.set(NOINK); me.visible = false; b.grupo.add(me); return me;
+      });
+      return { a, b, ultimo: -1, rastro };
     });
     return { root, r, cam0, moveis, atores };
     // o elenco é lido só na montagem (mude a key do componente para trocar)
@@ -88,15 +98,39 @@ export const CenaViva: React.FC<{ nome: NomeCenario; t: number; elenco: Ator[]; 
   c.position.set(...k.pos); c.lookAt(...k.look); c.fov = k.fov; c.near = 0.05; c.far = 300; c.updateProjectionMatrix(); c.updateMatrixWorld();
   moveis.atualiza(t, c);
   const td = emDois(t, desenhos);
+  const dir = new THREE.Vector3().setFromMatrixColumn(c.matrixWorld, 0); // direita da tela no mundo
   for (const at of atores) {
     const p = at.a.onde(t, r.lugares), y = at.a.senta !== undefined ? sentarEm(at.a.senta).y + (p[1] - at.a.senta) : p[1];
     at.b.grupo.position.set(p[0], y, p[2]);
-    if (td !== at.ultimo) { at.ultimo = td; at.b.redesenha({ ...at.a.f(td), ...(at.a.senta !== undefined ? { assento: sentarEm(at.a.senta).assento } : {}) }); }
+    // velocidade e aceleração medidas no tempo "em dois" (a fluidez troca junto com o desenho)
+    const fl = at.a.fluido !== false, h = 1 / 12;
+    const p0 = at.a.onde(td - h, r.lugares), p1 = at.a.onde(td, r.lugares), p2 = at.a.onde(td + h, r.lugares);
+    const v = new THREE.Vector3((p2[0] - p0[0]) / (2 * h), (p2[1] - p0[1]) / (2 * h), (p2[2] - p0[2]) / (2 * h));
+    const vx = fl ? v.dot(dir) : 0, vy = fl ? v.y : 0;
+    const ax = fl ? ((p2[0] - 2 * p1[0] + p0[0]) * dir.x + (p2[2] - 2 * p1[2] + p0[2]) * dir.z) / (h * h) : 0;
+    if (td !== at.ultimo) {
+      at.ultimo = td;
+      const fo = { ...at.a.f(td), ...(at.a.senta !== undefined ? { assento: sentarEm(at.a.senta).assento } : {}) };
+      if (fl && fo.vento === undefined && Math.abs(vx) > 0.3) fo.vento = ventoDoMovimento(vx); // cabelo/roupa atrasados
+      at.b.redesenha(fo);
+    }
     olheParaCamera(at.b.card, c);
     // squash/stretch e inclinação também "em dois" (troca junto com o desenho)
-    const [sx, sy] = at.a.escala ? at.a.escala(td) : [1, 1];
+    let [sx, sy] = at.a.escala ? at.a.escala(td) : [1, 1];
+    if (fl) {
+      const estica = clamp(Math.abs(vy) * 0.05, 0, 0.12) - clamp(-ax * Math.sign(vx || 1) * 0.004, 0, 0.06); // sobe/cai estica; freando amassa
+      sy *= 1 + estica; sx /= Math.sqrt(1 + estica);
+    }
     at.b.card.scale.set(sx, sy, 1);
-    at.b.card.rotation.z = at.a.inclina ? at.a.inclina(td) : 0;
+    at.b.card.rotation.z = (at.a.inclina ? at.a.inclina(td) : 0) + (fl ? clamp(-vx * 0.045 - ax * 0.004, -0.14, 0.14) : 0);
+    const vel = Math.hypot(v.x, v.z), rapido = fl && vel > 2.4;
+    at.rastro.forEach((me, i) => {
+      me.visible = rapido;
+      if (!rapido) return;
+      const k = (i + 1) * 0.045;
+      me.position.set(-v.x * k, -v.y * k, -v.z * k);
+      me.rotation.copy(at.b.card.rotation); me.scale.set(sx * (1 + 0.06 * (i + 1)), sy, 1);
+    });
   }
   return <primitive object={root} />;
 };

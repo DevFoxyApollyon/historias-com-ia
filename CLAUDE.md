@@ -359,6 +359,8 @@ Cada roteiro diz no topo se é **música** (`roteiros/musica/`) ou **games** (`r
   plano vazio com o objeto da história; em história de perda/saudade, pode começar pelo fim (2 s do clímax) e voltar com
   "Tudo começou com...". Música de casal/saudade fecha com o cartão "Você mandaria essa música para quem?". Estudo completo:
   `referencias/canais/CANAIS.md` → "@ecoemcena.bs, @ruasemsaida.ia e @mundoanimado01_".
+  Componentes prontos: `<CartaoMusica de ate titulo artista cor />` e `<CartaoPergunta de ate pergunta />` (SIM/NÃO) ou
+  `compartilhar={{ musica, artista }}` em `comum/Cartoes.tsx`. Exemplo com os cenários sombrios: composição `TesteSombrio` (15 s).
 - **Escolha da música:** muito conhecidas, de várias épocas e gêneros, e as pedidas nos comentários. O que mais viraliza nas
   referências: sad internacional (Chase Atlantic, Billie Eilish, Olivia Rodrigo) e romântica brasileira famosa (Luan Santana,
   Rubel, Marisa Monte, Marília Mendonça). Música famosa rende ~30× mais que história inventada.

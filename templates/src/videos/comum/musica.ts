@@ -31,3 +31,21 @@ export const roupaDeClima = (o: Outfit, c: Clima): Outfit => {
     case "noite": return { ...o, rim: o.rim ?? "#8fb4ff" };
   }
 };
+
+export type Epoca = "medieval" | "futurista" | "acao";
+/** roupa de época para músicas de outros gêneros (usuário, 05/12/2026): troca a roupa e mantém quem a pessoa é
+ *  (rosto/seed, pele, cabelo, penteado). O garoto (quem tem fone) guarda um detalhe azul em toda época. */
+export const roupaDeEpoca = (o: Outfit, e: Epoca): Outfit => {
+  const ele = !!o.headphones, base: Outfit = { jacket: o.jacket, pants: o.pants, boots: o.boots, hat: o.hat, hair: o.hair, skin: o.skin, seed: o.seed, fofo: o.fofo, build: o.build, rim: o.rim, cap: o.cap };
+  switch (e) {
+    case "medieval": return ele
+      ? { ...base, jacket: "#3a3442", pants: "#4a3a2c", boots: "#5a3a24", cachecol: "#2f7de1", cinturao: "#6a4a2a", gola: "#c8b89a", golaForma: "redonda", punho: true }
+      : { ...base, jacket: o.jacket, pants: "#4a3040", boots: "#5a3a24", saia: "#7a2a48", belt: "#c8a060", gola: "#fbeff2", golaForma: "camisa", punho: true, capa: "#5a2a44" };
+    case "futurista": return ele
+      ? { ...base, jacket: "#1e2230", pants: "#2a2e40", boots: "#e8ecf4", headphones: o.headphones, luvas: "#2f7de1", ombreira: "#2f7de1", estampa: "#4ae0ff", estampaForma: "listras", tenis: "#4ae0ff", rim: "#4ae0ff" }
+      : { ...base, jacket: "#f2f2f8", pants: "#d8dce8", boots: "#f2f2f8", luvas: o.jacket, gola: o.jacket, golaForma: "v", tenis: o.jacket, rim: "#ff8ad8" };
+    case "acao": return ele
+      ? { ...base, jacket: "#2a3028", pants: "#2c2c34", boots: "#2a2420", headphones: o.headphones, colete: "#3a3a34", luvas: "#1e1e26", cinturao: "#3a3028", calca: "jeans" }
+      : { ...base, jacket: "#3a2a34", pants: "#24242c", boots: "#2a2024", aberta: o.jacket, luvas: "#1e1e26", calca: "jeans" };
+  }
+};

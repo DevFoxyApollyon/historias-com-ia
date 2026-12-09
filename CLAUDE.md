@@ -135,8 +135,13 @@ Confira tudo na folha `Elenco` (dentro de `templates/`: `npx remotion still src/
     postes com fios, máquina de bebidas, estrela cadente), `ruaChuva` (letreiros, chão espelhado), `cerejeira` (muro azul,
     banco, pétalas), `cabanaNeve`, `vilaOutono` (feira), `vilaNevoa` (vista de cima, abertura/fechamento), `corredorAzul`,
     `portaNuvens`, `quartoGamer`, `lojaConveniencia` (games: vultos lá fora), `abrigoOnibus` (games de sobrevivência),
-    `campoPorDoSol`, `trilhoNevoa`. Use `TODOS_CENARIOS`/`LUZ_TODOS` (kitcidade.ts). Conferir: `Cenarios` (`--frame=0..39`,
-    39 = moldura); demonstração em movimento: composição `Vivo` (18 s).
+    `campoPorDoSol`, `trilhoNevoa`. Use `TODOS_CENARIOS`/`LUZ_TODOS` (kitcidade.ts). Conferir: `Cenarios` (`--frame=0..50`,
+    50 = moldura); demonstração em movimento: composição `Vivo` (18 s).
+24b. **Cenários de vida comum e de época (usuário, 09/12/2026):** `kitvida.ts` → `salaCasa` (sofá, TV acesa, porta-retratos),
+    `garagem` (lâmpada pendurada, carro velho, ferramentas), `salaAula` (lousa, carteiras, sol na janela), `quartoHospital`
+    (monitor, soro, flores), `parqueDiversoes` (roda-gigante, barracas, `lugares.espelho` = espelho torto). `kitepocas.ts` →
+    `castelo`, `vilaMedieval`, `florestaTochas`, `cidadeFutura`, `nave`, `laboratorio`. Todos já estão em `TODOS_CENARIOS`.
+    Roupa de época: `roupaDeEpoca(GAROTO | GAROTA | extra, "medieval" | "futurista" | "acao")` (`musica.ts`).
 25. **Transições pintadas** (`comum/TransicaoPintada.tsx`): `<Pincelada u cor />` ou `<FolhaPassa u />` (troca de cenário em
     u = 0.5); nunca corte seco nem fade simples entre cenários.
 26. **Personagens novos:** extras `moletomVerde`, `casacoVermelho`, `colegial`; games `encapuzado` (`hat: "capuz"`, `capa`),
@@ -172,6 +177,17 @@ Confira tudo na folha `Elenco` (dentro de `templates/`: `npx remotion still src/
     Quem fica atrás do par não fica escondido atrás de um deles: ponha de lado, com ≥ 0,6 m de folga.
 36. **Conferir em still antes do render:** todo close, toda cena com móvel perto de boneco e toda cena com `reach` ganha um
     still; procurar cabeça cortada, etiqueta no rosto, boneco cortado por objeto e braço atravessando outro boneco.
+37. **Mais fluido, sem cara de IA (estudo do @nandupal_anime, usuário 09/12/2026).** O que deixa o desenho "vivo" lá não é
+    movimento liso o tempo todo, é ritmo: (a) **segura e estala** — a pose fica parada (só respira/boil) e muda rápido em
+    3 a 6 quadros, com antecipação antes e passa-do-ponto depois; nunca tudo deslizando junto; (b) **o boneco em dois**
+    (`emDois`) e o traço fervendo (`vida(t).boil`), a câmera lisa; (c) **close e corte no tempo da emoção** — no susto/
+    revelação, corte seco para um close ou um empurrão rápido de câmera (`chicote`), não pan lento; (d) **quadro de
+    impacto** (`<Impacto de={q} />` de `comum/Efeitos.tsx`: clarão de 2 quadros + linhas de velocidade); (e) **fundo da
+    emoção** (`<FundoEmocao de ate simbolo cor />`: cor chapada com "?", "!", coração, gota, raio ou nuvem, o boneco pelo
+    buraco) em reação forte, por 1 a 2 s; (f) **rosto exagerado** na reação (`olhosGrandes`, `assustado`, `annoyed` com
+    marca de raiva, `sweat`, `choro`) e voltando ao normal; (g) **ação em ciclo curto** de 3 a 4 desenhos (bater, mexer,
+    correr) com respingos/partículas soltas; (h) `<Tremor>` na batida. Por vídeo: pelo menos 2 impactos, 1 fundo de
+    emoção e 3 closes de reação. Nada de câmera flutuando sem motivo nem rosto parado por mais de 2 legendas.
 O roteiro (`roteiros/MODELO.md`) tem o bloco **Plano visual** e as colunas de plano e transição para isso.
 
 ## Regras de animação (lista do usuário, 05/12/2026) — 55 regras (cada linha do usuário = uma regra)
@@ -257,6 +273,18 @@ fala → 19; luz/efeitos → 20; atuação → 25; vilão → 32) e confira a ce
 ## Personagens: dois tipos de história
 Cada roteiro diz no topo se é **música** (`roteiros/musica/`) ou **games** (`roteiros/games/`).
 
+### História de música: casal só se a música for de casal (usuário, 09/12/2026)
+- **Antes do roteiro, decidir do que a música fala.** Se é de amor, namoro, término ou saudade de alguém amado → o **casal**.
+- **Se não é sobre casal** (pai e filho, amizade, solidão, se sentir estranho, sonho, vencer, perder alguém, raiva,
+  ansiedade, crescer) → **outra história**, sem o casal: o **garoto** como protagonista (o mesmo de sempre, vira série)
+  com quem a música pede (pai, mãe, amigo, irmão, criança, chefe, um rival, uma sombra/monstro como metáfora).
+  A garota só aparece se a música pedir alguém assim, e não como par romântico.
+- Mesmo tema da música, vida comum: casa, garagem, escola, hospital, parque, trabalho (cenários do kit, ver `kitvida.ts`).
+- Música de outra época ou gênero (ação, medieval, futurista): o personagem troca de roupa conforme a época com
+  `roupaDeEpoca(o, "medieval" | "futurista" | "acao")`, mantendo rosto, cabelo e um detalhe azul no garoto;
+  cenários de época em `kitepocas.ts` (castelo, vilaMedieval, florestaTochas, cidadeFutura, nave, laboratorio).
+- Estudo que embasa a regra: `referencias/canais/CANAIS.md` → "Referência externa: @animasolutions_".
+
 ### História de música: personagens fixos (sempre os mesmos)
 - **O garoto:** moletom preto com capuz e fone de ouvido **azul** no pescoço.
 - **A garota:** cabelo **preto**, meio grande (passando dos ombros).
@@ -282,12 +310,23 @@ Cada roteiro diz no topo se é **música** (`roteiros/musica/`) ou **games** (`r
 - **Não usar @FoxFrame** (nem nenhuma outra marca de canal) em vídeos, textos ou arquivos deste repositório.
 
 ## Regras de conteúdo
-- **Música: contar a história que a própria música canta.** Não inventar enredo, personagens com trama própria nem final diferente do da música.
-  Os bonecos só encenam o que a letra diz. Pode e deve trazer fatos reais da música (ano, artistas, trilha, contexto), conferidos com fonte no roteiro.
+- **Música: contar a história que a própria música canta.** A história vive o tema e o sentido da letra; não inventar um final
+  que contradiga a música. Pode ser uma "leitura" da música numa vida comum (ex.: um pai e um filho para uma música sobre
+  não poder chorar), desde que cada cena aponte para o que a letra diz. Pode e deve trazer fatos reais da música (ano, artistas, trilha, contexto), conferidos com fonte no roteiro.
 - **Narração sempre profunda e contada pelos personagens:** narrar em terceira pessoa o que os personagens estão vivendo
   ("ela", "ele"), como uma história, e ir explicando o sentido mais fundo (o que a música quer dizer, a ironia do título,
   o sentimento por trás). Os fatos da música entram no meio da história, não como lista. Fechar com uma frase que toque quem assiste.
 - Música: nunca a letra nem tradução verso por verso; contar com palavras próprias.
+- **História detalhada e profunda (usuário, 09/12/2026):** toda história tem
+  (1) um protagonista com nome e idade, (2) um **pulo no tempo** ("Aos 7 anos... Aos 15...") em que a mesma frase ou
+  objeto volta com outro peso, (3) **um objeto concreto escondido** que só se revela no fim e muda o sentido da música
+  (a coleira guardada, a carta que ele nunca jogou), (4) ações que mostram o sentimento sem nomear ("disse que ia
+  comprar pão" e chorou na garagem), (5) uma dor universal em que quem assiste se reconhece, (6) o fim que responde ao gancho.
+  Antes de escrever, listar no roteiro: tema da música, quem vive a história, o objeto escondido e a virada final.
+- **Legenda (Descrição) no padrão que mais engaja:** pergunta direta ("E você, já...?" + 1 emoji) → a história em 2 a 4
+  frases → pedir para comentar e pedir a próxima música → "🎵 Artista – Música (Álbum, ano)" → 5 hashtags
+  (sempre `#significadodasmusicas`, mais artista, música e o tema da história).
+- **Escolha da música:** muito conhecidas, de várias épocas e gêneros, e as pedidas nos comentários.
 - Personagens, cenários e textos originais. Nada de rostos reais nem logos. Capa de álbum/caixa do jogo só no card da capa (foto do Spotify / imagem do jogo).
 - Vídeos de referência e vídeos do usuário não vão para o git (`*.mp4` está no `.gitignore`).
 

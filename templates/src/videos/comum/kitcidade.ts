@@ -10,6 +10,8 @@ import {
   box, cyl, placa, chao, add, sorte, hexA, banco, poste, tabuas, azulejo, xadrezTex, nuvemGrande, ceuDia, agua2, LUZ_CENARIO, CENARIOS,
 } from "./kitcenarios";
 import { Movel, transito, calcada } from "./movimento";
+import { CENARIOS_VIDA, LUZ_VIDA } from "./kitvida";
+import { CENARIOS_EPOCAS, LUZ_EPOCAS } from "./kitepocas";
 
 // ---------------- texturas ----------------
 /** janelas de prédio (fundo transparente): acesas quentes/frias e apagadas, algumas com cortina */
@@ -468,6 +470,6 @@ export const LUZ_CIDADE: typeof LUZ_CENARIO = {
   trilhoNevoa: { cor: "#a8b4b4", forca: 0.35, ceu: "#c0c8c8", chao: "#3a4440", intensidade: 1.1 },
 };
 export const CENARIOS_CIDADE = { cruzamento, ruaNoite, ruaChuva, cerejeira, cabanaNeve, vilaOutono, vilaNevoa, corredorAzul, portaNuvens, quartoGamer, lojaConveniencia, abrigoOnibus, campoPorDoSol, trilhoNevoa };
-/** TODOS os cenários (kitcenarios + kitcidade) e a luz de cada um: use estes nos vídeos */
-export const TODOS_CENARIOS = { ...CENARIOS, ...CENARIOS_CIDADE };
-export const LUZ_TODOS = { ...LUZ_CENARIO, ...LUZ_CIDADE };
+/** TODOS os cenários (kitcenarios + kitcidade + kitvida + kitepocas) e a luz de cada um: use estes nos vídeos */
+export const TODOS_CENARIOS = { ...CENARIOS, ...CENARIOS_CIDADE, ...CENARIOS_VIDA, ...CENARIOS_EPOCAS };
+export const LUZ_TODOS = { ...LUZ_CENARIO, ...LUZ_CIDADE, ...LUZ_VIDA, ...LUZ_EPOCAS };

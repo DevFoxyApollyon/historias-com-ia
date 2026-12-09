@@ -6,6 +6,7 @@ import { GAROTO, GAROTA, FrontOpts, vida, Outfit } from "./toon";
 import { TODOS_CENARIOS, LUZ_TODOS } from "./kitcidade";
 import { CenaViva, Ator, NomeCenario } from "./CenaViva";
 import { V3 } from "./kitcenarios";
+import { EXTRAS, roupaDeEpoca } from "./musica";
 
 // Conferência dos cenários (composição "Cenarios", 1 cenário por quadro, na ordem de TODOS_CENARIOS; o último quadro =
 // o primeiro visto por uma moldura de porta). Igual a um vídeo de verdade (CenaViva): contorno de tinta, luz do
@@ -16,7 +17,7 @@ const MOLD = NOMES.length;
 
 // pose do casal em cada cenário (em pé ou andando; sem sentar); `a`/`b` = nome do lugar (senão: primeiro lugar,
 // e a garota 0.62 m ao lado)
-type Pose = { a: FrontOpts; b: FrontOpts | null; sentaA?: number; sentaB?: number; la?: string; lb?: string; ob?: Outfit };
+type Pose = { a: FrontOpts; b: FrontOpts | null; sentaA?: number; sentaB?: number; la?: string; lb?: string; oa?: Outfit; ob?: Outfit };
 const POSES: Partial<Record<NomeCenario, Pose>> = {
   quarto: { a: { expr: "smile_closed" }, b: { expr: "blush" }, la: "centro", lb: "janela" },
   quartoManha: { a: { expr: "feliz" }, b: { expr: "smile_closed", maos: "acenar" }, la: "centro", lb: "janela" },
@@ -50,6 +51,19 @@ const POSES: Partial<Record<NomeCenario, Pose>> = {
   abrigoOnibus: { a: { expr: "olhaBaixo" }, b: null, la: "banco" },
   campoPorDoSol: { a: { expr: "linha" }, b: { expr: "apaixonado" }, la: "campo" },
   trilhoNevoa: { a: { expr: "olhaBaixo", maos: "bolso" }, b: null, la: "beira" },
+  // vida comum (kitvida): histórias que não são de casal -> o garoto com pai, mãe, amigo (sem a garota)
+  salaCasa: { a: { expr: "olhaBaixo", maos: "bolso" }, b: { expr: "pensativo" }, la: "centro", lb: "sofa", ob: EXTRAS.pai },
+  garagem: { a: { expr: "choro" }, b: { expr: "linha", maos: "peito" }, la: "carro", lb: "bancada", ob: EXTRAS.pai },
+  salaAula: { a: { expr: "tedio", maos: "nuca" }, b: { expr: "feliz", maos: "acenar" }, la: "corredor", lb: "carteira", ob: EXTRAS.amigo },
+  quartoHospital: { a: { expr: "olhaBaixo" }, b: null, la: "cama" },
+  parqueDiversoes: { a: { expr: "assustado" }, b: null, la: "espelho" },
+  // épocas (kitepocas): roupa trocada por roupaDeEpoca
+  castelo: { a: { expr: "determined" }, b: { expr: "smile_closed" }, la: "patio", oa: roupaDeEpoca(GAROTO, "medieval"), ob: roupaDeEpoca(GAROTA, "medieval") },
+  vilaMedieval: { a: { mode: "anda", phase: 0.2, expr: "feliz" }, b: { mode: "anda", phase: 0.7, expr: "olhosGrandes" }, la: "rua", oa: roupaDeEpoca(GAROTO, "medieval"), ob: roupaDeEpoca(GAROTA, "medieval") },
+  florestaTochas: { a: { expr: "assustado", look: 1 }, b: null, la: "trilha", oa: roupaDeEpoca(GAROTO, "medieval") },
+  cidadeFutura: { a: { expr: "estrelas" }, b: { expr: "olhosGrandes", maos: "camera" }, la: "praca", oa: roupaDeEpoca(GAROTO, "futurista"), ob: roupaDeEpoca(GAROTA, "futurista") },
+  nave: { a: { expr: "determined" }, b: null, la: "janela", oa: roupaDeEpoca(GAROTO, "futurista") },
+  laboratorio: { a: { expr: "pensativo", maos: "segurar" }, b: { expr: "determined" }, la: "centro", lb: "bancada", oa: roupaDeEpoca(GAROTO, "acao"), ob: roupaDeEpoca(GAROTA, "acao") },
 };
 
 export const Cenarios: React.FC = () => {
@@ -58,7 +72,7 @@ export const Cenarios: React.FC = () => {
   // sem sentar (pedido do usuário): lugar de assento vira "em pé na frente dele", no chão
   const pe = (nomeL: string | undefined, p: V3): V3 => nomeL && /banco|cadeira|cama|sentado|motorista|passageiro|balanco|janela/.test(nomeL) && p[1] > 0.2 ? [p[0], 0, p[2] + 0.8] : p;
   const lugarA = (lg: Record<string, V3>) => pe(pz.la, (pz.la && lg[pz.la]) || Object.values(lg)[0]);
-  const elenco: Ator[] = [{ o: GAROTO, f: (tt) => ({ ...vida(tt, GAROTO.seed), ...pz.a }), onde: (_, lg) => lugarA(lg), senta: pz.sentaA }];
+  const elenco: Ator[] = [{ o: pz.oa ?? GAROTO, f: (tt) => ({ ...vida(tt, GAROTO.seed), ...pz.a }), onde: (_, lg) => lugarA(lg), senta: pz.sentaA }];
   if (pz.b) elenco.push({ o: pz.ob ?? GAROTA, f: (tt) => ({ ...vida(tt, GAROTA.seed), ...pz.b! }), senta: pz.sentaB,
     onde: (_, lg) => { if (pz.lb && lg[pz.lb]) return pe(pz.lb, lg[pz.lb]); const a = lugarA(lg); return [a[0] + 0.62, a[1], a[2] + 0.1]; } });
   return (

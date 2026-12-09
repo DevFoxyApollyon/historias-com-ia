@@ -100,7 +100,68 @@ Virou a regra 37 do CLAUDE.md e o `comum/Efeitos.tsx` (`Impacto`, `FundoEmocao`,
   não 3D. O que prende é a história e o rosto do boneco reagindo, não o cenário.
 - **Um jogo/música famoso por vídeo** (God of War, Spider-Man, Undertale, Creep): nome conhecido puxa views.
 
+## Referências externas: @ecoemcena.bs, @ruasemsaida.ia e @mundoanimado01_ (estudo de 09/12/2026)
+Links enviados pelo usuário. Visualizações tiradas da aba Reels (sem login, ~17-28 reels mais recentes de cada um).
+
+| Perfil | Seguidores | O que faz | Mais vistos (visualizações) | Reel médio |
+|---|---|---|---|---|
+| [@ecoemcena.bs](https://www.instagram.com/ecoemcena.bs/) | 14 mil | "Músicas e cenas de séries viram animação": uma história original que interpreta a música | **Friends, Chase Atlantic: 1,1 mi** (162,7 mil curtidas, 1,5 mil comentários); **WILDFLOWER, Billie Eilish: 712 mil**; 447 mil; 244 mil; the cure, Olivia Rodrigo: 171 mil (29,9 mil curtidas) | ~100-200 mil |
+| [@mundoanimado01_](https://www.instagram.com/mundoanimado01_/) | 1,1 mil | Filme ou música famosa recontada em animação ("10 coisas que eu odeio em você animado.") | **10 coisas que eu odeio em você: 162 mil**; **Totalmente Seu, Marisa Monte: 150 mil**; 121 mil; 102 mil | ~10-40 mil |
+| [@ruasemsaida.ia](https://www.instagram.com/ruasemsaida.ia/) | 7,7 mil | Bio diz terror/mistério, mas o que viraliza é música romântica brasileira | **Te Esperando, Luan Santana: 108 mil** (11,6 mil curtidas); **Quando Bate Aquela Saudade, Rubel: 76,7 mil** (13,2 mil curtidas); 18,3 mil | terror: 1,5-4 mil |
+
+### Como cada um conta a história
+**@ecoemcena.bs (o mais forte: 1,1 mi com 14 mil seguidores)**
+1. **Abertura de 2-3 s:** cartão com o nome da música em neon/grande + "ARTISTA · NOSSA INTERPRETAÇÃO", em cima de um
+   plano vazio e parado (abajur e caneca no criado-mudo, tela escura com chuva). Quem conhece a música para na hora.
+2. **Um objeto-símbolo carrega tudo:** a pulseira "AMIGOS PRA SEMPRE" (Friends), a coroa de flores de todo verão
+   (WILDFLOWER), o chá de madrugada (the cure). O objeto aparece em close (inserto de mão/pulso) e volta no fim com outro peso.
+3. **Tempo concreto:** "desde os sete anos", "todo verão", "último dia" escrito na lousa, relógio "03:00" grande na tela.
+4. **Planos de cinema simples:** inserto de mãos, espelho (ela se olha), janela com chuva, dois prédios lado a lado com
+   balões de mensagem nas janelas (os dois acordados às 3 da manhã), ponto de ônibus à noite, rua molhada com postes.
+   Bonecos simples; a emoção vem da luz (noite azul, uma luz quente) e do enquadramento.
+5. **Legenda palavra a palavra** no meio da tela, com 1 palavra destacada em cor ("AMIGOS **PRA** SEMPRE").
+6. **Temas de dilema** que todo mundo já viveu: friendzone, apaixonar pelo ex da amiga, se sentir sozinho do lado de quem ama.
+7. **Músicas internacionais virais de "sad edit"** (Chase Atlantic, Billie Eilish, Olivia Rodrigo) + #sad #sadedit.
+8. **Legenda do post (fórmula fixa):** pergunta "Já amou alguém que...? 💔" → 2-3 frases com o objeto, a idade/tempo e a
+   virada ("Até a noite da festa… e a mensagem das 3 da manhã") → "Essa é a nossa interpretação de X 🎧 Artista" →
+   **pergunta de dilema "Comenta SIM ou NÃO 👇"** → "Segue pra não perder a próxima história ✨" → 5 hashtags
+   (#música #artista #tema #sad #sadedit). Os comentários viram centenas de "Sim"/"Não" (1,5 mil no de 1,1 mi): o
+   SIM/NÃO é o motor do alcance, porque comentar custa uma palavra.
+
+**@ruasemsaida.ia**
+1. **Começa pelo fim:** o primeiro quadro é o clímax triste (ele chorando segurando a foto dela, "anos, seu coração...") e
+   depois corta para "TUDO COMEÇOU COM UM SIMPLES OLHAR..." (flashback). Prende porque quem assiste quer saber como chegou ali.
+2. **Título de capítulo no topo** de cada parte ("QUANDO UMA IDEIA VIRA MÚSICA...", "A VIDA VEM ANTES DA CRIAÇÃO.").
+3. **A história DA música** (como nasceu, o artista) misturada com o casal: "essa música não nasceu em 3 minutos, ela
+   nasceu em 21 anos" foi o comentário mais curtido. Mostra um cartão com as visualizações reais da música (69.745.106).
+4. **Fecha com cartão de compartilhar:** "VOCÊ MANDARIA ESSA MÚSICA PARA QUEM?" com o nome da música e do artista.
+5. Legenda curta: "Você conhece a história dessa música 🎶" / "Quem já passou por isso? Deixe nos comentários".
+6. O terror do mesmo perfil fica em 1,5-4 mil: **a música romântica famosa rendeu ~30× mais que a história inventada.**
+
+**@mundoanimado01_**
+1. **A obra famosa é o gancho:** título = "<Filme ou música> animado." Os comentários são "qual o nome do filme?", "meu filme
+   favorito" e pedidos ("faz Anjos", "faz Último Romance").
+2. **Pílula de capítulo no topo de cada cena** ("CAMERON · NOVO NA ESCOLA", "O PAI PROÍBE", "GOSTAR TEM PERIGO") e balões
+   com símbolos ("NÃO!", "#@%", ⚠️): dá para entender sem som.
+3. **Card do player da música fixo no topo** durante o vídeo todo (capa, nome, artista, botão de pausa).
+4. Pessoas marcam amigos nos comentários ("Beatriz", "eu aí"): música de casal brasileira famosa = marcar alguém.
+
+### O que levar para o nosso canal
+- **Título-cartão de abertura** "NOME DA MÚSICA / Artista · nossa interpretação" sobre um plano vazio com o objeto (2-3 s).
+- **Pergunta de dilema SIM/NÃO** na legenda e, se couber, no fim do vídeo (motor de comentário).
+- **Cartão final "Você mandaria essa música para quem?"** (motor de compartilhamento) quando a música é de casal/saudade.
+- **Começar pelo fim** (o clímax triste por 2 s) e voltar com "Tudo começou com..." em histórias de perda/saudade.
+- **Objeto-símbolo em inserto de mão** (pulseira, coroa de flores, foto) e **relógio grande** na hora da virada (já temos
+  `telas.ts` e o relógio do `quarto`).
+- **Escolha de música:** sad internacional viral (Chase Atlantic, Billie Eilish, Olivia Rodrigo, Lana Del Rey) e romântica
+  brasileira muito conhecida (Luan Santana, Rubel, Marisa Monte, Marília Mendonça). Os pedidos nos comentários deles são
+  boa lista de próximas músicas: Marília Mendonça, "Que se chama amor", Anjos, Último Romance.
+- **Não precisa animação rica para viralizar:** os três usam bonecos muito simples. O que segura é a história, o objeto,
+  a luz e a legenda. Nossa vantagem (mundo 3D pintado, fluidez nandupal) é bônus, não substitui o roteiro.
+
 ## O que melhorar (atualizar a cada estudo)
+- (09/12/2026, estudo @ecoemcena.bs etc.) Abrir com o cartão "MÚSICA / Artista · nossa interpretação", legenda com pergunta
+  de dilema "Comenta SIM ou NÃO 👇" e fechar com "Você mandaria essa música para quem?". Objeto-símbolo em inserto.
 - **Música:** legenda só com hashtags (lovely, Djo) ficou em ~200 views; com gancho + pergunta passou de 1,3 mil. Sempre gancho + pergunta.
 - **Games:** Code: Veronica caiu para 359 — nome menos conhecido e título longo demais (3 ideias numa frase).
   Título com UMA imagem forte e curta (ex.: "Um sino toca e a aldeia inteira para") e nome do jogo conhecido rende mais.

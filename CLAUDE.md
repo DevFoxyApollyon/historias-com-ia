@@ -350,10 +350,18 @@ Cada roteiro diz no topo se é **música** (`roteiros/musica/`) ou **games** (`r
   (a coleira guardada, a carta que ele nunca jogou), (4) ações que mostram o sentimento sem nomear ("disse que ia
   comprar pão" e chorou na garagem), (5) uma dor universal em que quem assiste se reconhece, (6) o fim que responde ao gancho.
   Antes de escrever, listar no roteiro: tema da música, quem vive a história, o objeto escondido e a virada final.
-- **Legenda (Descrição) no padrão que mais engaja:** pergunta direta ("E você, já...?" + 1 emoji) → a história em 2 a 4
-  frases → pedir para comentar e pedir a próxima música → "🎵 Artista – Música (Álbum, ano)" → 5 hashtags
-  (sempre `#significadodasmusicas`, mais artista, música e o tema da história).
-- **Escolha da música:** muito conhecidas, de várias épocas e gêneros, e as pedidas nos comentários.
+- **Legenda (Descrição) no padrão que mais engaja (atualizada 09/12/2026 com o @ecoemcena.bs, 1,1 mi de views):**
+  pergunta direta ("Já amou alguém que...?" / "E você, já...?" + 1 emoji) → a história em 2 a 3 frases com o objeto, o tempo
+  (idade, "todo verão", "3 da manhã") e a virada → "Essa é a nossa interpretação de <Música> 🎧 <Artista>" → **pergunta de
+  dilema "Comenta SIM ou NÃO 👇"** (comentar custa uma palavra) → "Segue pra não perder a próxima história ✨" → 5 hashtags
+  (sempre `#significadodasmusicas`, mais música, artista, o tema em português e `#sad` quando for triste).
+- **Abertura e fechamento do vídeo de música:** 2-3 s de cartão "<MÚSICA>" grande + "<Artista> · nossa interpretação" sobre um
+  plano vazio com o objeto da história; em história de perda/saudade, pode começar pelo fim (2 s do clímax) e voltar com
+  "Tudo começou com...". Música de casal/saudade fecha com o cartão "Você mandaria essa música para quem?". Estudo completo:
+  `referencias/canais/CANAIS.md` → "@ecoemcena.bs, @ruasemsaida.ia e @mundoanimado01_".
+- **Escolha da música:** muito conhecidas, de várias épocas e gêneros, e as pedidas nos comentários. O que mais viraliza nas
+  referências: sad internacional (Chase Atlantic, Billie Eilish, Olivia Rodrigo) e romântica brasileira famosa (Luan Santana,
+  Rubel, Marisa Monte, Marília Mendonça). Música famosa rende ~30× mais que história inventada.
 - Personagens, cenários e textos originais. Nada de rostos reais nem logos. Capa de álbum/caixa do jogo só no card da capa (foto do Spotify / imagem do jogo).
 - Vídeos de referência e vídeos do usuário não vão para o git (`*.mp4` está no `.gitignore`).
 

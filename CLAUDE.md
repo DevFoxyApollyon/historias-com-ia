@@ -194,6 +194,12 @@ Confira tudo na folha `Elenco` (dentro de `templates/`: `npx remotion still src/
     (corpo inclinado no susto/corrida) e `camCortes(t, [{ t0, cam, empurra, treme }])` (câmera por cortes secos com
     empurrão de 3 a 8% e tremor curto; nada de deslizar entre planos). Close de reação = câmera a ≥ 2,2 m, fov 38, olhando
     y ≈ 1,0 (cabeça inteira). Exemplo completo: composição `EstiloNandupal` (`videos/nandu/EstiloNandupal.tsx`, 8 s).
+    **Choro de anime (usuário, 09/12/2026).** Nunca usar a lágrima-palito antiga: o choro tem 3 tempos com expressões
+    próprias em `toon.ts`: `marejado` (olho molhado com brilho e água na pálpebra, gota no canto: segurando o choro),
+    `chorando` (rios que ondulam até o queixo e pingam) e `berreiro` (cachoeira de anime com respingos). Junto: `soluco(t,
+    forca)` (`animacao.ts`) em `encolher`, `headTilt` e no `Ator.escala` (tranco do corpo), `blink: false`, cabeça
+    baixando, mão no peito ou limpando o rosto (`maos: "rosto"`), e `<FundoEmocao simbolo="nuvem">` no berreiro.
+    Exemplo: composição `ChoroAnime` (6 s).
 O roteiro (`roteiros/MODELO.md`) tem o bloco **Plano visual** e as colunas de plano e transição para isso.
 
 ## Regras de animação (lista do usuário, 05/12/2026) — 55 regras (cada linha do usuário = uma regra)

@@ -107,3 +107,11 @@ export const camCortes = (t: number, planos: { t0: number; cam: Plano; empurra?:
   const d = (n: number) => (Math.sin(q * 12.9898 + n * 78.233) * 43758.5453) % 1 * tr;
   return { pos: [p.cam.pos[0] + d(1), p.cam.pos[1] + d(2), p.cam.pos[2]] as [number, number, number], look: p.cam.look, fov };
 };
+
+/** soluço de choro: pulsos irregulares (~1,7 por segundo) 0..1, em degraus. Use em encolher (ombros sobem),
+ *  em amassaEstica (o corpo dá um tranco) e em headTilt. forca 0..1 */
+export const soluco = (t: number, forca = 1) => {
+  const q = Math.floor(t * 12) / 12, base = q * 1.7 + 0.35 * Math.sin(q * 2.3);
+  const f = base - Math.floor(base);
+  return forca * (f < 0.18 ? Math.sin((f / 0.18) * Math.PI) : 0);
+};

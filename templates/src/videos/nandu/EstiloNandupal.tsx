@@ -11,7 +11,7 @@ import { Impacto, FundoEmocao, Tremor } from "../comum/Efeitos";
 import { GAROTO, vida, FrontOpts } from "../comum/toon";
 import { EXTRAS } from "../comum/musica";
 import { LUZ_TODOS } from "../comum/kitcidade";
-import { amassaEstica, camCortes, estalo, fasePasso, chaves } from "../comum/animacao";
+import { amassaEstica, camCortes, estalo, fasePasso, chaves, soluco } from "../comum/animacao";
 import { V3 } from "../comum/kitcenarios";
 
 export const NANDU_FRAMES = 240;
@@ -87,6 +87,55 @@ export const EstiloNandupal: React.FC = () => {
       <Impacto de={q(SUSTO)} x={540} y={900} />
       <FundoEmocao de={q(PERGUNTA + 0.15)} ate={q(PULO - 0.25)} simbolo="?" cor="#f07a7a" buraco={{ x: 540, y: 1000, rx: 420, ry: 640 }} />
       <Impacto de={q(POUSO)} x={540} y={1050} dur={10} />
+    </AbsoluteFill>
+  );
+};
+
+// ---------------- ChoroAnime (6 s): o choro em 3 tempos, cada um com seu plano ----------------
+// 0-1,6 s segurando o choro (marejado, lábio tremendo, cabeça baixando) -> estala para o close e as lágrimas descem
+// (chorando: rios + gotas) -> corte para o plano médio no berreiro (cachoeira, soluço sacudindo o corpo, fundo nuvem)
+// -> limpa o rosto com a mão (chorando, soluço fraco). Composição "ChoroAnime" (180 quadros).
+export const CHORO_FRAMES = 180;
+const DESCE = 1.6, BERRA = 3.3, LIMPA = 4.9;
+const choroso: Ator = {
+  o: GAROTO,
+  onde: () => GAROTO_EM,
+  f: (t): FrontOpts => {
+    const v = vida(t, GAROTO.seed), s = soluco(t, t < DESCE ? 0.2 : t < BERRA ? 0.6 : t < LIMPA ? 1 : 0.45);
+    const baixa = chaves(t, [[0, 0], [0.5, -4], [DESCE, -7], [BERRA, 2], [LIMPA, -5]], 0.3); // cabeça (graus)
+    if (t < DESCE) return { ...v, blink: false, expr: "marejado", headTilt: baixa + 1.2 * Math.sin(Math.floor(t * 12) * 2.1), encolher: 0.15 + s * 0.3, maos: "peito" };
+    if (t < BERRA) return { ...v, blink: false, expr: "chorando", headTilt: baixa + s * 3, encolher: 0.25 + s * 0.5, maos: "peito" };
+    if (t < LIMPA) return { ...v, blink: false, expr: "berreiro", headTilt: baixa + s * 5, encolher: 0.35 + s * 0.6 };
+    return { ...v, blink: false, expr: "chorando", headTilt: baixa + s * 2, encolher: 0.2 + s * 0.3, maos: "rosto" };
+  },
+  escala: (t) => {
+    const [sx, sy] = amassaEstica(t, [{ t: DESCE, tipo: "amassa", forca: 0.08 }, { t: DESCE, tipo: "estica", forca: 0.1 }, { t: BERRA, tipo: "estica", forca: 0.16 }]);
+    const k = 1 - 0.06 * soluco(t, t < DESCE ? 0.3 : t < BERRA ? 0.7 : t < LIMPA ? 1 : 0.5); // tranco do soluço
+    return [sx / Math.sqrt(k), sy * k];
+  },
+  inclina: (t) => (t >= BERRA && t < LIMPA ? 0.05 * Math.sin(Math.floor(t * 12) * 1.3) : 0),
+};
+const closeChoro = { pos: [0.62, 1.12, 0.9] as V3, look: [0.6, 1.0, -1.6] as V3, fov: 36 };
+const closeMais = { pos: [0.6, 1.1, 0.75] as V3, look: [0.6, 1.02, -1.6] as V3, fov: 34 };
+const medioChoro = { pos: [0.75, 1.2, 1.8] as V3, look: [0.6, 0.9, -1.6] as V3, fov: 40 };
+const PLANOS_CHORO = [
+  { t0: 0, cam: closeChoro, empurra: 0.06 },
+  { t0: DESCE, cam: closeMais, empurra: 0.07, treme: 0.2 },
+  { t0: BERRA, cam: medioChoro, empurra: 0.05, treme: 0.3 },
+  { t0: LIMPA, cam: closeChoro, empurra: 0.03 },
+];
+export const ChoroAnime: React.FC = () => {
+  const f = useCurrentFrame(), t = f / S, L = LUZ_TODOS.salaCasa;
+  const q = (s: number) => Math.round(s * S);
+  return (
+    <AbsoluteFill style={{ background: L.ceu }}>
+      <Tremor de={q(BERRA)} ate={q(BERRA + 0.3)} forca={12}>
+        <ThreeCanvas width={1080} height={1920} gl={{ antialias: false }} camera={{ fov: 45 }}>
+          <CenaViva nome="salaCasa" t={t} elenco={[choroso]} cam={(tt) => camCortes(tt, PLANOS_CHORO)} />
+        </ThreeCanvas>
+      </Tremor>
+      <Acabamento luz={L.rim ?? L.cor} canto="topoDir" nevoa={L.chao} forca={0.45} />
+      <FundoEmocao de={q(BERRA + 0.1)} ate={q(LIMPA)} simbolo="nuvem" cor="#6a8ac8" buraco={{ x: 540, y: 1000, rx: 430, ry: 660 }} />
     </AbsoluteFill>
   );
 };

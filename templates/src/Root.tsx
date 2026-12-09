@@ -7,7 +7,7 @@ import { BannerDemo } from "./videos/comum/Banner";
 import { Elenco } from "./videos/comum/Elenco";
 import { Cenarios, NOMES } from "./videos/comum/Cenarios";
 import { EfeitosDemo } from "./videos/comum/Efeitos";
-import { EstiloNandupal, NANDU_FRAMES } from "./videos/nandu/EstiloNandupal";
+import { EstiloNandupal, NANDU_FRAMES, ChoroAnime, CHORO_FRAMES } from "./videos/nandu/EstiloNandupal";
 import { Vivo, VIVO_QUADROS } from "./videos/comum/Vivo";
 import { PisaShort, PISA_FRAMES } from "./videos/pisa/Pisa";
 import { BridgeShort, BRIDGE_FRAMES } from "./videos/bridge/Bridge";
@@ -87,6 +87,7 @@ export const Root: React.FC = () => (
     <Composition id="Cenarios" component={Cenarios} durationInFrames={NOMES.length + 1} fps={30} width={1080} height={1920} />
     <Composition id="EfeitosDemo" component={EfeitosDemo} durationInFrames={90} fps={30} width={1080} height={1920} />
     <Composition id="EstiloNandupal" component={EstiloNandupal} durationInFrames={NANDU_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="ChoroAnime" component={ChoroAnime} durationInFrames={CHORO_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="Vivo" component={Vivo} durationInFrames={VIVO_QUADROS} fps={30} width={1080} height={1920} />
     <Composition id="Elenco" component={Elenco} durationInFrames={4} fps={30} width={1080} height={1920} />
     <Still id="Capa" component={Capa} width={1080} height={1920} defaultProps={capaPadrao} />

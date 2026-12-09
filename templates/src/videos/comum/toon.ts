@@ -279,9 +279,11 @@ export type Expr = "neutral" | "stern" | "grin" | "laugh" | "whistle" | "nervous
   | "blush" | "shy" | "love" | "cry" | "surprised" | "sweat" | "annoyed" | "sleepy" | "determined"
   // estilo próprio (dez/2026)
   | "linha" | "olhaLado" | "olhosGrandes" | "apaixonado" | "estrelas" | "emburrado" | "choro" | "piscadinha" | "pensativo"
-  | "envergonhado" | "assustado" | "feliz" | "gatinho" | "tedio" | "olhaBaixo";
+  | "envergonhado" | "assustado" | "feliz" | "gatinho" | "tedio" | "olhaBaixo"
+  // choro de anime (09/12/2026): marejado = segurando o choro; chorando = olho aberto com rios; berreiro = cachoeira
+  | "marejado" | "chorando" | "berreiro";
 type EyeK = "blank" | "dot" | "small" | "lid" | "slit" | "happy" | "dash" | "squeeze" | "shock" | "shockHalf" | "spiral" | "oval" | "ovalLid"
-  | "linhaV" | "lado" | "grande" | "coracao" | "estrela" | "cima" | "susto" | "baixo";
+  | "linhaV" | "lado" | "grande" | "coracao" | "estrela" | "cima" | "susto" | "baixo" | "molhado";
 type MouthK = "dash" | "frown" | "smirk" | "smile" | "smileWide" | "grin" | "laugh" | "o" | "O" | "wave" | "teeth" | "lick" | "pout" | "gato" | "aberta";
 /** eyes [back, front], brows [inner, outer] offsets in u (+ = down), mouth kind */
 const FACE: Record<Expr, { eye: [EyeK, EyeK]; brow: [number, number]; mouth: MouthK }> = {
@@ -326,20 +328,68 @@ const FACE: Record<Expr, { eye: [EyeK, EyeK]; brow: [number, number]; mouth: Mou
   gatinho: { eye: ["happy", "happy"], brow: [-1, -1], mouth: "gato" },
   tedio: { eye: ["slit", "slit"], brow: [1, 1], mouth: "dash" },
   olhaBaixo: { eye: ["baixo", "baixo"], brow: [-2, 1], mouth: "frown" },
+  marejado: { eye: ["molhado", "molhado"], brow: [-6, 3], mouth: "frown" },
+  chorando: { eye: ["molhado", "molhado"], brow: [-7, 4], mouth: "wave" },
+  berreiro: { eye: ["squeeze", "squeeze"], brow: [-8, 5], mouth: "O" },
 };
 /** marcas por cima do rosto (referência: o rosto troca a cada fala) */
-type Extra = { blush?: boolean; sweat?: boolean; tears?: boolean; anger?: boolean; sparkle?: boolean };
+/** tears: true/"rio" = rio fino descendo a bochecha com gotas; "cachoeira" = jorro de anime; "canto" = só uma gota no canto */
+type Extra = { blush?: boolean; sweat?: boolean; tears?: boolean | "rio" | "cachoeira" | "canto"; anger?: boolean; sparkle?: boolean };
 const EXTRA: Partial<Record<Expr, Extra>> = {
   nervous: { sweat: true }, worried: { sweat: true }, blush: { blush: true }, shy: { blush: true, sweat: true },
   love: { blush: true, sparkle: true }, cry: { tears: true }, sweat: { sweat: true }, annoyed: { anger: true },
   relief: { blush: true }, laugh: { blush: true },
   linha: { blush: true }, apaixonado: { blush: true }, estrelas: { sparkle: true }, emburrado: { blush: true }, choro: { tears: true },
   envergonhado: { blush: true, sweat: true }, assustado: { sweat: true }, feliz: { blush: true }, gatinho: { blush: true },
+  marejado: { blush: true, tears: "canto" }, chorando: { blush: true, tears: "rio" }, berreiro: { blush: true, tears: "cachoeira" },
 };
 const BLUSH = "rgba(255,110,130,0.55)", SWEAT = "#9fd4ff", TEAR = "#7cc4ff", ANGER = "#e0364a";
 const spark = (p: Pen, x: number, y: number, r: number) =>
   p.poly([[x, y - r], [x + 0.28 * r, y - 0.28 * r], [x + r, y], [x + 0.28 * r, y + 0.28 * r], [x, y + r], [x - 0.28 * r, y + 0.28 * r], [x - r, y], [x - 0.28 * r, y - 0.28 * r]], "#fff6c8", 0.18 * r);
-const extras = (p: Pen, expr: Expr, cx: number, cy: number, ex: number, fx: number, u: number, facing: number, side = false, blushY = cy + 11 * u) => {
+// ---- lágrimas de anime: azul claro com faixa de brilho, contorno fino; rios que ondulam e gotas que descem e caem ----
+const TEAR_A = "#a8dcff", TEAR_B = "#5aaef0";
+const fracT = (x: number) => x - Math.floor(x);
+const gota = (p: Pen, x: number, y: number, r: number, u: number) => {
+  p.poly([[x, y - 1.9 * r], [x + 0.75 * r, y - 0.5 * r], [x + r, y + 0.3 * r], [x + 0.6 * r, y + r], [x, y + 1.15 * r], [x - 0.6 * r, y + r], [x - r, y + 0.3 * r], [x - 0.75 * r, y - 0.5 * r]], TEAR_A, 1.4 * u);
+  p.ell(x - 0.35 * r, y + 0.1 * r, 0.22 * r, 0.4 * r, "rgba(255,255,255,0.9)", 0);
+};
+/** rio de lágrima do canto do olho até o queixo; largura ondula com o tempo (em degraus, como desenho) */
+const rio = (p: Pen, x: number, y0: number, y1: number, sd: number, u: number, t: number, largo: number) => {
+  const q = Math.floor(t * 12) / 12, n = 9, esq: P2[] = [], dir: P2[] = [];
+  for (let i = 0; i <= n; i++) {
+    const k = i / n, y = y0 + (y1 - y0) * k, cx = x + sd * (2 + 5 * k * k) * u;
+    const w = largo * u * (0.55 + 0.45 * k) * (1 + 0.18 * Math.sin(q * 11 + k * 7 + sd));
+    esq.push([cx - w, y]); dir.push([cx + w, y]);
+  }
+  const pts = [...esq, ...dir.reverse()];
+  p.g.save(); const gr = p.g.createLinearGradient(0, y0, 0, y1); gr.addColorStop(0, TEAR_A); gr.addColorStop(1, TEAR_B);
+  p.path(pts, true); p.g.fillStyle = gr; p.g.fill(); p.g.restore();
+  p.poly(pts, null, 1.4 * u);
+  p.stroke(esq.slice(1, -1).map(([a, b]) => [a + largo * 0.45 * u, b] as P2), 1.2 * u, "rgba(255,255,255,0.85)");
+  // gotinhas descendo dentro do rio e uma caindo do queixo
+  for (let j = 0; j < 2; j++) { const k = fracT(q * 0.9 + j * 0.5 + (sd > 0 ? 0.25 : 0)); const yy = y0 + (y1 - y0) * k; gota(p, x + sd * (2 + 5 * k * k) * u, yy, largo * 0.9 * u, u); }
+  const kc = fracT(q * 1.3 + (sd > 0 ? 0.5 : 0));
+  gota(p, x + sd * 7 * u, y1 + kc * 40 * u, largo * 0.85 * u * (1 - 0.4 * kc), u);
+};
+/** cachoeira de anime: dois jatos largos que saem do olho, abrem para fora e respingam */
+const cachoeira = (p: Pen, x: number, y0: number, sd: number, u: number, t: number) => {
+  const q = Math.floor(t * 12) / 12, n = 10, esq: P2[] = [], dir: P2[] = [];
+  for (let i = 0; i <= n; i++) {
+    const k = i / n, y = y0 + 58 * u * k, cx = x + sd * (6 + 26 * k) * u + sd * 3 * u * Math.sin(q * 14 + k * 5);
+    const w = (4 + 7 * k) * u * (1 + 0.12 * Math.sin(q * 17 + k * 9));
+    esq.push([cx - w, y]); dir.push([cx + w, y]);
+  }
+  const pts = [...esq, ...dir.reverse()];
+  p.g.save(); const gr = p.g.createLinearGradient(0, y0, 0, y0 + 58 * u); gr.addColorStop(0, TEAR_A); gr.addColorStop(1, TEAR_B);
+  p.path(pts, true); p.g.fillStyle = gr; p.g.fill(); p.g.restore();
+  p.poly(pts, null, 1.6 * u);
+  for (let k = 1; k < 4; k++) p.stroke(esq.slice(k, k + 5).map(([a, b]) => [a + (3 + k * 2) * u, b] as P2), 1.3 * u, "rgba(255,255,255,0.8)");
+  for (let j = 0; j < 4; j++) { // respingos saindo da ponta
+    const k = fracT(q * 1.6 + j * 0.25), bx = x + sd * (32 + 18 * k + j * 3) * u, by = y0 + (58 + 22 * k - 30 * k * (1 - k) * 2) * u;
+    gota(p, bx, by, (3.2 - 1.6 * k) * u, u);
+  }
+};
+const extras = (p: Pen, expr: Expr, cx: number, cy: number, ex: number, fx: number, u: number, facing: number, side = false, blushY = cy + 11 * u, t = 0, ey = cy) => {
   const E = EXTRA[expr];
   if (!E) return;
   const s = facing || 1;
@@ -349,8 +399,10 @@ const extras = (p: Pen, expr: Expr, cx: number, cy: number, ex: number, fx: numb
     p.poly([[x, y - 9 * u], [x + 4.5 * u, y + 1 * u], [x, y + 6 * u], [x - 4.5 * u, y + 1 * u]], SWEAT, 2 * u);
   }
   if (E.tears) for (const sd of side ? [1] : [-1, 1]) {
-    const x = fx + sd * ex, y = cy + 6 * u;
-    p.poly([[x - 3 * u, y], [x + 3 * u, y], [x + 4 * u, y + 22 * u], [x, y + 27 * u], [x - 4 * u, y + 22 * u]], TEAR, 1.6 * u);
+    const x = fx + sd * ex, y = ey + 8 * u, tipo = E.tears === true ? "rio" : E.tears;
+    if (tipo === "canto") { if (sd > 0 || side) gota(p, x + sd * 7 * u, y + 2 * u + 2 * u * Math.sin(Math.floor(t * 12) * 0.7), 2.6 * u, u); }
+    else if (tipo === "cachoeira") cachoeira(p, x, y - 2 * u, sd, u, t);
+    else rio(p, x + sd * 3 * u, y, cy + 44 * u, sd, u, t, 2.6);
   }
   if (E.anger) {
     const x = cx + 32 * u * s, y = cy - 30 * u;
@@ -382,6 +434,15 @@ const eye = (p: Pen, kind: EyeK, x: number, ey: number, u: number, side: number,
     case "coracao": { const r = 8 * u; p.poly([[x, ey + r], [x - r, ey - 0.1 * r], [x - 0.9 * r, ey - 0.65 * r], [x - 0.45 * r, ey - 0.85 * r], [x, ey - 0.45 * r], [x + 0.45 * r, ey - 0.85 * r], [x + 0.9 * r, ey - 0.65 * r], [x + r, ey - 0.1 * r]], "#ff4a6a", 2 * u); break; }
     case "estrela": spark(p, x, ey, 10 * u); break;
     case "baixo": p.arc(x, ey - 1 * u, 7 * u, 5 * u, 20, 160, lw); break; // olhando para baixo (pálpebra curva)
+    case "molhado": { // olho marejado de anime: oval maior, fundo azul de água, dois brilhos grandes e a água na pálpebra de baixo
+      p.ell(lx, ey, 6.4 * u, 9.4 * u, INK, 0);
+      p.ell(lx, ey + 3.4 * u, 5 * u, 5.2 * u, "rgba(110,185,255,0.75)", 0, 0, 180);
+      p.ell(lx - 2.2 * u, ey - 3.6 * u, 2.6 * u, 3.2 * u, WHITE, 0);
+      p.dot(lx + 2.4 * u, ey + 3.2 * u, 1.3 * u, WHITE);
+      p.ell(x, ey + 9.2 * u, 7.5 * u, 2.2 * u, "rgba(168,220,255,0.9)", 1.2 * u, 0, 180);
+      p.arc(x, ey + 8.4 * u, 6.5 * u, 1.2 * u, 200, 340, 1.1 * u, "rgba(255,255,255,0.9)");
+      break;
+    }
     case "ovalLid": p.ell(lx, ey + 1.5 * u, 4.6 * u, 6.4 * u, INK, 0); p.stroke([[x - 6 * u, ey - 4 * u], [x + 6 * u, ey - 4 * u]], 3 * u); break;
     case "small": p.ell(lx, ey, 3 * u, 4.4 * u, INK, 0); break;
     case "lid": p.ell(lx, ey - u, 7 * u, 6 * u, INK, 0, 0, 180); p.stroke([[x - 9 * u, ey - u], [x + 9 * u, ey - u]], lw); break;
@@ -436,7 +497,7 @@ const mouth = (p: Pen, kind: MouthK, mx: number, my: number, u: number, k = 1) =
 /** face v2 (front / 3-4). u = 1 % of the head path width W. Eyes 26u apart on the centre line, brows 20u up, mouth 20u
  *  down, everything slid toward the facing side. No blush, no catchlights. */
 const faceFront = (p: Pen, cx: number, cy: number, W: number, expr: Expr, facing: number, look: number, lid: number, brim: boolean,
-  skin: string, moustache?: string, stout = false, fala = 0, fofo = false, olhos?: string, vilao = false) => {
+  skin: string, moustache?: string, stout = false, fala = 0, fofo = false, olhos?: string, vilao = false, t = 0) => {
   const u = W / 100, F0 = FACE[expr], fx = cx + 7 * u * facing;
   // vilão: sorriso vira sorriso de canto, sobrancelha em V forte (inner bem baixo)
   const VMOUTH: Partial<Record<MouthK, MouthK>> = { smile: "smirk", smileWide: "smirk", grin: "smirk", laugh: "teeth", gato: "smirk", aberta: "teeth", wave: "frown", o: "frown", pout: "frown" };
@@ -470,7 +531,7 @@ const faceFront = (p: Pen, cx: number, cy: number, W: number, expr: Expr, facing
   } else mouth(p, F.mouth, mx, my, u, fofo ? 0.7 : 1);
   if (moustache) for (const s of [-1, 1])
     taper(p, [mx + s * 1.5 * u, cy + 12.5 * u], [mx + s * (stout ? 19 : 15) * u, cy + (stout ? 10.5 : 15) * u], stout ? 5.5 * u : 4.5 * u, 1.6 * u, moustache);
-  extras(p, expr, cx, cy, ex, fx, u, facing, false, fofo ? ey + 15 * u : cy + 11 * u);
+  extras(p, expr, cx, cy, ex, fx, u, facing, false, fofo ? ey + 15 * u : cy + 11 * u, t, ey);
 };
 
 /** profile face (facing screen-right): one eye, brow, nose tick, mouth near the front edge; no skin bump nose, no ear */
@@ -1224,7 +1285,7 @@ export const bodyFront = (p: Pen, o0: Outfit, opts: FrontOpts) => {
       p.clip(hp, () => p.clip([[0, hc + 0.3 * H.b], [600, hc + 0.3 * H.b], [600, 1000], [0, 1000]], () => { p.poly(bp, o.barba!, 0); p.ell(300 + 8 * u * facing, hc + 20 * u, 13 * u, 7 * u, skin, 0); }));
     }
     if (o.hat === "tufos" || (o.fofo && o.hat === "long") || (o.hat === "capuz" && o.hair)) franja(p, o, H, 300, hc, seed, ow); // franja na testa; a sobrancelha fica por cima (estilo próprio)
-    faceFront(p, 300, hc, W, expr, facing, look, lid, brim, skin, o.moustache, o.build === "stout", fala, !!o.fofo, o.olhos, !!o.vilao);
+    faceFront(p, 300, hc, W, expr, facing, look, lid, brim, skin, o.moustache, o.build === "stout", fala, !!o.fofo, o.olhos, !!o.vilao, idle ?? phase);
     if (o.glasses) {
       const gx = 300 + 7 * u * facing;
       for (const sd of [-1, 1]) p.ell(gx + sd * 13 * u, hc - 0.5 * u, 11 * u, 7.5 * u, o.glasses, 2.6 * u);

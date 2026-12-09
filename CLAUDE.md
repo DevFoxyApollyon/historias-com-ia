@@ -188,6 +188,12 @@ Confira tudo na folha `Elenco` (dentro de `templates/`: `npx remotion still src/
     marca de raiva, `sweat`, `choro`) e voltando ao normal; (g) **ação em ciclo curto** de 3 a 4 desenhos (bater, mexer,
     correr) com respingos/partículas soltas; (h) `<Tremor>` na batida. Por vídeo: pelo menos 2 impactos, 1 fundo de
     emoção e 3 closes de reação. Nada de câmera flutuando sem motivo nem rosto parado por mais de 2 legendas.
+    **Estilo padrão dos vídeos novos (usuário escolheu, 09/12/2026).** Ferramentas (`comum/animacao.ts` + `CenaViva`):
+    `estalo(t, t0)` (segura → recua → estala em ~4 quadros → assenta), `amassaEstica(t, [{ t, tipo: "amassa" | "estica" |
+    "pousa" }])` em `Ator.escala` (squash & stretch a partir da sola, volume constante, troca "em dois"), `Ator.inclina`
+    (corpo inclinado no susto/corrida) e `camCortes(t, [{ t0, cam, empurra, treme }])` (câmera por cortes secos com
+    empurrão de 3 a 8% e tremor curto; nada de deslizar entre planos). Close de reação = câmera a ≥ 2,2 m, fov 38, olhando
+    y ≈ 1,0 (cabeça inteira). Exemplo completo: composição `EstiloNandupal` (`videos/nandu/EstiloNandupal.tsx`, 8 s).
 O roteiro (`roteiros/MODELO.md`) tem o bloco **Plano visual** e as colunas de plano e transição para isso.
 
 ## Regras de animação (lista do usuário, 05/12/2026) — 55 regras (cada linha do usuário = uma regra)

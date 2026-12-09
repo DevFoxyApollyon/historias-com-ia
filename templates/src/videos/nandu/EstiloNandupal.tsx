@@ -1,0 +1,92 @@
+// Teste do estilo "feito à mão" (referência @nandupal_anime, usuário 09/12/2026). 8 s, sala de casa à noite.
+// Mostra o ritmo, não uma história: pose que SEGURA e ESTALA, squash & stretch no susto e no pulo, câmera por CORTES
+// (plano médio -> close no susto -> aberto -> close do pai -> dois), quadro de impacto, fundo da emoção e tremor.
+// Composição "EstiloNandupal" (240 quadros). Sem áudio.
+import React from "react";
+import { AbsoluteFill, useCurrentFrame } from "remotion";
+import { ThreeCanvas } from "@remotion/three";
+import { CenaViva, Ator } from "../comum/CenaViva";
+import { Acabamento } from "../comum/Acabamento";
+import { Impacto, FundoEmocao, Tremor } from "../comum/Efeitos";
+import { GAROTO, vida, FrontOpts } from "../comum/toon";
+import { EXTRAS } from "../comum/musica";
+import { LUZ_TODOS } from "../comum/kitcidade";
+import { amassaEstica, camCortes, estalo, fasePasso, chaves } from "../comum/animacao";
+import { V3 } from "../comum/kitcenarios";
+
+export const NANDU_FRAMES = 240;
+const S = 30; // quadros por segundo
+
+// marcas de tempo (s)
+const SUSTO = 2.1, PAI_ENTRA = 3.6, PAI_PARA = 4.9, PERGUNTA = 5.1, PULO = 6.6, POUSO = 7.05;
+
+const GAROTO_EM: V3 = [0.6, 0, -1.6];
+const paiX = (t: number) => -3.3 + 2.75 * chaves(t, [[0, 0], [PAI_ENTRA, 1]], PAI_PARA - PAI_ENTRA);
+
+const garoto: Ator = {
+  o: GAROTO,
+  onde: (t) => [GAROTO_EM[0], Math.max(0, 0.42 * Math.sin(Math.PI * Math.min(1, Math.max(0, (t - PULO) / (POUSO - PULO))))), GAROTO_EM[2]],
+  f: (t): FrontOpts => {
+    const v = vida(t, GAROTO.seed);
+    if (t < SUSTO - 0.1) return { ...v, expr: "linha", prop: "phone", maos: "segurar" };           // segura: lendo
+    if (t < SUSTO) return { ...v, expr: "olhaBaixo", prop: "phone", encolher: 0.4 };               // antecipação
+    if (t < PAI_ENTRA) return { ...v, expr: "olhosGrandes", prop: "phone", sinal: "exclamacao", sinalT: Math.min(1, (t - SUSTO) * 6), pulo: 0.15 * Math.max(0, 1 - (t - SUSTO) * 5) };
+    if (t < PERGUNTA) return { ...v, expr: "assustado", look: -1, maos: "nuca" };                   // vira para o pai
+    if (t < PULO - 0.12) return { ...v, expr: "sweat", look: -1, maos: "nuca", encolher: 0.3 };
+    if (t < POUSO + 0.2) return { ...v, expr: "estrelas", maos: "acenar", pulo: 0 };
+    return { ...v, expr: "feliz", maos: "pazDupla" };
+  },
+  escala: (t) => amassaEstica(t, [
+    { t: SUSTO, tipo: "amassa", forca: 0.12 }, { t: SUSTO, tipo: "estica", forca: 0.2 },
+    { t: PULO, tipo: "amassa", forca: 0.18 }, { t: PULO, tipo: "estica", forca: 0.22 }, { t: POUSO, tipo: "pousa", forca: 0.2 },
+  ]),
+  inclina: (t) => (t >= SUSTO && t < SUSTO + 0.5 ? 0.12 * (1 - estalo(t, SUSTO + 0.25, 0.12, 0.05)) : 0),
+};
+
+const pai: Ator = {
+  o: EXTRAS.pai,
+  onde: (t) => [paiX(t), 0, -1.75],
+  f: (t): FrontOpts => {
+    const v = vida(t, EXTRAS.pai.seed);
+    if (t < PAI_PARA) return { ...v, mode: "anda", phase: fasePasso(t, 1.6, 8, 2), facing: 1, expr: "neutral" };
+    if (t < PULO) return { ...v, expr: "pensativo", look: 1, sinal: "pergunta", sinalT: Math.min(1, (t - PERGUNTA) * 5) };
+    return { ...v, expr: "feliz", look: 1, maos: "acenar" };
+  },
+  escala: (t) => amassaEstica(t, [{ t: PAI_PARA, tipo: "pousa", forca: 0.08 }]), // assenta ao parar
+};
+
+// planos (câmera por cortes; um close a cada virada)
+const meio = { pos: [0.85, 1.2, 1.4] as V3, look: [0.6, 0.95, -1.6] as V3, fov: 40 };
+const close = { pos: [0.62, 1.12, 0.75] as V3, look: [0.6, 1.02, -1.6] as V3, fov: 38 };
+const aberto = { pos: [-0.2, 1.55, 4.0] as V3, look: [-0.15, 1.0, -2.2] as V3, fov: 54 };
+const closePai = { pos: [-0.5, 1.12, 0.6] as V3, look: [-0.55, 1.02, -1.75] as V3, fov: 38 };
+const dois = { pos: [0.05, 1.3, 3.5] as V3, look: [0.05, 1.0, -1.7] as V3, fov: 44 };
+const PLANOS = [
+  { t0: 0, cam: meio, empurra: 0.02 },
+  { t0: SUSTO, cam: close, empurra: 0.08, treme: 0.35 },
+  { t0: PAI_ENTRA, cam: aberto, empurra: 0.02 },
+  { t0: PERGUNTA, cam: closePai, empurra: 0.06 },
+  { t0: PULO - 0.25, cam: dois, empurra: 0.03, treme: 0.0 },
+  { t0: POUSO, cam: dois, empurra: 0.05, treme: 0.25 },
+];
+
+export const EstiloNandupal: React.FC = () => {
+  const f = useCurrentFrame(), t = f / S, L = LUZ_TODOS.salaCasa;
+  const q = (s: number) => Math.round(s * S);
+  return (
+    <AbsoluteFill style={{ background: L.ceu }}>
+      <Tremor de={q(SUSTO)} ate={q(SUSTO + 0.35)} forca={16}>
+        <Tremor de={q(POUSO)} ate={q(POUSO + 0.2)} forca={10}>
+          <ThreeCanvas width={1080} height={1920} gl={{ antialias: false }} camera={{ fov: 45 }}>
+            <CenaViva nome="salaCasa" t={t} elenco={[garoto, pai]} cam={(tt) => camCortes(tt, PLANOS)} />
+          </ThreeCanvas>
+        </Tremor>
+      </Tremor>
+      <Acabamento luz={L.rim ?? L.cor} canto="topoDir" nevoa={L.chao} forca={0.45} />
+      <FundoEmocao de={q(SUSTO + 0.2)} ate={q(PAI_ENTRA)} simbolo="!" cor="#f0c040" buraco={{ x: 540, y: 1000, rx: 420, ry: 640 }} />
+      <Impacto de={q(SUSTO)} x={540} y={900} />
+      <FundoEmocao de={q(PERGUNTA + 0.15)} ate={q(PULO - 0.25)} simbolo="?" cor="#f07a7a" buraco={{ x: 540, y: 1000, rx: 420, ry: 640 }} />
+      <Impacto de={q(POUSO)} x={540} y={1050} dur={10} />
+    </AbsoluteFill>
+  );
+};

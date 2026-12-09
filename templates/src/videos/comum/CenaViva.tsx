@@ -26,6 +26,10 @@ export type Ator = {
   onde: (t: number, lugares: Record<string, V3>) => V3;
   /** altura do assento (m) quando senta num banco/cadeira */
   senta?: number;
+  /** squash & stretch do cartão [x, y] (amassaEstica em animacao.ts); escala a partir da sola */
+  escala?: (t: number) => [number, number];
+  /** inclinação do corpo inteiro (rad, + = para a esquerda da tela): corrida, susto, empurrão */
+  inclina?: (t: number) => number;
 };
 /** água parada no chão: reflexo mais forte */
 const AGUA: Partial<Record<NomeCenario, number>> = { pierNevoa: 0.4, ponteRiacho: 0.25, piscina: 0.3 };
@@ -89,6 +93,10 @@ export const CenaViva: React.FC<{ nome: NomeCenario; t: number; elenco: Ator[]; 
     at.b.grupo.position.set(p[0], y, p[2]);
     if (td !== at.ultimo) { at.ultimo = td; at.b.redesenha({ ...at.a.f(td), ...(at.a.senta !== undefined ? { assento: sentarEm(at.a.senta).assento } : {}) }); }
     olheParaCamera(at.b.card, c);
+    // squash/stretch e inclinação também "em dois" (troca junto com o desenho)
+    const [sx, sy] = at.a.escala ? at.a.escala(td) : [1, 1];
+    at.b.card.scale.set(sx, sy, 1);
+    at.b.card.rotation.z = at.a.inclina ? at.a.inclina(td) : 0;
   }
   return <primitive object={root} />;
 };

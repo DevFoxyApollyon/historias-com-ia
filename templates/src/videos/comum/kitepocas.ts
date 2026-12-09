@@ -166,8 +166,8 @@ export const vilaMedieval = (b: Add, m: Mat, o: V3): Montado => {
   return { glows, movem: [
       ...piscaFogo(chamas),
       ...chamines.slice(0, 4).map((p) => ({ tipo: "flocos" as const, min: [p[0] - 0.2, p[1], p[2] - 0.2] as V3, max: [p[0] + 0.3, p[1] + 2.5, p[2] + 0.2] as V3, n: 14, cor: "#c8c0c8", tam: 0.35, vel: 0.35, sobe: true })),
-      { tipo: "pessoa", de: add(o, [-0.8, 0, -20]), para: add(o, [0.6, 0, -10]), vel: 0.3, vulto: true },
-      { tipo: "pessoa", de: add(o, [0.9, 0, -9]), para: add(o, [-0.5, 0, -22]), vel: 0.25, vulto: true, fase: 0.5 },
+      { tipo: "pessoa", de: add(o, [-1.85, 0, -14]), para: add(o, [-1.85, 0, -7]), vel: 0.3, vulto: true },
+      { tipo: "pessoa", de: add(o, [1.85, 0, -8]), para: add(o, [1.85, 0, -15]), vel: 0.25, vulto: true, fase: 0.5 },
     ],
     lugares: { rua: add(o, [0, 0, -2]), carroca: add(o, [-0.6, 0, -6.4]), fundo: add(o, [0, 0, -14]), porta: add(o, [-2.0, 0, -1.9]) },
     cameras: { rua: { pos: add(o, [0.5, 1.6, 6]), look: add(o, [0, 2.4, -14]), fov: 50 }, perto: { pos: add(o, [1.2, 1.3, 1.8]), look: add(o, [-0.3, 1.3, -3]), fov: 44 } } };

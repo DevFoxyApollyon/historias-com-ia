@@ -16,7 +16,7 @@ export const NOMES = Object.keys(TODOS_CENARIOS) as NomeCenario[];
 const MOLD = NOMES.length;
 
 // pose do casal em cada cenário (em pé ou andando; sem sentar); `a`/`b` = nome do lugar (senão: primeiro lugar,
-// e a garota 0.62 m ao lado)
+// e a garota 0.9 m ao lado)
 type Pose = { a: FrontOpts; b: FrontOpts | null; sentaA?: number; sentaB?: number; la?: string; lb?: string; oa?: Outfit; ob?: Outfit };
 const POSES: Partial<Record<NomeCenario, Pose>> = {
   quarto: { a: { expr: "smile_closed" }, b: { expr: "blush" }, la: "centro", lb: "janela" },
@@ -74,7 +74,7 @@ export const Cenarios: React.FC = () => {
   const lugarA = (lg: Record<string, V3>) => pe(pz.la, (pz.la && lg[pz.la]) || Object.values(lg)[0]);
   const elenco: Ator[] = [{ o: pz.oa ?? GAROTO, f: (tt) => ({ ...vida(tt, GAROTO.seed), ...pz.a }), onde: (_, lg) => lugarA(lg), senta: pz.sentaA }];
   if (pz.b) elenco.push({ o: pz.ob ?? GAROTA, f: (tt) => ({ ...vida(tt, GAROTA.seed), ...pz.b! }), senta: pz.sentaB,
-    onde: (_, lg) => { if (pz.lb && lg[pz.lb]) return pe(pz.lb, lg[pz.lb]); const a = lugarA(lg); return [a[0] + 0.62, a[1], a[2] + 0.1]; } });
+    onde: (_, lg) => { if (pz.lb && lg[pz.lb]) return pe(pz.lb, lg[pz.lb]); const a = lugarA(lg); return [a[0] + 0.9, a[1], a[2] + 0.1]; } });
   return (
     <AbsoluteFill style={{ background: L.ceu }}>
       <ThreeCanvas width={1080} height={1920} gl={{ antialias: false }} camera={{ fov: 45 }}>

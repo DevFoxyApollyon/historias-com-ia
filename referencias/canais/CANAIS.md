@@ -79,6 +79,27 @@ Animação coreana feita à mão (144 mil seguidores), chibi com cabelo grande. 
 - Composição em diagonal, planos variados (aberto → close → detalhe) a cada 1 a 2 s.
 Virou a regra 37 do CLAUDE.md e o `comum/Efeitos.tsx` (`Impacto`, `FundoEmocao`, `Tremor`).
 
+## Canais no nosso estilo (boneco 2D chapado contando história) — busca de 09/12/2026
+
+| Canal | Tipo | Inscritos | Mais visto (amostra) | O que tem de bom |
+|---|---|---|---|---|
+| [Histórias em 1 minuto!](https://www.youtube.com/@Hist%C3%B3riasem1minuto) | games | 272 mil | Binding of Isaac 4,1 mi; God of War 3 357 mil; RE4 150 mil | "A história de X em 1 minuto": promessa clara no título, um jogo por vídeo, emoji no fim |
+| [rtr](https://www.youtube.com/@historiasdertr) | histórias "Nesse mundo" | 118 mil | Stand de máscara 1 mi; orelha que acende 1,1 mi; sombra da mãe 587 mil | boneco de cabeça redonda e moletom (igual ao nosso); série numerada ("Nesse Mundo #17"); regra absurda no título |
+| [PlayerAnimations Brasil](https://www.youtube.com/@PlayerAnimationsBrasil) | games/heróis | 126 mil | Miles Morales 1,2 mi; final bom de RE4 703 mil | animação curta de piada sobre o jogo, título "X é tipo..." |
+| [Estúdios do Apocalipse](https://www.youtube.com/@Est%C3%BAdiosApocalipse) | games dublado | 121 mil | Leon não sabe soletrar 1,5 mi | humor com personagem conhecido |
+| [Umbrella Toons](https://www.youtube.com/@UmbrellaToons) | games (só Resident Evil) | 75 | Leon agente 2 mil | MESMO nicho do nosso canal de games: 2D chapado, palavra amarela embaixo; título "X NÃO é/fez Y" (curiosidade que contradiz) |
+| [História dos Jogos](https://www.youtube.com/@Hist%C3%B3ria_dos_jogos) | games | 50 | GTA 6 / TLOU ~1,5 mil | série em partes ("Parte 1, 2...") |
+| [Historinhas Cantadas](https://www.youtube.com/@HistorinhasCantadas-z7w) | música | 64 | ~1 mil | música brasileira contada em desenho chapado, frase-chave grande embaixo |
+| [@animasolutions_](https://www.instagram.com/animasolutions_/) | música | 30,5 mil (IG) | Boys Don't Cry 195 mil curtidas | ver estudo acima |
+
+**O que os grandes fazem e nós ainda não:**
+- **Promessa no título** que todo mundo entende: "A história de X em 1 minuto" (272 mil inscritos só com isso).
+- **Série com número** ("Nesse Mundo #17", "Parte 2") para a pessoa ir atrás dos outros.
+- **Título que contradiz o que o fã acha:** "O Wesker NÃO nasceu Wesker", "Os inimigos de RE4 NÃO são zumbis".
+- **Fundo 2D simples e corte rápido**: quase todos são 2D puro (cenário pintado chato, câmera que dá zoom e corta),
+  não 3D. O que prende é a história e o rosto do boneco reagindo, não o cenário.
+- **Um jogo/música famoso por vídeo** (God of War, Spider-Man, Undertale, Creep): nome conhecido puxa views.
+
 ## O que melhorar (atualizar a cada estudo)
 - **Música:** legenda só com hashtags (lovely, Djo) ficou em ~200 views; com gancho + pergunta passou de 1,3 mil. Sempre gancho + pergunta.
 - **Games:** Code: Veronica caiu para 359 — nome menos conhecido e título longo demais (3 ideias numa frase).

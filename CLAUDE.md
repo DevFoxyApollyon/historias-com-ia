@@ -200,6 +200,11 @@ Confira tudo na folha `Elenco` (dentro de `templates/`: `npx remotion still src/
     forca)` (`animacao.ts`) em `encolher`, `headTilt` e no `Ator.escala` (tranco do corpo), `blink: false`, cabeça
     baixando, mão no peito ou limpando o rosto (`maos: "rosto"`), e `<FundoEmocao simbolo="nuvem">` no berreiro.
     Exemplo: composição `ChoroAnime` (6 s).
+38. **Ferramentas de IA de animação (estudo de 63 repositórios, usuário 09/12/2026):** `referencias/ferramentas-ia/REPOS.md`.
+    A RX 580 (AMD, sem CUDA) não roda os geradores de vídeo, e eles redesenham o personagem (fere 29-33 e 50-55): não usar.
+    Licença não comercial (Wav2Lip, OpenPose, SMPL-X, rosto do LivePortrait) nunca entra em vídeo do canal. RIFE/interpolação
+    nunca no boneco (desfaz o "em dois"). Vale: MediaPipe (CPU) para tirar atuação de um vídeo do usuário e o video2x
+    (Vulkan) para upscale, depois de testar. Repositório com 0-2 estrelas: ler o código antes de rodar.
 O roteiro (`roteiros/MODELO.md`) tem o bloco **Plano visual** e as colunas de plano e transição para isso.
 
 ## Regras de animação (lista do usuário, 05/12/2026) — 55 regras (cada linha do usuário = uma regra)

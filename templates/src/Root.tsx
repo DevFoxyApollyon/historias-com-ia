@@ -25,6 +25,7 @@ import { RE8, RE8Audio, RE8_FRAMES } from "./videos/re8/RE8";
 import { RE9, RE9Audio, RE9_FRAMES } from "./videos/re9/RE9";
 import { RE8SR, RE8SRAudio, RE8SR_FRAMES } from "./videos/re8sr/RE8SR";
 import { SH0, SH0Audio, SH0_FRAMES } from "./videos/sh0/SH0";
+import { TLOU, TLOUAudio, TLOU_FRAMES } from "./videos/tlou/TLOU";
 import { EOB, EOBAudio, EOB_FRAMES } from "./videos/eob/EOB";
 import { TekIt, TekItAudio, TEKIT_FRAMES } from "./videos/tekit/TekIt";
 import { Fire, FireAudio, FIRE_FRAMES } from "./videos/eof/Fire";
@@ -65,6 +66,8 @@ export const Root: React.FC = () => (
     <Composition id="RE8SR" component={RE8SR} durationInFrames={RE8SR_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="SH0Audio" component={SH0Audio} durationInFrames={SH0_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ musica: false, musicStart: 0, musicFile: "musica.mp3" }} />
     <Composition id="SH0" component={SH0} durationInFrames={SH0_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="TLOUAudio" component={TLOUAudio} durationInFrames={TLOU_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ musica: false, musicStart: 0, musicFile: "musica.mp3" }} />
+    <Composition id="TLOU" component={TLOU} durationInFrames={TLOU_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="TekIt" component={TekIt} durationInFrames={TEKIT_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="Fire" component={Fire} durationInFrames={FIRE_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="FireAudio" component={FireAudio} durationInFrames={FIRE_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ musica: false, musicStart: 60, musicFile: "musica.m4a" }} />

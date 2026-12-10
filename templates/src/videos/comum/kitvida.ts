@@ -5,7 +5,7 @@
 import * as THREE from "three";
 import {
   Add, Mat, V3, Montado, Glow, brilho, tex, recorte, ceuTex, chaoTex, janelaTex, relogioTex, varal, raioDeLuz, planta,
-  box, cyl, placa, chao, add, sorte, tabuas, azulejo, LUZ_CENARIO,
+  box, cyl, placa, chao, add, sorte, tabuas, azulejo, LUZ_CENARIO, quarto,
 } from "./kitcenarios";
 
 // ---------------- texturas e peças ----------------
@@ -255,11 +255,75 @@ export const parqueDiversoes = (b: Add, m: Mat, o: V3): Montado => {
     cameras: { parque: { pos: add(o, [0.4, 1.6, 6]), look: add(o, [0, 3.2, -12]), fov: 52 }, espelho: { pos: add(o, [-0.2, 1.3, -1.2]), look: add(o, [-1.9, 1.25, -5.2]), fov: 44 } } };
 };
 
+/** piso de balada: placas escuras com algumas acesas (pista) */
+const pistaTex = () => tex("pistaV", 256, 256, (g, r) => {
+  const cores = ["#ff4ab8", "#4ad8ff", "#b86aff", "#ffcf4a"];
+  for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) {
+    const acesa = r() < 0.35; g.fillStyle = acesa ? cores[Math.floor(r() * 4)] : "#1a1024"; g.fillRect(x * 64 + 2, y * 64 + 2, 60, 60);
+    if (acesa) { g.fillStyle = "rgba(255,255,255,0.25)"; g.fillRect(x * 64 + 8, y * 64 + 8, 20, 6); }
+  }
+});
+/** prateleira de garrafas iluminada por trás (bar), sem rótulo */
+const garrafasTex = () => tex("garrafasV", 256, 128, (g, r) => {
+  const gr = g.createLinearGradient(0, 0, 0, 128); gr.addColorStop(0, "#ff8ad8"); gr.addColorStop(1, "#7a4ad8"); g.fillStyle = gr; g.fillRect(0, 0, 256, 128);
+  for (const y of [56, 120]) { g.fillStyle = "#1a1020"; g.fillRect(0, y, 256, 6); for (let x = 6; x < 250; x += 18 + r() * 8) { const h = 26 + r() * 18; g.fillStyle = ["#3a8a5a", "#c8a040", "#e8e8f0", "#8a2a3a"][Math.floor(r() * 4)]; g.fillRect(x, y - h, 10, h); g.fillRect(x + 3, y - h - 10, 4, 10); } }
+});
+/** balada/camarote VIP à noite: pista com piso aceso, globo espelhado, cabine do DJ com tela, camarote com sofá, mesa
+ *  com baldes de gelo e corda de veludo, bar com garrafas iluminadas, feixes coloridos e gente dançando no fundo */
+export const balada = (b: Add, m: Mat, o: V3): Montado => {
+  sala(b, m, o, -4.5, 4.5, -6, 4.5, 3.4, m("vd|baladaPiso", { color: "#140c1e" }), m("vd|baladaParede", { color: "#2a1840" }), "#0e0816");
+  b.add(chao(o, 0.3, -3.2, 4.4, 3.6, 0.012), m("vd|pista", { map: pistaTex() }));
+  // cabine do DJ no fundo, com tela e faixas de neon
+  b.add(box(o, -1.1, 0, -5.9, 1.7, 1.1, -5.2), m("vd|cabine", { color: "#1a1424" }));
+  b.add(placa(o, 0.3, 2.2, -5.97, 3.6, 1.4), brilho("vd|telaDJ", telaTex("#ff4ab8", "#1a0830"), 1.2));
+  for (const [y, c] of [[1.12, [2.4, 0.6, 1.8]], [3.2, [0.6, 1.8, 2.4]]] as [number, [number, number, number]][]) b.add(box(o, -4.4, y, -5.98, 4.4, y + 0.05, -5.94), brilho("vd|neonF" + y, c));
+  // camarote VIP (esquerda): sofá em L, mesa com baldes e garrafas, corda de veludo com pedestais dourados
+  const sofa = m("vd|sofaVip", { color: "#5a1a3a" });
+  b.add(box(o, -4.4, 0, -4.6, -3.5, 0.45, -1.0), sofa); b.add(box(o, -4.5, 0.45, -4.6, -4.25, 1.05, -1.0), sofa);
+  b.add(box(o, -4.4, 0, -5.0, -2.2, 0.45, -4.3), sofa); b.add(box(o, -4.4, 0.45, -5.2, -2.2, 1.05, -4.95), sofa);
+  b.add(box(o, -3.2, 0, -3.6, -2.4, 0.5, -2.4), m("vd|mesaVip", { color: "#1a1a22" }));
+  for (const [x, z] of [[-2.95, -3.3], [-2.65, -2.75]] as [number, number][]) { b.add(cyl(o, x, 0.5, z, 0.12, 0.1, 0.22, 12), m("vd|balde", { color: "#c8c8d8" })); b.add(cyl(o, x, 0.6, z, 0.035, 0.035, 0.4, 8), m("vd|garrafaVip", { color: "#2a5a3a" })); }
+  for (const z of [-0.6, -2.0, -3.4]) { b.add(cyl(o, -1.9, 0, z, 0.04, 0.04, 0.9, 8), m("vd|ouro", { color: "#e0b040" })); b.add(new THREE.SphereGeometry(0.07, 8, 6).translate(o[0] - 1.9, o[1] + 0.92, o[2] + z), m("vd|ouro", { color: "#e0b040" })); }
+  for (const [z0, z1] of [[-0.6, -2.0], [-2.0, -3.4]]) b.add(new THREE.CylinderGeometry(0.03, 0.03, Math.abs(z1 - z0), 6).rotateX(Math.PI / 2).translate(o[0] - 1.9, o[1] + 0.78, o[2] + (z0 + z1) / 2), m("vd|veludo", { color: "#b0203a" }));
+  // bar (direita): balcão e prateleira de garrafas acesa
+  b.add(box(o, 3.0, 0, -5.0, 3.6, 1.05, -1.4), m("vd|balcaoBar", { color: "#24182e" })); b.add(box(o, 2.95, 1.05, -5.05, 3.65, 1.1, -1.35), brilho("vd|tampoBar", [0.9, 0.5, 1.4]));
+  b.add(placa(o, 4.47, 1.9, -3.2, 3.4, 1.6, -Math.PI / 2), brilho("vd|garrafas", garrafasTex(), 1.1));
+  // globo espelhado e feixes
+  b.add(new THREE.SphereGeometry(0.28, 16, 12).translate(o[0] + 0.3, o[1] + 2.9, o[2] - 3.0), brilho("vd|globo", [2.2, 2.2, 2.4]));
+  b.add(cyl(o, 0.3, 3.15, -3.0, 0.01, 0.01, 0.25, 4), brilho("vd|fio", [0.08, 0.08, 0.1]));
+  raioDeLuz(b, o, add(o, [-3.6, 3.3, -5.6]), add(o, [-0.6, 0, -2.6]), 1.2, "#ff4ab8", 0.16);
+  raioDeLuz(b, o, add(o, [3.8, 3.3, -5.6]), add(o, [1.0, 0, -2.2]), 1.2, "#4ad8ff", 0.16);
+  raioDeLuz(b, o, add(o, [0.3, 3.3, -5.8]), add(o, [0.3, 0, -1.4]), 1.4, "#b86aff", 0.12);
+  const glows: Glow[] = [{ pos: add(o, [0.3, 2.9, -3.0]), s: 1.4, col: "rgba(255,255,255,0.8)" }, { pos: add(o, [0.3, 2.2, -5.8]), s: 3.0, col: "rgba(255,90,200,0.45)" },
+    { pos: add(o, [4.3, 1.9, -3.2]), s: 2.4, col: "rgba(190,110,255,0.45)" }, { pos: add(o, [-3.0, 0.7, -3.0]), s: 1.2, col: "rgba(255,220,160,0.5)" }];
+  const movem: Montado["movem"] = [
+    { tipo: "flocos", min: add(o, [-3, 0.3, -5]), max: add(o, [3, 3.0, 1]), n: 60, cor: "#ffd0f0", tam: 0.03, vel: 0.12 }, // confete/poeira na luz
+  ];
+  ["#ff4ab8", "#4ad8ff", "#b86aff", "#ffcf4a"].forEach((cor, i) => movem!.push({ tipo: "pisca", pos: add(o, [-2.4 + i * 1.6, 3.0, -5.7]), s: 1.6, cor, periodo: 0.47 + i * 0.07, fase: i * 0.2 }));
+  // gente dançando no fundo da pista (vai e volta curtinho)
+  for (let i = 0; i < 6; i++) { const x = -0.9 + i * 0.55, z = -4.6 + (i % 2) * 0.5; movem!.push({ tipo: "pessoa", de: add(o, [x - 0.12, 0, z]), para: add(o, [x + 0.12, 0, z]), vel: 0.25, fase: i * 0.31, roupa: i }); }
+  return { glows, movem,
+    lugares: { pista: add(o, [0.3, 0, -2.6]), vip: add(o, [-2.9, 0, -1.6]), sofa: add(o, [-3.0, 0.45, -2.0]), bar: add(o, [2.3, 0, -2.4]), canto: add(o, [2.2, 0, 0.6]), entrada: add(o, [0.6, 0, 2.6]) },
+    cameras: { balada: { pos: add(o, [0.6, 1.7, 4.0]), look: add(o, [-0.2, 1.2, -4]), fov: 54 }, vip: { pos: add(o, [0.2, 1.3, 0.8]), look: add(o, [-3.0, 0.9, -3.0]), fov: 44 } } };
+};
+
+/** quarto da madrugada (the cure): o quarto do kit à 01:00, chuva na janela, parede lilás escura, poeira no ar.
+ *  Variantes de luz para a emoção da cena, com a mesma geometria: noite (fria), rosa (a ligação), abajur (dourado). */
+const quartoMadrugada = (cor: string) => (b: Add, m: Mat, o: V3): Montado => {
+  const r = quarto(b, m, o, { janela: "chuva", hora: "01:00", parede: "#3e3466", cama: "#8a6ab0", poster: "#b06ad8" });
+  return { ...r, movem: [{ tipo: "flocos", min: add(o, [-1.5, 0.4, -1.8]), max: add(o, [1.8, 2.4, 1.6]), n: 45, cor, tam: 0.02, vel: 0.04 }] };
+};
+export const quartoNoite = quartoMadrugada("#c8c8ff"), quartoRosa = quartoMadrugada("#ffd0e8"), quartoAbajur = quartoMadrugada("#ffe0a0");
+
 export const LUZ_VIDA: typeof LUZ_CENARIO = {
   salaCasa: { cor: "#ffd8a8", forca: 0.25, ceu: "#d8c8b8", chao: "#4a3a30", intensidade: 1.05, rim: "#9ac8ff" },
   garagem: { cor: "#ffe0a8", forca: 0.3, ceu: "#b8b0a0", chao: "#2a2a2a", intensidade: 0.95, rim: "#ffd090" },
   salaAula: { cor: "#fff4dc", forca: 0.1, ceu: "#fff8ea", chao: "#a89a80", intensidade: 1.55, rim: "#fff0c0" },
   quartoHospital: { cor: "#c8e8f0", forca: 0.2, ceu: "#d8eef4", chao: "#5a6a70", intensidade: 1.15, rim: "#8affc0" },
+  balada: { cor: "#d8a0ff", forca: 0.4, ceu: "#2a1840", chao: "#140a20", intensidade: 0.95, rim: "#ff8ad8" },
+  quartoNoite: { cor: "#8a90ff", forca: 0.3, ceu: "#6a70b8", chao: "#2a2440", intensidade: 0.85, rim: "#a8c0ff" },
+  quartoRosa: { cor: "#ffb0c8", forca: 0.3, ceu: "#e8b0c8", chao: "#4a3040", intensidade: 1.05, rim: "#ffd0e0" },
+  quartoAbajur: { cor: "#ffc880", forca: 0.35, ceu: "#e8c090", chao: "#4a3428", intensidade: 1.1, rim: "#ffe0a8" },
   parqueDiversoes: { cor: "#d8a8ff", forca: 0.35, ceu: "#b090d8", chao: "#2a1a28", intensidade: 0.9, rim: "#ffc0e8" },
 };
-export const CENARIOS_VIDA = { salaCasa, garagem, salaAula, quartoHospital, parqueDiversoes };
+export const CENARIOS_VIDA = { salaCasa, garagem, salaAula, quartoHospital, parqueDiversoes, balada, quartoNoite, quartoRosa, quartoAbajur };

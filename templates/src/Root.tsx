@@ -34,6 +34,8 @@ import { LetDown, LetDownAudio, LD_FRAMES } from "./videos/letdown/LetDown";
 import { Friends, FriendsAudio, FR_FRAMES } from "./videos/friends/Friends";
 import { BackToFriends, BackToFriendsAudio, BTF_FRAMES } from "./videos/btf/BackToFriends";
 import { ALittleDeath, ALittleDeathAudio, ALD_FRAMES } from "./videos/ald/ALittleDeath";
+import { HotGirlBummer, HotGirlBummerAudio, HGB_FRAMES } from "./videos/hgb/HotGirlBummer";
+import { TheCure, TheCureAudio, CURE_FRAMES } from "./videos/cure/TheCure";
 import { LovelyM, LovelyMAudio, LOVELYM_FRAMES } from "./videos/lovelym/LovelyM";
 import { Lovely3D, Lovely3DAudio, LOVELY3D_FRAMES } from "./videos/lovely3d/Lovely3D";
 import { LovelyShort, LOVELY_FRAMES } from "./videos/lovely/Lovely";
@@ -77,6 +79,10 @@ export const Root: React.FC = () => (
     <Composition id="BackToFriendsAudio" component={BackToFriendsAudio} durationInFrames={BTF_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ musica: false, musicStart: 0, musicFile: "musica.mp3" }} />
     <Composition id="ALittleDeath" component={ALittleDeath} durationInFrames={ALD_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="ALittleDeathAudio" component={ALittleDeathAudio} durationInFrames={ALD_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ musica: false, musicStart: 0, musicFile: "musica.mp3" }} />
+    <Composition id="HotGirlBummer" component={HotGirlBummer} durationInFrames={HGB_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="HotGirlBummerAudio" component={HotGirlBummerAudio} durationInFrames={HGB_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ musica: false, musicStart: 0, musicFile: "musica.m4a" }} />
+    <Composition id="TheCure" component={TheCure} durationInFrames={CURE_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="TheCureAudio" component={TheCureAudio} durationInFrames={CURE_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ musica: true, musicStart: 40.0, musicFile: "musica.mp3" }} />
     <Composition id="YgaAudio" component={YgaAudio} durationInFrames={YGA_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ musica: false, musicStart: 0, musicFile: "musica.mp3" }} />
     <Composition id="TekItAudio" component={TekItAudio} durationInFrames={TEKIT_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ musica: false, musicStart: 0, musicFile: "musica.mp3" }} />
     <Composition id="EOB" component={EOB} durationInFrames={EOB_FRAMES} fps={30} width={1080} height={1920} />

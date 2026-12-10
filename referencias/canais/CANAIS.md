@@ -33,6 +33,20 @@ Padrão: `<gancho curto da cena mais marcante>: a história de <Jogo> <2 emojis>
 | 03/12 | Everything On Fire — Maia Toakley | 1.630 |
 | 04/12 | Young Girl A — siinamota | 1.522 |
 
+Estudo de 09/12/2026 (73 seguidores; views da grade, curtidas da meta do reel):
+
+| Reel | Música | Views | Curtidas |
+|---|---|---|---|
+| 04/12 | Young Girl A — siinamota | — | 173 |
+| 05/12 | Friends — Chase Atlantic | — | 1.218 |
+| 06/12 | Back to Friends — sombr | 3.218 | 359 |
+| 07/12 | Love Me Not — Ravyn Lenae | 1.332 | 108 |
+| 08/12 | Let Down — Radiohead | 1.263 | 97 |
+| 09/12 | A Little Death — The Neighbourhood | 456 (1º dia) | 47 |
+
+Friends (Chase Atlantic, sad internacional viral) e Back to Friends (término/amizade) foram os maiores: confirma a escolha
+de sad internacional de casal. Comentários ainda poucos (0-7): a pergunta SIM/NÃO precisa ficar mais forte.
+
 Padrão que funcionou: frase-gancho da história + emoji → "A história de X, da Y." → pergunta ao público → hashtags.
 Comentário fixado "Comenta a próxima música❤️". Tema pesado leva linha de ajuda (CVV 188).
 

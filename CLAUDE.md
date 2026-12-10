@@ -106,6 +106,10 @@ Confira tudo na folha `Elenco` (dentro de `templates/`: `npx remotion still src/
 15. **Mãos e reações:** `maos` (`bolso`, `cruzados`, `orelha` no fone, `rosto`, `boca`, `acenar`, `nuca`, `peito`),
     `sinal` em cima da cabeça (`coracao`, `exclamacao`, `pergunta`, `reticencias`, `nuvem`, `nota`, `zzz`, `brilho`, com
     `sinalT` para o pop), `pulo` e `encolher` (vergonha/frio). Pelo menos 3 poses de mão diferentes por vídeo.
+15b. **Fone (usuário, 10/12/2026):** no pescoço o arco passa atrás da nuca e as conchas ficam deitadas nos ombros (nunca
+    faixa azul na frente do peito). Ouvindo música = fone NA ORELHA: `fone: "orelha"` (automático com `maos: "orelha"`;
+    `foneCor` para quem não tem `headphones`) + `...ouvindo(t, bpm, seed)` de `animacao.ts` (cabeça marca a batida,
+    segura e estala, nota em cima). Exemplo: composição `OuvindoMusica` (6 s: põe o fone e curte).
 16. **Clima na roupa:** `vento` (cabelo/pontas), `molhado` (gotas + roupa escura), `neve` (neve no ombro e na cabeça),
     `guardaChuva` (cor); `jeito` de andar `largado` (triste) ou `saltitante` (feliz).
 17. **Cenários pintados novos:** `parqueOutono`, `campoFlores` (noite azul), `bosquePorDoSol` (contra-luz laranja),

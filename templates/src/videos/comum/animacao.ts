@@ -115,3 +115,18 @@ export const soluco = (t: number, forca = 1) => {
   const f = base - Math.floor(base);
   return forca * (f < 0.18 ? Math.sin((f / 0.18) * Math.PI) : 0);
 };
+
+/** ouvindo música com o fone NA ORELHA: a cabeça marca a batida de um lado para o outro (segura e estala em ~0,2 s,
+ *  em dois) e dá uma afundadinha em cada batida. Espalhe no FrontOpts: `{ ...vivo(3, t), ...ouvindo(t, 92, 3), expr }`.
+ *  Junto com `maos: "orelha"` (mão no fone) ou mão solta; `forca` 0..1 (0,4 = só balançando de leve). */
+export const ouvindo = (t: number, bpm = 92, seed = 0, forca = 1) => {
+  const tb = emDois(t) * (bpm / 60) + seed * 0.37, b = Math.floor(tb), f = tb - b;
+  const lado = b % 2 ? 1 : -1, k = Math.min(1, f / 0.22), e = k * k * (3 - 2 * k);
+  return {
+    fone: "orelha" as const,
+    headTilt: forca * 5 * (-lado + 2 * lado * e),
+    encolher: forca * 0.12 * Math.max(0, 1 - f / 0.3),
+    sinal: "nota" as const,
+    sinalT: Math.min(1, (t % 4) * 4),
+  };
+};

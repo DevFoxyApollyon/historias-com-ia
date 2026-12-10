@@ -11,7 +11,7 @@ import { Impacto, FundoEmocao, Tremor } from "../comum/Efeitos";
 import { GAROTO, vida, FrontOpts } from "../comum/toon";
 import { EXTRAS } from "../comum/musica";
 import { LUZ_TODOS } from "../comum/kitcidade";
-import { amassaEstica, camCortes, estalo, fasePasso, chaves, soluco } from "../comum/animacao";
+import { amassaEstica, camCortes, estalo, fasePasso, chaves, soluco, ouvindo } from "../comum/animacao";
 import { V3 } from "../comum/kitcenarios";
 
 export const NANDU_FRAMES = 240;
@@ -136,6 +136,41 @@ export const ChoroAnime: React.FC = () => {
       </Tremor>
       <Acabamento luz={L.rim ?? L.cor} canto="topoDir" nevoa={L.chao} forca={0.45} />
       <FundoEmocao de={q(BERRA + 0.1)} ate={q(LIMPA)} simbolo="nuvem" cor="#6a8ac8" buraco={{ x: 540, y: 1000, rx: 430, ry: 660 }} />
+    </AbsoluteFill>
+  );
+};
+
+// ---------------- OuvindoMusica (6 s): pôr o fone e ouvir ----------------
+// 0-1,4 s fone no pescoço (close) -> leva a mão à orelha e o fone ESTALA para a cabeça (amassa/estica) ->
+// corte para o plano médio: cabeça marcando a batida (ouvindo(t, 92)), nota em cima, olho fechado curtindo.
+// Composição "OuvindoMusica" (180 quadros).
+export const OUVINDO_FRAMES = 180;
+const POE = 1.4, CURTE = 2.6;
+const ouvinte: Ator = {
+  o: GAROTO,
+  onde: () => GAROTO_EM,
+  f: (t): FrontOpts => {
+    const v = vida(t, GAROTO.seed);
+    if (t < POE - 0.15) return { ...v, expr: "neutral", fone: "pescoco" };
+    if (t < POE) return { ...v, expr: "olhaBaixo", fone: "pescoco", maos: "orelha", encolher: 0.2 }; // antecipação
+    if (t < CURTE) return { ...v, ...ouvindo(t - POE, 92, 3, 0.6), expr: "smile_closed", maos: "orelha" };
+    return { ...v, ...ouvindo(t - POE, 92, 3), expr: t % 2.4 < 1.6 ? "smile_closed" : "feliz" };
+  },
+  escala: (t) => amassaEstica(t, [{ t: POE, tipo: "amassa", forca: 0.1 }, { t: POE, tipo: "estica", forca: 0.14 }]),
+};
+const PLANOS_OUVINDO = [
+  { t0: 0, cam: closeChoro, empurra: 0.04 },
+  { t0: POE, cam: closeMais, empurra: 0.07, treme: 0.15 },
+  { t0: CURTE, cam: medioChoro, empurra: 0.05 },
+];
+export const OuvindoMusica: React.FC = () => {
+  const f = useCurrentFrame(), t = f / S, L = LUZ_TODOS.salaCasa;
+  return (
+    <AbsoluteFill style={{ background: L.ceu }}>
+      <ThreeCanvas width={1080} height={1920} gl={{ antialias: false }} camera={{ fov: 45 }}>
+        <CenaViva nome="salaCasa" t={t} elenco={[ouvinte]} cam={(tt) => camCortes(tt, PLANOS_OUVINDO)} />
+      </ThreeCanvas>
+      <Acabamento luz={L.rim ?? L.cor} canto="topoDir" nevoa={L.chao} forca={0.45} />
     </AbsoluteFill>
   );
 };

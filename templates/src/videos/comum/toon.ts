@@ -774,14 +774,31 @@ const neckWear = (p: Pen, o: Outfit, tcx: number, Ta: number, chin: number, HH: 
     if (back) { // de costas: só o arco passando atrás da nuca; as conchas ficam na frente, aparece só a beirada nos lados
       p.arc(tcx, y - 0.04 * HH, 0.6 * Ta, 0.09 * HH, 190, 350, 5.5 * u, shade(c, 0.7));
       for (const sd of [-1, 1]) p.ell(tcx + sd * 0.74 * Ta, y + 0.01 * HH, 4 * u, 10 * u, shade(c, 0.8), 2 * u);
-    } else {
-      p.arc(tcx, y - 0.02 * HH, 0.6 * Ta, 0.13 * HH, 10, 170, 5.5 * u, shade(c, 0.7));
-      for (const sd of [-1, 1]) {
+    } else { // de frente: o arco passa ATRÁS da nuca (a cabeça cobre o meio); nada de faixa na frente do peito
+      const arco: P2[] = [];
+      for (let i = 0; i <= 20; i++) { const a = rad(200 + 140 * i / 20); arco.push([tcx + 0.62 * Ta * Math.cos(a), y + 0.02 * HH + 0.2 * HH * Math.sin(a)]); }
+      p.stroke(arco, 5.5 * u + 4 * u, INK); p.stroke(arco, 5.5 * u, shade(c, 0.7));
+      for (const sd of [-1, 1]) { // conchas deitadas no ombro, viradas para cima, encostando no pescoço
         const x = tcx + sd * 0.64 * Ta;
-        p.ell(x, y, 11 * u, 14 * u, c, 2.6 * u);
-        p.ell(x - sd * 2 * u, y, 5.5 * u, 8 * u, shade(c, 0.55), 0);
+        p.ell(x, y + 0.03 * HH, 13 * u, 9.5 * u, c, 2.6 * u, 0, 360, sd * 18);
+        p.ell(x - sd * 1.5 * u, y + 0.03 * HH - 1.5 * u, 7.5 * u, 4.5 * u, shade(c, 0.55), 0, 0, 360, sd * 18);
       }
     }
+  }
+};
+
+/** fone NA CABEÇA (ouvindo música): arco por cima do cabelo e uma concha em cada orelha. Desenhar depois do rosto,
+ *  dentro da rotação da cabeça. De 3/4 (facing ±1) a concha do lado para onde ele olha fica estreita, quase escondida. */
+const foneNaCabeca = (p: Pen, c: string, H: Blob, cx: number, hc: number, u: number, facing: number) => {
+  const arco: P2[] = [];
+  for (let i = 0; i <= 28; i++) { const a = rad(196 + 148 * i / 28); arco.push([cx + 1.04 * H.a * Math.cos(a), hc + 0.06 * H.b + 1.16 * H.b * Math.sin(a)]); }
+  p.stroke(arco, 7 * u + 4.4 * u, INK); p.stroke(arco, 7 * u, shade(c, 0.72));
+  p.stroke(arco.slice(6, 23), 2 * u, mix(c, "#ffffff", 0.45)); // brilho no arco
+  for (const sd of [-1, 1]) {
+    const longe = facing === sd, k = longe ? 0.55 : 1, x = cx + sd * (longe ? 0.93 : 1.0) * H.a, y = hc + 0.14 * H.b;
+    p.ell(x, y, 13 * u * k, 18 * u, c, 2.6 * u);
+    p.ell(x + sd * 2.5 * u * k, y, 6 * u * k, 11 * u, shade(c, 0.55), 0); // tampa de fora
+    if (!longe) p.ell(x - sd * 4 * u, y - 7 * u, 2.2 * u, 3.5 * u, mix(c, "#ffffff", 0.55), 0); // brilho
   }
 };
 
@@ -813,6 +830,9 @@ export type FrontOpts = {
   fala?: number;
   /** poses de mão */
   maos?: Maos;
+  /** onde está o fone: "orelha" = ouvindo música (padrão quando maos = "orelha"), "pescoco" = parado no pescoço.
+   *  Quem não tem `headphones` no Outfit pode usar o fone na orelha com `foneCor` */
+  fone?: "orelha" | "pescoco"; foneCor?: string;
   /** ícone em cima da cabeça; sinalT 0..1 = entrada (pop) */
   sinal?: Sinal; sinalT?: number;
   /** pulo 0..1 (altura) e encolher 0..1 (ombros sobem, cabeça afunda: vergonha/frio/medo) */
@@ -870,6 +890,7 @@ export const bodyFront = (p: Pen, o0: Outfit, opts: FrontOpts) => {
     vento = 0, molhado = false, neve = false, guardaChuva, jeito = "normal", hd = false, assento = 0.55 } = opts;
   let { lift = 60, tilt = 0, wave } = opts;
   const seed = o0.seed ?? opts.seed ?? 1;
+  const foneCor = o0.headphones ?? opts.foneCor, naOrelha = !!foneCor && (opts.fone ?? (maos === "orelha" ? "orelha" : "pescoco")) === "orelha";
   // molhado: roupa e cabelo mais escuros
   const o: Outfit = molhado ? { ...o0, jacket: shade(o0.jacket, 0.8), pants: shade(o0.pants, 0.8), hair: o0.hair && shade(o0.hair, 0.85), dress: o0.dress && shade(o0.dress, 0.8) } : o0;
   const Bd = BUILD[o.build ?? (o.fofo ? "chibi" : "adult")], skin = o.skin ?? SKIN, two = Math.PI * 2, lid = lidOf(blink);
@@ -1181,7 +1202,7 @@ export const bodyFront = (p: Pen, o0: Outfit, opts: FrontOpts) => {
     if (o.coldre && mode !== "sit") { const x = tcx + (facing || 1) * 1.02 * T.a; p.poly([[x - 6 * u, torsoBot - 0.1 * HH], [x + 6 * u, torsoBot - 0.1 * HH], [x + 5 * u, torsoBot + 0.25 * HH], [x - 5 * u, torsoBot + 0.25 * HH]], o.coldre, 2 * u); }
     if (o.mochila && back) { const mb = blobPts(tcx, chin + 0.5 * HH, { a: 0.7 * T.a, b: 0.4 * HH, nTop: 2.6, nBot: 2.8, egg: 0, asym: 0, rot: 0, noise: 0.004, seed }); p.gradFill(mb, o.mochila, mul(o.mochila, SH_CLOTH), light); p.inkRing(mb, ow * 0.8, thick); p.stroke([[tcx - 0.45 * T.a, chin + 0.35 * HH], [tcx + 0.45 * T.a, chin + 0.35 * HH]], 1.6 * u); }
   }
-  neckWear(p, o, tcx, T.a, chin, HH, u, back);
+  neckWear(p, naOrelha ? { ...o, headphones: undefined } : o, tcx, T.a, chin, HH, u, back);
   // colo / joelhos na frente do tronco (sentado, agachado, de joelhos, no chão)
   if (baixo) {
     const pc = mix(o.pants, INK, o.fofo ? 0.1 : 0.4), joelho = (x: number, y: number, rx: number, ry: number) => {
@@ -1292,6 +1313,7 @@ export const bodyFront = (p: Pen, o0: Outfit, opts: FrontOpts) => {
       p.stroke([[gx - 2.5 * u, hc - 2 * u], [gx + 2.5 * u, hc - 2 * u]], 2.6 * u);
     }
   }
+  if (naOrelha) foneNaCabeca(p, foneCor!, H, 300, hc, u, back ? -facing : facing);
   if (neve) { p.ell(300 - 10 * u, crown + 0.05 * HH, 0.3 * W, 0.06 * HH, "#f4f8ff", 1.6 * u, 180, 360); }
   p.rot = null;
   // mãos que vão por cima da cabeça (rosto, orelha, boca)

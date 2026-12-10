@@ -27,6 +27,10 @@ import { RE8SR, RE8SRAudio, RE8SR_FRAMES } from "./videos/re8sr/RE8SR";
 import { SH0, SH0Audio, SH0_FRAMES } from "./videos/sh0/SH0";
 import { TLOU, TLOUAudio, TLOU_FRAMES } from "./videos/tlou/TLOU";
 import { TLOU2, TLOU2Audio, TLOU2_FRAMES } from "./videos/tlou2/TLOU2";
+import { TLOULB, TLOULBAudio, TLOULB_FRAMES } from "./videos/tlouLB/TLOULB";
+import { REDA, REDAAudio, REDA_FRAMES } from "./videos/redeadaim/REDA";
+import { RESV, RESVAudio, RESV_FRAMES } from "./videos/resurvivor/RESV";
+import { REDCJ, REDCJAudio, REDCJ_FRAMES } from "./videos/redcjavier/REDCJ";
 import { EOB, EOBAudio, EOB_FRAMES } from "./videos/eob/EOB";
 import { TekIt, TekItAudio, TEKIT_FRAMES } from "./videos/tekit/TekIt";
 import { Fire, FireAudio, FIRE_FRAMES } from "./videos/eof/Fire";
@@ -71,6 +75,14 @@ export const Root: React.FC = () => (
     <Composition id="TLOU" component={TLOU} durationInFrames={TLOU_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="TLOU2Audio" component={TLOU2Audio} durationInFrames={TLOU2_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ musica: false, musicStart: 0, musicFile: "musica.mp3" }} />
     <Composition id="TLOU2" component={TLOU2} durationInFrames={TLOU2_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="TLOULBAudio" component={TLOULBAudio} durationInFrames={TLOULB_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ musica: false, musicStart: 0, musicFile: "musica.mp3" }} />
+    <Composition id="TLOULB" component={TLOULB} durationInFrames={TLOULB_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="REDAAudio" component={REDAAudio} durationInFrames={REDA_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ musica: false, musicStart: 0, musicFile: "musica.mp3" }} />
+    <Composition id="REDA" component={REDA} durationInFrames={REDA_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="RESVAudio" component={RESVAudio} durationInFrames={RESV_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ musica: false, musicStart: 0, musicFile: "musica.mp3" }} />
+    <Composition id="RESV" component={RESV} durationInFrames={RESV_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="REDCJAudio" component={REDCJAudio} durationInFrames={REDCJ_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ musica: false, musicStart: 0, musicFile: "musica.mp3" }} />
+    <Composition id="REDCJ" component={REDCJ} durationInFrames={REDCJ_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="TekIt" component={TekIt} durationInFrames={TEKIT_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="Fire" component={Fire} durationInFrames={FIRE_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="FireAudio" component={FireAudio} durationInFrames={FIRE_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ musica: false, musicStart: 60, musicFile: "musica.m4a" }} />

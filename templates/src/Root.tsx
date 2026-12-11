@@ -5,6 +5,8 @@ import { CapaGame, capaGamePadrao } from "./videos/capa/CapaGame";
 import { CapaShort, capaShortPadrao } from "./videos/capa/CapaShort";
 import { BannerDemo } from "./videos/comum/Banner";
 import { Elenco } from "./videos/comum/Elenco";
+import { Folha, tamanhoFolha } from "./videos/comum/Folha";
+import { MoldeExemplo, MoldeExemploAudio, MOLDEEXEMPLO_FRAMES } from "./videos/moldeexemplo/MoldeExemplo";
 import { Cenarios, NOMES } from "./videos/comum/Cenarios";
 import { EfeitosDemo } from "./videos/comum/Efeitos";
 import { EstiloNandupal, NANDU_FRAMES, ChoroAnime, CHORO_FRAMES, OuvindoMusica, OUVINDO_FRAMES } from "./videos/nandu/EstiloNandupal";
@@ -125,6 +127,9 @@ export const Root: React.FC = () => (
     <Composition id="OuvindoMusica" component={OuvindoMusica} durationInFrames={OUVINDO_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="TesteSombrio" component={TesteSombrio} durationInFrames={SOMBRIO_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="Vivo" component={Vivo} durationInFrames={VIVO_QUADROS} fps={30} width={1080} height={1920} />
+    <Composition id="MoldeExemplo" component={MoldeExemplo} durationInFrames={MOLDEEXEMPLO_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="MoldeExemploAudio" component={MoldeExemploAudio} durationInFrames={MOLDEEXEMPLO_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ musica: true, musicStart: 0, musicFile: "musica.mp3" }} />
+    <Composition id="Folha" component={Folha} durationInFrames={1} fps={30} width={1800} height={1000} defaultProps={{ imgs: [] as string[], rotulos: [] as string[], colunas: 4, titulo: "", corte: [0, 1] as [number, number] }} calculateMetadata={({ props }) => tamanhoFolha(props.imgs.length || 1, props.colunas, props.corte)} />
     <Composition id="Elenco" component={Elenco} durationInFrames={4} fps={30} width={1080} height={1920} />
     <Still id="Capa" component={Capa} width={1080} height={1920} defaultProps={capaPadrao} />
     <Still id="CapaGame" component={CapaGame} width={1080} height={1920} defaultProps={capaGamePadrao} />

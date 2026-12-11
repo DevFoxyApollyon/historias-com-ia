@@ -21,13 +21,19 @@ if (!texto) { console.error("o roteiro não tem o bloco \"## Texto da narração
 
 const r2 = (x) => Math.round(x * 100) / 100;
 const subs = legendas(texto, pal).map(([t, s]) => [r2(H.nt(t)), s]);
+// a legenda fica na tela até a próxima: sem isto, a última frase antes do refrão e a última do vídeo ficam paradas
+// durante o refrão sozinho e a música do fim. Legenda vazia = nada na tela.
+const split = S.narracao.split, antes = split === undefined ? [] : pal.filter((w) => w[0] < split);
+if (antes.length) subs.push([r2(Math.min(split, antes.at(-1)[1] + 0.4)), ""]);
+subs.push([r2(H.nt(pal.at(-1)[1]) + 0.5), ""]);
+subs.sort((a, b) => a[0] - b[0]);
 const total = H.FRAMES / 30;
 const labels = S.cenas.map((c, i) => [r2(H.inicio[i]), r2(i + 1 < S.cenas.length ? H.inicio[i + 1] : total), c.etiqueta]).filter((x) => x[2]);
 const saida = path.join("public", S.pasta, "texto.json");
 fs.mkdirSync(path.dirname(saida), { recursive: true });
 if (fs.existsSync(saida)) fs.copyFileSync(saida, saida.replace(/\.json$/, "_antigo.json"));
 fs.writeFileSync(saida, JSON.stringify({ labels, subs }, null, 1));
-const palavrasPorLegenda = subs.map((s) => s[1].split(/\s+/).length);
+const palavrasPorLegenda = subs.filter((s) => s[1]).map((s) => s[1].split(/\s+/).length);
 console.log(`${saida}: ${subs.length} legendas (${Math.min(...palavrasPorLegenda)}-${Math.max(...palavrasPorLegenda)} palavras), ${labels.length} etiquetas.`);
 const semEtiqueta = S.cenas.filter((c) => !c.etiqueta && c.a !== "refrao").length;
 if (semEtiqueta) console.log(`aviso: ${semEtiqueta} cena(s) sem etiqueta (fora o refrão).`);

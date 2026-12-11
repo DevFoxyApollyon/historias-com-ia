@@ -31,6 +31,8 @@ import { TLOU2, TLOU2Audio, TLOU2_FRAMES } from "./videos/tlou2/TLOU2";
 import { TLOULB, TLOULBAudio, TLOULB_FRAMES } from "./videos/tlouLB/TLOULB";
 import { REDA, REDAAudio, REDA_FRAMES } from "./videos/redeadaim/REDA";
 import { RESV, RESVAudio, RESV_FRAMES } from "./videos/resurvivor/RESV";
+import { REF2, REF2Audio, REF2_FRAMES } from "./videos/reof2/REF2";
+import { REOB, REOBAudio, REOB_FRAMES } from "./videos/reoutbreak/REOB";
 import { REDCJ, REDCJAudio, REDCJ_FRAMES } from "./videos/redcjavier/REDCJ";
 import { EOB, EOBAudio, EOB_FRAMES } from "./videos/eob/EOB";
 import { TekIt, TekItAudio, TEKIT_FRAMES } from "./videos/tekit/TekIt";
@@ -43,12 +45,20 @@ import { BackToFriends, BackToFriendsAudio, BTF_FRAMES } from "./videos/btf/Back
 import { ALittleDeath, ALittleDeathAudio, ALD_FRAMES } from "./videos/ald/ALittleDeath";
 import { HotGirlBummer, HotGirlBummerAudio, HGB_FRAMES } from "./videos/hgb/HotGirlBummer";
 import { TheCure, TheCureAudio, CURE_FRAMES } from "./videos/cure/TheCure";
+import { Unethical, UnethicalAudio, UNET_FRAMES } from "./videos/unet/Unethical";
+import { BestFriend, BestFriendAudio, BF_FRAMES } from "./videos/bf/BestFriend";
+import { Idfc, IdfcAudio, IDFC_FRAMES } from "./videos/idfc/Idfc";
+import { LittleDarkAge, LittleDarkAgeAudio, LDA_FRAMES } from "./videos/lda/LittleDarkAge";
+import { NoSurprises, NoSurprisesAudio, NS_FRAMES } from "./videos/nosurp/NoSurprises";
+import { Creep, CreepAudio, CR_FRAMES } from "./videos/creep/Creep";
 import { LovelyM, LovelyMAudio, LOVELYM_FRAMES } from "./videos/lovelym/LovelyM";
 import { Lovely3D, Lovely3DAudio, LOVELY3D_FRAMES } from "./videos/lovely3d/Lovely3D";
 import { LovelyShort, LOVELY_FRAMES } from "./videos/lovely/Lovely";
 import { DumontShort, DUMONT_FRAMES } from "./videos/dumont3d/Dumont";
 import { MoldeExemplo, MoldeExemploAudio, MOLDEEXEMPLO_FRAMES } from "./videos/moldeexemplo/MoldeExemplo";
+import { ExitMusic, ExitMusicAudio, EXITMUSIC_FRAMES } from "./videos/exitmusic/ExitMusic";
 import { RedDead2, RedDead2Audio, REDDEAD2_FRAMES } from "./videos/reddead2/RedDead2";
+import { Chemistry, ChemistryAudio, CHEMISTRY_FRAMES } from "./videos/chemistry/Chemistry";
 // Cada desenho novo: copie templates/pisa/ (2D) ou templates/dumont3d/ (3D) para src/videos/<nome>/, renomeie e registre aqui.
 export const Root: React.FC = () => (
   <>
@@ -84,6 +94,10 @@ export const Root: React.FC = () => (
     <Composition id="REDA" component={REDA} durationInFrames={REDA_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="RESVAudio" component={RESVAudio} durationInFrames={RESV_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ musica: false, musicStart: 0, musicFile: "musica.mp3" }} />
     <Composition id="RESV" component={RESV} durationInFrames={RESV_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="REF2Audio" component={REF2Audio} durationInFrames={REF2_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ musica: false, musicStart: 0, musicFile: "musica.mp3" }} />
+    <Composition id="REF2" component={REF2} durationInFrames={REF2_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="REOBAudio" component={REOBAudio} durationInFrames={REOB_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ musica: false, musicStart: 0, musicFile: "musica.mp3" }} />
+    <Composition id="REOB" component={REOB} durationInFrames={REOB_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="REDCJAudio" component={REDCJAudio} durationInFrames={REDCJ_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ musica: false, musicStart: 0, musicFile: "musica.mp3" }} />
     <Composition id="REDCJ" component={REDCJ} durationInFrames={REDCJ_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="TekIt" component={TekIt} durationInFrames={TEKIT_FRAMES} fps={30} width={1080} height={1920} />
@@ -104,6 +118,18 @@ export const Root: React.FC = () => (
     <Composition id="HotGirlBummerAudio" component={HotGirlBummerAudio} durationInFrames={HGB_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ musica: false, musicStart: 0, musicFile: "musica.m4a" }} />
     <Composition id="TheCure" component={TheCure} durationInFrames={CURE_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="TheCureAudio" component={TheCureAudio} durationInFrames={CURE_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ musica: true, musicStart: 40.0, musicFile: "musica.mp3" }} />
+    <Composition id="Unethical" component={Unethical} durationInFrames={UNET_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="UnethicalAudio" component={UnethicalAudio} durationInFrames={UNET_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ musica: true, musicStart: 30.8, musicFile: "musica.mp3" }} />
+    <Composition id="BestFriend" component={BestFriend} durationInFrames={BF_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="BestFriendAudio" component={BestFriendAudio} durationInFrames={BF_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ musica: true, musicStart: 77.5, musicFile: "musica.mp3" }} />
+    <Composition id="Idfc" component={Idfc} durationInFrames={IDFC_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="IdfcAudio" component={IdfcAudio} durationInFrames={IDFC_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ musica: true, musicStart: 77.0, musicFile: "musica.mp3" }} />
+    <Composition id="LittleDarkAge" component={LittleDarkAge} durationInFrames={LDA_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="LittleDarkAgeAudio" component={LittleDarkAgeAudio} durationInFrames={LDA_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ musica: true, musicStart: 94.2, musicFile: "musica.mp3" }} />
+    <Composition id="NoSurprises" component={NoSurprises} durationInFrames={NS_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="NoSurprisesAudio" component={NoSurprisesAudio} durationInFrames={NS_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ musica: true, musicStart: 48.3, musicFile: "musica.mp3" }} />
+    <Composition id="Creep" component={Creep} durationInFrames={CR_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="CreepAudio" component={CreepAudio} durationInFrames={CR_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ musica: true, musicStart: 20.15, musicFile: "musica.mp3" }} />
     <Composition id="YgaAudio" component={YgaAudio} durationInFrames={YGA_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ musica: false, musicStart: 0, musicFile: "musica.mp3" }} />
     <Composition id="TekItAudio" component={TekItAudio} durationInFrames={TEKIT_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ musica: false, musicStart: 0, musicFile: "musica.mp3" }} />
     <Composition id="EOB" component={EOB} durationInFrames={EOB_FRAMES} fps={30} width={1080} height={1920} />
@@ -131,8 +157,12 @@ export const Root: React.FC = () => (
     <Composition id="MoldeExemplo" component={MoldeExemplo} durationInFrames={MOLDEEXEMPLO_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="MoldeExemploAudio" component={MoldeExemploAudio} durationInFrames={MOLDEEXEMPLO_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ musica: true, musicStart: 0, musicFile: "musica.mp3" }} />
     <Composition id="Folha" component={Folha} durationInFrames={1} fps={30} width={1800} height={1000} defaultProps={{ imgs: [] as string[], rotulos: [] as string[], colunas: 4, titulo: "", corte: [0, 1] as [number, number] }} calculateMetadata={({ props }) => tamanhoFolha(props.imgs.length || 1, props.colunas, props.corte)} />
+    <Composition id="ExitMusic" component={ExitMusic} durationInFrames={EXITMUSIC_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="ExitMusicAudio" component={ExitMusicAudio} durationInFrames={EXITMUSIC_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ musica: true, musicStart: 137.7, musicFile: "musica.mp3" }} />
     <Composition id="RedDead2" component={RedDead2} durationInFrames={REDDEAD2_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="RedDead2Audio" component={RedDead2Audio} durationInFrames={REDDEAD2_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ musica: false, musicStart: 0, musicFile: "musica.mp3" }} />
+    <Composition id="Chemistry" component={Chemistry} durationInFrames={CHEMISTRY_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="ChemistryAudio" component={ChemistryAudio} durationInFrames={CHEMISTRY_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ musica: true, musicStart: 116.4, musicFile: "musica.mp3" }} />
     <Composition id="Elenco" component={Elenco} durationInFrames={4} fps={30} width={1080} height={1920} />
     <Still id="Capa" component={Capa} width={1080} height={1920} defaultProps={capaPadrao} />
     <Still id="CapaGame" component={CapaGame} width={1080} height={1920} defaultProps={capaGamePadrao} />

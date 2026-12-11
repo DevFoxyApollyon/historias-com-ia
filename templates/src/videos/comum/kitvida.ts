@@ -5,7 +5,7 @@
 import * as THREE from "three";
 import {
   Add, Mat, V3, Montado, Glow, brilho, tex, recorte, ceuTex, chaoTex, janelaTex, relogioTex, varal, raioDeLuz, planta,
-  box, cyl, placa, chao, add, sorte, tabuas, azulejo, LUZ_CENARIO, quarto,
+  box, cyl, placa, chao, add, sorte, tabuas, azulejo, LUZ_CENARIO, quarto, cozinha,
 } from "./kitcenarios";
 
 // ---------------- texturas e peças ----------------
@@ -315,7 +315,73 @@ const quartoMadrugada = (cor: string) => (b: Add, m: Mat, o: V3): Montado => {
 };
 export const quartoNoite = quartoMadrugada("#c8c8ff"), quartoRosa = quartoMadrugada("#ffd0e8"), quartoAbajur = quartoMadrugada("#ffe0a0");
 
+/** cozinha no pôr do sol (UNETHICAL): a cozinha do kit com a janela laranja e um pote de vidro com laço em cima da
+ *  geladeira (o "pote das desculpas"); poeira dourada no feixe da janela */
+export const cozinhaPorDoSol = (b: Add, m: Mat, o: V3): Montado => {
+  const r = cozinha(b, m, o);
+  b.add(placa(o, 0.6, 1.75, -2.185, 1.0, 0.8), brilho("vd|janPds", tex("janPds", 256, 256, (g) => {
+    const gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, "#5a4a8a"); gr.addColorStop(0.5, "#f08a4a"); gr.addColorStop(1, "#ffd890");
+    g.fillStyle = gr; g.fillRect(0, 0, 256, 256); g.fillStyle = "#fff0c0"; g.beginPath(); g.arc(128, 200, 46, 0, 7); g.fill();
+    g.fillStyle = "#2a2030"; for (let i = 0; i < 9; i++) g.fillRect(i * 30, 220 - (i % 3) * 18, 26, 60);
+  }), 1.2));
+  b.add(cyl(o, 1.8, 1.95, -1.85, 0.13, 0.13, 0.3, 16), m("vd|pote", { color: "#bfe0e8", transparent: true, opacity: 0.75 }));
+  b.add(cyl(o, 1.8, 2.25, -1.85, 0.14, 0.14, 0.05, 16), m("vd|tampaPote", { color: "#d8b060" }));
+  b.add(box(o, 1.66, 2.1, -1.72, 1.94, 2.14, -1.7), m("vd|lacoPote", { color: "#d65a7a" }));
+  raioDeLuz(b, o, [0.6, 1.9, -2.1], [0.2, 0, 0.4], 1.2, "#ffc890", 0.25);
+  return { ...r, movem: [{ tipo: "flocos", min: add(o, [-1, 0.4, -1.6]), max: add(o, [1.6, 2.2, 1]), n: 40, cor: "#ffd890", tam: 0.025, vel: 0.05 }] };
+};
+/** sala de casa com chuva na janela (UNETHICAL): a sala do kit, vidro com gotas; poeira azul */
+export const salaChuva = (b: Add, m: Mat, o: V3): Montado => {
+  const r = salaCasa(b, m, o);
+  b.add(placa(o, 1.6, 1.7, -4.96, 2.0, 1.4), brilho("vd|janSalaChuva", janelaTex("chuva"), 1.2));
+  return { ...r, movem: [...(r.movem ?? []), { tipo: "flocos", min: add(o, [-2, 0.3, -3]), max: add(o, [2.5, 2.4, 1]), n: 35, cor: "#b8c8ff", tam: 0.02, vel: 0.04 }] };
+};
+/** a mesma sala com chuva, às 3 da manhã (idfc): o relógio de parede marca 03:00 */
+export const salaMadrugada = (b: Add, m: Mat, o: V3): Montado => {
+  const r = salaChuva(b, m, o);
+  b.add(placa(o, -0.4, 2.45, -4.955, 0.6, 0.3), m("vd|relogio0300", { map: relogioTex("03:00") }));
+  return r;
+};
+
+/** escritório à noite (No Surprises): baias cinza com monitores acesos, luz fluorescente no teto (uma piscando), janelas
+ *  da cidade com chuva no fundo, bebedouro e planta; o Theo fica em pé na frente da mesa do meio (lugares.mesa) */
+export const escritorio = (b: Add, m: Mat, o: V3): Montado => {
+  sala(b, m, o, -5, 5, -6, 4, 3.0, m("vd|carpete", { color: "#5a6068" }), m("vd|paredeEsc", { color: "#b8bcc0" }), "#d8dce0");
+  for (const x of [-2.6, 2.6]) b.add(placa(o, x, 1.75, -5.97, 2.4, 1.5), brilho("vd|janEsc", janelaTex("chuva"), 1.0));
+  const tampo = m("vd|tampoEsc", { color: "#d8d4cc" }), ferro = m("vd|ferroEsc", { color: "#4a4e56" }), baia = m("vd|baia", { color: "#7a8490" });
+  const glows: Glow[] = [];
+  for (const [x, z] of [[0, -2.3], [-2.4, -2.3], [2.4, -2.3], [-1.2, -4.6], [1.2, -4.6]] as [number, number][]) {
+    b.add(box(o, x - 0.6, 0.72, z - 0.3, x + 0.6, 0.76, z + 0.3), tampo);
+    for (const sx of [-0.55, 0.55]) b.add(box(o, x + sx - 0.02, 0, z - 0.02, x + sx + 0.02, 0.72, z + 0.02), ferro);
+    b.add(box(o, x - 0.62, 0, z - 0.42, x + 0.62, 1.3, z - 0.36), baia); // divisória atrás da mesa
+    for (const sx of [-0.66, 0.66]) b.add(box(o, x + sx - 0.03, 0, z - 0.4, x + sx + 0.03, 1.3, z + 0.25), baia); // laterais da baia
+    b.add(box(o, x - 0.28, 0.76, z - 0.2, x + 0.28, 1.12, z - 0.16), m("vd|monitorEsc", { color: "#1a1c22" }));
+    b.add(placa(o, x, 0.94, z - 0.155, 0.5, 0.31), brilho("vd|telaEsc", telaTex("#7ac8ff"), 1.3));
+    b.add(cyl(o, x + 0.38, 0.76, z + 0.05, 0.045, 0.04, 0.11, 10), m("vd|copoCafe", { color: "#f0ece4" }));
+    glows.push({ pos: add(o, [x, 0.95, z - 0.1]), s: 0.9, col: "rgba(170,215,255,0.5)" });
+  }
+  const lampada = brilho("vd|fluor", [1.7, 1.8, 1.8]);
+  for (const x of [-2.4, 0, 2.4]) for (const z of [-4.2, -1.6]) b.add(box(o, x - 0.6, 2.95, z - 0.15, x + 0.6, 2.98, z + 0.15), lampada);
+  b.add(cyl(o, 4.3, 0, -5.2, 0.2, 0.2, 1.0, 12), m("vd|bebedouro", { color: "#e8ecf0" }));
+  b.add(cyl(o, 4.3, 1.0, -5.2, 0.16, 0.16, 0.4, 12), m("vd|galao", { color: "#8ac8e8", transparent: true, opacity: 0.8 }));
+  planta(b, m, o, -4.3, 0.9, -5.2);
+  return { glows, movem: [{ tipo: "pisca", pos: add(o, [0, 2.9, -1.6]), s: 1.6, cor: "#e8f4ff", periodo: 0.9 }],
+    lugares: { mesa: add(o, [0, 0, -1.4]), colega1: add(o, [-2.4, 0, -1.4]), colega2: add(o, [2.4, 0, -1.4]) },
+    cameras: { aberto: { pos: add(o, [0.4, 1.6, 3.2]), look: add(o, [0, 1.1, -4]), fov: 52 } } };
+};
+/** quarto às 6 da manhã, ainda escuro (No Surprises): janela da cidade, o relógio marcando 06:00 */
+export const quartoSeis = (b: Add, m: Mat, o: V3): Montado => quarto(b, m, o, { janela: "cidade", parede: "#4a4a6a", cama: "#5a6a8a", hora: "06:00", poster: "#6a6a7a" });
+/** a cozinha do apartamento à noite (No Surprises): a mesma cozinha, com a janela da cidade escura */
+export const cozinhaNoite = (b: Add, m: Mat, o: V3): Montado => {
+  const r = cozinha(b, m, o);
+  b.add(placa(o, 0.6, 1.75, -2.185, 1.0, 0.8), brilho("vd|janCozNoite", janelaTex("cidade"), 1.0));
+  return r;
+};
+
 export const LUZ_VIDA: typeof LUZ_CENARIO = {
+  escritorio: { cor: "#c8d8e8", forca: 0.3, ceu: "#9aa4b0", chao: "#3a4048", intensidade: 0.9, rim: "#d8e8ff" },
+  quartoSeis: { cor: "#8a9ad8", forca: 0.35, ceu: "#4a5078", chao: "#1a1a28", intensidade: 0.7, rim: "#a8c0ff" },
+  cozinhaNoite: { cor: "#9aa8d8", forca: 0.35, ceu: "#5a6080", chao: "#2a2a38", intensidade: 0.75, rim: "#b8c8ff" },
   salaCasa: { cor: "#ffd8a8", forca: 0.25, ceu: "#d8c8b8", chao: "#4a3a30", intensidade: 1.05, rim: "#9ac8ff" },
   garagem: { cor: "#ffe0a8", forca: 0.3, ceu: "#b8b0a0", chao: "#2a2a2a", intensidade: 0.95, rim: "#ffd090" },
   salaAula: { cor: "#fff4dc", forca: 0.1, ceu: "#fff8ea", chao: "#a89a80", intensidade: 1.55, rim: "#fff0c0" },
@@ -324,6 +390,9 @@ export const LUZ_VIDA: typeof LUZ_CENARIO = {
   quartoNoite: { cor: "#8a90ff", forca: 0.3, ceu: "#6a70b8", chao: "#2a2440", intensidade: 0.85, rim: "#a8c0ff" },
   quartoRosa: { cor: "#ffb0c8", forca: 0.3, ceu: "#e8b0c8", chao: "#4a3040", intensidade: 1.05, rim: "#ffd0e0" },
   quartoAbajur: { cor: "#ffc880", forca: 0.35, ceu: "#e8c090", chao: "#4a3428", intensidade: 1.1, rim: "#ffe0a8" },
+  cozinhaPorDoSol: { cor: "#ffb070", forca: 0.4, ceu: "#f0b080", chao: "#6a4a3a", intensidade: 1.15, rim: "#ffd090" },
+  salaChuva: { cor: "#9aa8ff", forca: 0.35, ceu: "#7a80b8", chao: "#2a2430", intensidade: 0.8, rim: "#b0c8ff" },
+  salaMadrugada: { cor: "#9aa8ff", forca: 0.35, ceu: "#7a80b8", chao: "#2a2430", intensidade: 0.8, rim: "#b0c8ff" },
   parqueDiversoes: { cor: "#d8a8ff", forca: 0.35, ceu: "#b090d8", chao: "#2a1a28", intensidade: 0.9, rim: "#ffc0e8" },
 };
-export const CENARIOS_VIDA = { salaCasa, garagem, salaAula, quartoHospital, parqueDiversoes, balada, quartoNoite, quartoRosa, quartoAbajur };
+export const CENARIOS_VIDA = { salaCasa, garagem, salaAula, quartoHospital, parqueDiversoes, balada, quartoNoite, quartoRosa, quartoAbajur, cozinhaPorDoSol, salaChuva, salaMadrugada, escritorio, quartoSeis, cozinhaNoite };

@@ -290,6 +290,26 @@ export const quartoEscuro = (b: Add, m: Mat, o: V3): Montado => {
     cameras: { quarto: { pos: add(o, [0.2, 1.6, 3.8]), look: add(o, [0, 1.3, -4.4]), fov: 56 }, perto: { pos: add(o, [0.3, 1.2, 0.5]), look: add(o, [0.0, 1.0, -1.6]), fov: 40 }, tv: { pos: add(o, [1.4, 1.1, -1.6]), look: add(o, [-0.8, 1.0, 0.5]), fov: 48 } } };
 };
 
+/** o quarto escuro com a cortina fechada e um som de duas caixas no chão, ao lado do rack (Little Dark Age):
+ *  `ladosVivos` = 1 (só a caixa da esquerda acesa, a outra morta) ou 2 (as duas acesas, laranja) */
+const quartoSomDe = (ladosVivos: 1 | 2) => (b: Add, m: Mat, o: V3): Montado => {
+  const r = quartoEscuro(b, m, o);
+  // cortina fechada na frente da janela, com dobras
+  for (let i = 0; i < 6; i++) b.add(placa(o, -2.0 + i * 0.28, 1.9, -4.355 + (i % 2) * 0.01, 0.3, 1.42), m("sb|cortina" + (i % 2), { color: i % 2 ? "#2a2038" : "#342844" }));
+  b.add(box(o, -2.2, 2.62, -4.37, -0.4, 2.66, -4.3), m("sb|varao", { color: "#14141c" }));
+  // as duas caixas de som em pé no chão, com o cone na frente
+  const cx = m("sb|caixaSom", { color: "#1a1418" }), cone = m("sb|cone", { color: "#0c0a0c" });
+  const glows: Glow[] = r.glows.slice(1); // sem o brilho branco da TV (a TV fica apagada atrás)
+  [0.32, 2.88].forEach((x, k) => {
+    b.add(box(o, x - 0.2, 0, -4.28, x + 0.2, 0.9, -3.92), cx);
+    for (const [y, rr] of [[0.62, 0.11], [0.3, 0.14]] as [number, number][]) b.add(new THREE.CylinderGeometry(rr, rr, 0.02, 16).rotateX(Math.PI / 2).translate(o[0] + x, o[1] + y, o[2] - 3.91), cone);
+    if (k < ladosVivos) glows.push({ pos: add(o, [x, 0.45, -3.85]), s: 0.9, col: "rgba(255,140,40,0.75)" });
+  });
+  return { ...r, glows, movem: (r.movem ?? []).filter((mv) => mv.tipo !== "pisca"),
+    lugares: { ...r.lugares, theo: add(o, [0.2, 0, -1.7]), sombra: add(o, [0.85, 0, -2.6]), janela: add(o, [-0.55, 0, -3.0]) } };
+};
+export const quartoSom = quartoSomDe(1), quartoSomVivo = quartoSomDe(2);
+
 // ---------------- palco de rock ----------------
 /** palco escuro de show: amplificadores, bateria, pedestal de microfone, treliça com holofotes vermelhos e roxos,
  *  feixes de luz, fumaça, painel com raio no fundo e a plateia em silhueta com braços para cima em primeiro plano */
@@ -342,6 +362,8 @@ export const LUZ_SOMBRIO: typeof LUZ_CENARIO = {
   florestaMorta: { cor: "#ff8a7a", forca: 0.35, ceu: "#8a4a5a", chao: "#120a0e", intensidade: 0.7, rim: "#ff5a4a" },
   casaAbandonada: { cor: "#a8b8e8", forca: 0.3, ceu: "#7a88b0", chao: "#1a1820", intensidade: 0.75, rim: "#bcd0ff" },
   quartoEscuro: { cor: "#8ab8ff", forca: 0.35, ceu: "#5a6a9a", chao: "#0e1018", intensidade: 0.65, rim: "#a8d8ff" },
+  quartoSom: { cor: "#8a9ad8", forca: 0.35, ceu: "#4a4a7a", chao: "#0e1018", intensidade: 0.6, rim: "#a8c0ff" },
+  quartoSomVivo: { cor: "#c8a0a0", forca: 0.4, ceu: "#5a4a6a", chao: "#140e10", intensidade: 0.7, rim: "#ffb070" },
   palcoRock: { cor: "#ff6a8a", forca: 0.4, ceu: "#7a3a6a", chao: "#0a0810", intensidade: 0.75, rim: "#ff3a5a" },
 };
-export const CENARIOS_SOMBRIO = { cemiterio, beco, florestaMorta, casaAbandonada, quartoEscuro, palcoRock };
+export const CENARIOS_SOMBRIO = { cemiterio, beco, florestaMorta, casaAbandonada, quartoEscuro, palcoRock, quartoSom, quartoSomVivo };

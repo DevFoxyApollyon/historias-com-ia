@@ -72,12 +72,6 @@ const Games: React.FC = () => (
     <T big>Histórias de games · roupa do jogo no nosso estilo</T>
     <T>Arquétipos (troque as cores pelas do personagem; sem logo)</T>
     <Row>{Object.entries(ARQUETIPOS).map(([n, o], i) => <Boneco key={n} o={o} f={{ expr: i % 3 === 0 ? "determined" : i % 3 === 1 ? "neutral" : "smile", maos: i === 1 ? "cruzados" : undefined, idle: i }} w={148} rotulo={n} />)}</Row>
-    <T>Close em HD (hd + canvas 2x)</T>
-    <Row>
-      <Boneco o={ARQUETIPOS.soldado} f={{ expr: "determined", hd: true }} w={260} />
-      <Boneco o={GAROTO} f={{ expr: "blush", hd: true, maos: "orelha" }} w={260} />
-      <Boneco o={GAROTA} f={{ expr: "love", hd: true, sinal: "coracao" }} w={260} />
-    </Row>
     <T>Telas e objetos</T>
     <Row>
       <Tela w={360} h={720} dw={150} draw={(g) => celular(g, chat({ nome: "Isa", status: "visto por último às 22:58", msgs: [{ de: "outro", txt: "a estreia é amanhã", hora: "21:05" }, { de: "eu", txt: "vou ver aqui...", hora: "22:40" }, { de: "outro", txt: "tudo bem.", hora: "22:58" }] }))} />

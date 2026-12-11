@@ -96,7 +96,6 @@ Consultar aqui antes de abrir o código. Regras de uso: `docs/kit.md` e `docs/re
 - `guardaChuva` (string)
 - `assento` — senta: altura do assento como fração da perna (0.55 = cadeira, 0.35 = degrau, 0.8 = banqueta) (number)
 - `jeito` — jeito de andar: largado (arrastado, inclinado), saltitante (pulinho), normal ("normal" | "largado" | "saltitante")
-- `hd` — close: traço mais fino e detalhes extras (costuras, fios de cabelo). Desenhe num canvas maior (tamanhoCanvas) (boolean)
 - `boil` — quadro do "traço vivo": troca o grão do lápis a cada 3 quadros (passe vida(t).boil) para parecer desenho à mão (number)
 - `mascote` — mascote (pintinho Pipo): na cabeça, no ombro ou no chão ao lado do pé ("cabeca" | "ombro" | "pe")
 - `pipo` — reação do Pipo junto com o casal: pula (riso/festa), esconde (chuva/medo), dorme, susto, feliz (olhinho ^^) (PipoReacao)

@@ -9,7 +9,6 @@ import { Folha, tamanhoFolha } from "./videos/comum/Folha";
 import { Cenarios, NOMES } from "./videos/comum/Cenarios";
 import { EfeitosDemo } from "./videos/comum/Efeitos";
 import { EstiloNandupal, NANDU_FRAMES, ChoroAnime, CHORO_FRAMES, OuvindoMusica, OUVINDO_FRAMES } from "./videos/nandu/EstiloNandupal";
-import { TesteSombrio, SOMBRIO_FRAMES } from "./videos/nandu/TesteSombrio";
 import { Vivo, VIVO_QUADROS } from "./videos/comum/Vivo";
 import { PisaShort, PISA_FRAMES } from "./videos/pisa/Pisa";
 import { BridgeShort, BRIDGE_FRAMES } from "./videos/bridge/Bridge";
@@ -55,7 +54,6 @@ import { LovelyM, LovelyMAudio, LOVELYM_FRAMES } from "./videos/lovelym/LovelyM"
 import { Lovely3D, Lovely3DAudio, LOVELY3D_FRAMES } from "./videos/lovely3d/Lovely3D";
 import { LovelyShort, LOVELY_FRAMES } from "./videos/lovely/Lovely";
 import { DumontShort, DUMONT_FRAMES } from "./videos/dumont3d/Dumont";
-import { MoldeExemplo, MoldeExemploAudio, MOLDEEXEMPLO_FRAMES } from "./videos/moldeexemplo/MoldeExemplo";
 import { ExitMusic, ExitMusicAudio, EXITMUSIC_FRAMES } from "./videos/exitmusic/ExitMusic";
 import { RedDead2, RedDead2Audio, REDDEAD2_FRAMES } from "./videos/reddead2/RedDead2";
 import { Chemistry, ChemistryAudio, CHEMISTRY_FRAMES } from "./videos/chemistry/Chemistry";
@@ -152,10 +150,7 @@ export const Root: React.FC = () => (
     <Composition id="EstiloNandupal" component={EstiloNandupal} durationInFrames={NANDU_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="ChoroAnime" component={ChoroAnime} durationInFrames={CHORO_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="OuvindoMusica" component={OuvindoMusica} durationInFrames={OUVINDO_FRAMES} fps={30} width={1080} height={1920} />
-    <Composition id="TesteSombrio" component={TesteSombrio} durationInFrames={SOMBRIO_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="Vivo" component={Vivo} durationInFrames={VIVO_QUADROS} fps={30} width={1080} height={1920} />
-    <Composition id="MoldeExemplo" component={MoldeExemplo} durationInFrames={MOLDEEXEMPLO_FRAMES} fps={30} width={1080} height={1920} />
-    <Composition id="MoldeExemploAudio" component={MoldeExemploAudio} durationInFrames={MOLDEEXEMPLO_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ musica: true, musicStart: 0, musicFile: "musica.mp3" }} />
     <Composition id="Folha" component={Folha} durationInFrames={1} fps={30} width={1800} height={1000} defaultProps={{ imgs: [] as string[], rotulos: [] as string[], colunas: 4, titulo: "", corte: [0, 1] as [number, number] }} calculateMetadata={({ props }) => tamanhoFolha(props.imgs.length || 1, props.colunas, props.corte)} />
     <Composition id="ExitMusic" component={ExitMusic} durationInFrames={EXITMUSIC_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="ExitMusicAudio" component={ExitMusicAudio} durationInFrames={EXITMUSIC_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ musica: true, musicStart: 137.7, musicFile: "musica.mp3" }} />

@@ -1,5 +1,5 @@
 // Confere um vídeo feito com o molde (comum/Historia.tsx) ANTES do render, sem abrir imagem nenhuma.
-// Uso (em templates/):  node scripts/conferir.mjs <Nome>            (ex.: MoldeExemplo)
+// Uso (em templates/):  node scripts/conferir.mjs <Nome>            (ex.: Chemistry)
 //                       node scripts/conferir.mjs --lugares <cenario> (lista lugares e câmeras de um cenário)
 // Checa as regras que dá para checar no código: 9/25 (troca de cenário sem transição), 14 (passo), 31/34 (boneco dentro
 // de móvel/parede), 33 (câmera perto demais), 35 (distância do casal/reach), fora do quadro, 37 (impactos, fundo de

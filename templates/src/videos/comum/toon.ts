@@ -852,8 +852,6 @@ export type FrontOpts = {
   assento?: number;
   /** jeito de andar: largado (arrastado, inclinado), saltitante (pulinho), normal */
   jeito?: "normal" | "largado" | "saltitante";
-  /** close: traço mais fino e detalhes extras (costuras, fios de cabelo). Desenhe num canvas maior (tamanhoCanvas) */
-  hd?: boolean;
   /** quadro do "traço vivo": troca o grão do lápis a cada 3 quadros (passe vida(t).boil) para parecer desenho à mão */
   boil?: number;
   /** mascote (pintinho Pipo): na cabeça, no ombro ou no chão ao lado do pé */
@@ -896,16 +894,14 @@ const footStroke = (p: Pen, a: P2, b: P2, w: number, col: string, tenis?: string
 export const bodyFront = (p: Pen, o0: Outfit, opts: FrontOpts) => {
   const { phase = 0, expr = "neutral", mode = "march", look = 0, blink = false, prop = null, headTilt: ht0 = 0, back = false,
     light = DEF_LIGHT, facing = 0, reach, hug, give, gift = "ticket", idle, fala = 0, maos, sinal, sinalT = 1, pulo = 0, encolher = 0,
-    vento = 0, molhado = false, neve = false, guardaChuva, jeito = "normal", hd = false, assento = 0.55 } = opts;
+    vento = 0, molhado = false, neve = false, guardaChuva, jeito = "normal", assento = 0.55 } = opts;
   let { lift = 60, tilt = 0, wave } = opts;
   const seed = o0.seed ?? opts.seed ?? 1;
   const foneCor = o0.headphones ?? opts.foneCor, naOrelha = !!foneCor && (opts.fone ?? (maos === "orelha" ? "orelha" : "pescoco")) === "orelha";
   // molhado: roupa e cabelo mais escuros
   const o: Outfit = molhado ? { ...o0, jacket: shade(o0.jacket, 0.8), pants: shade(o0.pants, 0.8), hair: o0.hair && shade(o0.hair, 0.85), dress: o0.dress && shade(o0.dress, 0.8) } : o0;
   const Bd = BUILD[o.build ?? (o.fofo ? "chibi" : "adult")], skin = o.skin ?? SKIN, two = Math.PI * 2, lid = lidOf(blink);
-  const nat = false;
   const H = headBlob(seed, Bd.a, facing), W = 2 * H.a, HH = 2 * H.b, u = W / 100;
-  if (nat) { H.nBot = 1.5; H.egg = -0.2; H.nTop = 2.0; } // rosto com queixo, não bola
   const tall = (1 + Bd.torso + Bd.legs) * HH, sole = 975;
   // jeito de andar: largado = passo baixo e corpo caído para frente; saltitante = pulinho em cada passo
   const walking = mode === "march" || mode === "stroll" || mode === "anda";
@@ -929,10 +925,10 @@ export const bodyFront = (p: Pen, o0: Outfit, opts: FrontOpts) => {
   const torsoBot = mode === "sit" ? sole - 0.2 * HH : mode === "senta" ? sole - LG * assento - 0.06 * HH : mode === "chao" ? sole - 0.16 * HH
     : mode === "agacha" ? sole - 0.42 * LG : mode === "ajoelha" ? sole - 0.55 * LG : sole - LG + bob + pulo * 0.08 * HH;
   const chin = torsoBot - Bd.torso * HH - resp * 0.9 * u, hc = chin - H.b + encolher * 0.14 * HH, crown = hc - H.b, hipY = torsoBot - 0.12 * HH;
-  const thick = thickAngle(light), ow = (hd ? 3.8 : 5) * u;
+  const thick = thickAngle(light), ow = 5 * u;
   const legCol = o.fofo ? mix(o.pants, INK, 0.1) : mix(o.pants, INK, 0.55), armCol = mix(o.jacket, INK, 0.5), footCol = o.boots;
   const perna = (pts: P2[]) => { if (o.fofo) p.stroke(pts, legW + 2 * ow * 0.7, INK); p.stroke(pts, legW, legCol); };
-  const legW = (nat ? 10.5 : o.fofo ? 9.5 : 5.8) * u, footW = (nat ? 9 : o.fofo ? 10 : 7.5) * u;
+  const legW = (o.fofo ? 9.5 : 5.8) * u, footW = (o.fofo ? 10 : 7.5) * u;
   // ---- legs + feet (not rotated) ----
   p.rot = null;
   if (mode === "sit") {
@@ -993,14 +989,14 @@ export const bodyFront = (p: Pen, o0: Outfit, opts: FrontOpts) => {
   const A = tilt + sway;
   p.rot = A ? [rad(A), 300, hipY] : null;
   const dress = !!o.dress && mode !== "sit" && mode !== "fall" && !baixo;
-  const T: Blob = { a: ((Bd.tw / 2) * W) / 1.06 * (nat ? 1.5 : 1), b: 0.5 * (torsoBot - (chin - 0.25 * HH)), nTop: nat ? 4.5 : 2.2, nBot: nat ? 3.2 : 2.6, egg: nat ? 0.22 : o.build === "stout" ? 0.17 : 0.12,
+  const T: Blob = { a: ((Bd.tw / 2) * W) / 1.06, b: 0.5 * (torsoBot - (chin - 0.25 * HH)), nTop: 2.2, nBot: 2.6, egg: o.build === "stout" ? 0.17 : 0.12,
     asym: 0.04 * facing, rot: 0, noise: 0.006, seed: seed + 7 };
   const tcx = 300 + 3 * u * facing, tcy = torsoBot - T.b, tp = blobPts(tcx, tcy, T);
   const sh = (side: number): P2 => [tcx + side * 0.85 * T.a, chin + 0.12 * HH];
   const hang = (side: number, fwd: number): [P2, P2, P2] => {
     const S = sh(side), ex = tcx + side * (1.12 * T.a + 4 * u);
     const hx = ex + side * 3 * u - side * 6 * u * Math.max(0, fwd) + side * 4 * u * Math.max(0, -fwd);
-    const kf = nat ? 1.25 : o.fofo ? 0.8 : 1; // chibi: braço mais curto; natural: braço até a coxa
+    const kf = o.fofo ? 0.8 : 1; // chibi: braço mais curto
     return [S, [ex, S[1] + 0.48 * HH * kf], [hx, chin + 1.04 * HH * kf - Math.abs(fwd) * 9 * u]];
   };
   const sw = mode === "march" || mode === "stroll" || mode === "anda" ? Math.sin(two * phase) : 0;
@@ -1172,7 +1168,6 @@ export const bodyFront = (p: Pen, o0: Outfit, opts: FrontOpts) => {
       if (o.cinturao) p.band([[tcx - 1.3 * T.a, torsoBot - 0.08 * HH], [tcx + 1.3 * T.a, torsoBot - 0.08 * HH]], o.cinturao, 0.08 * HH, 1.6 * u);
       if (o.mochila && !back) for (const sd of [-1, 1]) p.band([[tcx + sd * 0.62 * T.a, chin - 0.05 * HH], [tcx + sd * 0.7 * T.a, torsoBot - 0.15 * HH]], o.mochila, 4.5 * u, 1.4 * u);
       if (o.hoodie || o.punho) p.band([[tcx - 1.3 * T.a, torsoBot - 0.035 * HH], [tcx + 1.3 * T.a, torsoBot - 0.035 * HH]], shade(o.jacket, 0.8), 0.07 * HH, 0.8 * u); // barra canelada
-      if (hd) for (const sd of [-1, 1]) p.stroke(curve([tcx + sd * 0.78 * T.a, chin + 0.05 * HH], [tcx + sd * 0.86 * T.a, chin + 0.5 * HH], [tcx + sd * 0.8 * T.a, torsoBot - 0.1 * HH], 8), 0.6 * u, shade(o.jacket, 0.6)); // costura
       for (let i = 0; i < (back || o.hoodie || o.aberta || o.colete ? 0 : o.gola ? 3 : 4); i++) {
         const y = chin + 0.12 * HH + i * 0.2 * HH;
         if (o.sash && Math.abs(y - (torsoBot - 0.32 * HH)) < 0.08 * HH) continue;

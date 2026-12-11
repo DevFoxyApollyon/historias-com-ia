@@ -25,7 +25,8 @@ const testes = [
   { nome: "vulkan (GPU), 4 abas", gl: "vulkan", c: 4 },
   { nome: "angle-egl (GPU), 3 abas", gl: "angle-egl", c: 3 },
 ];
-for (const x of testes) {
+const so = process.env.SO; // ex.: SO=angle roda só os testes com esse texto no nome
+for (const x of testes.filter((x) => !so || x.nome.includes(so))) {
   const out = path.join(os.tmpdir(), `medir-${Date.now()}.mp4`);
   t = Date.now();
   try {

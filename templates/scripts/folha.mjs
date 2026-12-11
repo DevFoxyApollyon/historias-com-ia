@@ -19,9 +19,10 @@ const corte = (args.find((a) => a.startsWith("--corte="))?.split("=")[1]?.split(
 let tempos = args.filter((a) => /^\d/.test(a)).map(Number);
 
 console.log("empacotando…");
+const chromiumOptions = { gl: process.env.GL || "angle" }; // GPU: ~6x mais rápido, imagem igual (ver entregar.mjs)
 const serveUrl = await bundle({ entryPoint: path.resolve("src/index.ts"), publicDir: path.resolve("public") });
 const inputProps = comTexto ? {} : { semTexto: true };
-const c = await selectComposition({ serveUrl, id: comp, inputProps });
+const c = await selectComposition({ serveUrl, id: comp, inputProps, chromiumOptions });
 const fps = c.fps, n = c.durationInFrames;
 let quadros = tempos.length ? tempos.map((x) => Math.min(n - 1, Math.round(emQuadros ? x : x * fps))) : [];
 if (!quadros.length) quadros = Array.from({ length: 8 }, (_, i) => Math.round(((i + 0.5) / 8) * (n - 1)));
@@ -31,14 +32,14 @@ process.on("exit", () => fs.rmSync(tmp, { recursive: true, force: true }));
 const imgs = [];
 for (const q of quadros) {
   const arq = path.join(tmp, `${q}.png`);
-  await renderStill({ serveUrl, composition: c, frame: q, output: arq, scale: escala, inputProps });
+  await renderStill({ serveUrl, composition: c, frame: q, output: arq, scale: escala, inputProps, chromiumOptions });
   imgs.push("data:image/png;base64," + fs.readFileSync(arq).toString("base64"));
   process.stdout.write(`quadro ${q} ok  `);
 }
 const rotulos = quadros.map((q) => `${(q / fps).toFixed(1)} s`);
 const folhaProps = { imgs, rotulos, colunas: Math.min(colunas, imgs.length), titulo: `${comp} · ${quadros.length} quadros${rosto ? " · rosto" : ""}`, corte };
-const folha = await selectComposition({ serveUrl, id: "Folha", inputProps: folhaProps });
+const folha = await selectComposition({ serveUrl, id: "Folha", inputProps: folhaProps, chromiumOptions });
 const saida = path.resolve("..", "out", "_folhas", `${comp}${rosto ? "_rosto" : ""}.png`);
 fs.mkdirSync(path.dirname(saida), { recursive: true });
-await renderStill({ serveUrl, composition: folha, frame: 0, output: saida, inputProps: folhaProps });
+await renderStill({ serveUrl, composition: folha, frame: 0, output: saida, inputProps: folhaProps, chromiumOptions });
 console.log(`\nfolha: ${saida}`);

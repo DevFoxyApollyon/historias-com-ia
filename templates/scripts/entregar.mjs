@@ -1,5 +1,5 @@
 // Entrega completa num comando (roda sozinho, bom para deixar em segundo plano):
-//   vídeo mudo (--concurrency=1) + áudio (<Nome>Audio, aac) + junta com o ffmpeg do Remotion + postagem.txt.
+//   vídeo mudo (GPU pelo ANGLE, 1 aba) + áudio (<Nome>Audio, aac) + junta com o ffmpeg do Remotion + postagem.txt.
 // Uso (em templates/):  node scripts/entregar.mjs <Nome> <pasta> [--com-musica | --sem-musica] [--ate=<s>]
 //   --ate=3 = prévia só dos primeiros 3 s (testa o caminho inteiro em segundos; sai como <pasta>_previa.mp4).
 //   Vídeo feito com o molde: roda o conferir.mjs antes e para se houver ERRO (arquivo faltando, câmera, colisão...).
@@ -25,11 +25,16 @@ if (arqVideo && fs.readFileSync(arqVideo, "utf8").includes("fazHistoria")) {
   const linhas = (c.stdout ?? "").split(/\r?\n/).filter((l) => l.startsWith("ERRO"));
   if (c.status !== 0) { console.error("conferir.mjs achou erro, render cancelado:\n" + (linhas.join("\n") || c.stderr)); process.exit(1); }
 }
+// GPU pelo ANGLE: ~6x mais rápido que o GL por software do padrão (medido 11/12/2026 na RX 580: 4,9 s -> 0,76 s por
+// quadro) e a imagem sai igual (diferença média < 1/255). NÃO usar "vulkan": escurece e cria faixas no céu.
+// GL=swiftshader volta ao software se a GPU der problema; --abas=N muda as abas (1 é o seguro; 3 ganha só ~7%).
+const gl = process.env.GL || "angle", abas = Number(process.argv.find((a) => a.startsWith("--abas="))?.split("=")[1] ?? 1);
+const chromiumOptions = { gl }, timeoutInMilliseconds = 120000;
 const t0 = Date.now(), min = () => ((Date.now() - t0) / 60000).toFixed(1) + " min";
 console.log("empacotando…");
 const serveUrl = await bundle({ entryPoint: path.resolve("src/index.ts"), publicDir: path.resolve("public") });
-const video = await selectComposition({ serveUrl, id: Nome });
-const audio = await selectComposition({ serveUrl, id: `${Nome}Audio` });
+const video = await selectComposition({ serveUrl, id: Nome, chromiumOptions });
+const audio = await selectComposition({ serveUrl, id: `${Nome}Audio`, chromiumOptions });
 const musica = flag ?? !!audio.props.musica;
 const dir = pastaSaida(pasta, musica);
 fs.mkdirSync(dir, { recursive: true });
@@ -39,7 +44,7 @@ const frameRange = ate ? [0, Math.min(video.durationInFrames - 1, Math.round(ate
 
 let ult = -1;
 const prog = (nome) => ({ progress }) => { const p = Math.floor(progress * 10); if (p !== ult) { ult = p; console.log(`${nome} ${p * 10}% (${min()})`); } };
-await renderMedia({ serveUrl, composition: video, codec: "h264", muted: true, outputLocation: mudo, concurrency: 1, frameRange, onProgress: prog("vídeo") });
+await renderMedia({ serveUrl, composition: video, codec: "h264", muted: true, outputLocation: mudo, concurrency: abas, chromiumOptions, timeoutInMilliseconds, frameRange, onProgress: prog("vídeo") });
 ult = -1;
 await renderMedia({ serveUrl, composition: audio, codec: "aac", outputLocation: som, inputProps: { ...audio.props, musica }, frameRange, onProgress: prog("áudio") });
 

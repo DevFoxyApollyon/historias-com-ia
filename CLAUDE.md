@@ -42,6 +42,10 @@
 - **Página do vídeo:** `out/<tipo>/<nome>/postagem.txt` (tipo = `musica` ou `games`) com Título, Descrição e Hashtags do roteiro, prontos para colar.
   Gere com `node scripts/postagem.mjs <nome>` (em `templates/`; sem nome = todos os vídeos de `out/musica` e `out/games`).
 - **Tudo num comando:** `node scripts/entregar.mjs <Nome> <pasta>` (em `templates/`) faz os renders, a junção e a postagem.
+- **Render na GPU (11/12/2026):** `entregar.mjs`, `folha.mjs` e `templates/remotion.config.js` usam `gl: "angle"` (RX 580):
+  ~6x mais rápido que o software, imagem igual. Nunca `--gl=vulkan` (escurece e faz faixas no céu). Antes do render
+  inteiro, `--ate=10` (prévia de 10 s) para pegar erro cedo. Não ler o log do render: só a última linha.
+  `node scripts/medir-render.mjs <Nome> <pasta>` compara os modos se trocar de máquina ou de placa.
 - **Pastas de `out/` (fora do git, só no PC):** `out/musica/<nome>/`, `out/games/<nome>/` (games e curiosidade) e
   `out/cenarios/` (testes e folhas de cenário). O tipo sai da pasta do roteiro (`templates/scripts/_saida.mjs`).
 

@@ -29,7 +29,7 @@ roteiro (junto com `referencias/canais/CANAIS.md`).
   Componentes prontos: `<CartaoMusica de ate titulo artista cor />` e `<CartaoPergunta de ate pergunta />` (SIM/NÃO) ou
   `compartilhar={{ musica, artista }}` em `comum/Cartoes.tsx`. Exemplo com os cenários sombrios: composição `TesteSombrio` (15 s) — **estilo sombrio e cartões aprovados pelo
   usuário em 09/12/2026**. Vídeo com várias cenas 3D trocando: renderizar com `--concurrency=1` (com várias abas o
-  Remotion estourou o tempo no `seekToFrame`).
+  Remotion estourou o tempo no `seekToFrame`). Na GPU (`angle`, padrão desde 11/12/2026) 1 aba já é ~6x mais rápido.
 - **Escolha da música:** muito conhecidas, de várias épocas e gêneros, e as pedidas nos comentários. O que mais viraliza nas
   referências: sad internacional (Chase Atlantic, Billie Eilish, Olivia Rodrigo) e romântica brasileira famosa (Luan Santana,
   Rubel, Marisa Monte, Marília Mendonça). Música famosa rende ~30× mais que história inventada.

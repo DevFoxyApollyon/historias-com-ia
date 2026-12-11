@@ -6,7 +6,7 @@ import { TituloCapa } from "./TituloCapa";
 // fundo = quadro do nosso próprio vídeo em tela cheia; embaixo, card "jogando agora" com a imagem do jogo
 // (capa da caixa), nome do jogo, "A HISTÓRIA", selo plataforma · ano, barra de progresso e botões de controle.
 // Imagem do jogo: node scripts/capa-jogo.mjs <nome> "<página do jogo na Wikipédia>" (grava public/<nome>/jogo.* e o capa.json).
-// Render: npx remotion still src/index.ts CapaGame ../out/<nome>/capa.png --props=public/<nome>/capa.json
+// Render: npx remotion still src/index.ts CapaGame ../out/games/<nome>/capa.png --props=public/<nome>/capa.json
 export type CapaGameProps = {
   imagem: string; // quadro do vídeo sem legenda em public/, ex.: "resident-evil-4/capa.jpg"
   jogo?: string; // imagem do jogo (capa da caixa) em public/, ex.: "resident-evil-4/jogo.jpg" (sem ela, usa a imagem)

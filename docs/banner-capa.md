@@ -17,7 +17,7 @@ Parte do CLAUDE.md movida para cá em 10/12/2026 (texto igual), para o CLAUDE.md
   do jogo na Wikipédia em inglês. Listar com
   `api.php?action=query&titles=<Jogo>&prop=images` (arquivo "... box artwork"/"cover"), pegar a URL com
   `prop=imageinfo&iiprop=url|size`, baixar com curl e converter para `jogo.jpg` com o ffmpeg do Remotion.
-- **Capa:** `out/<nome>/capa.png` (seção abaixo). Vídeo sem banner ou sem capa não está entregue.
+- **Capa:** `out/<tipo>/<nome>/capa.png` (tipo = `musica` ou `games`) (seção abaixo). Vídeo sem banner ou sem capa não está entregue.
 
 ## Capa (thumbnail)
 - **Título do vídeo no topo de TODA capa (usuário, 05/12/2026, padrão do Instagram):** letra grossa MAIÚSCULA centralizada com
@@ -31,15 +31,15 @@ Parte do CLAUDE.md movida para cá em 10/12/2026 (texto igual), para o CLAUDE.md
   Foto: `node scripts/capa-spotify.mjs <nome> <link da faixa no Spotify>` (em `templates/`) grava `public/<nome>/spotify.jpg`
   e põe `spotify` no `capa.json`. Props: `imagem`, `spotify`, `titulo`, `artista`, `cor` (tirada da arte), `atual`, `total`,
   `progresso`, `linha?` (frase em cima do card), `foco`.
-  Render: `npx remotion still src/index.ts Capa ../out/<nome>/capa.png --props=public/<nome>/capa.json`.
+  Render: `npx remotion still src/index.ts Capa ../out/musica/<nome>/capa.png --props=public/<nome>/capa.json`.
 - **Games (capa do Short do YouTube/TikTok, usuário 05/12/2026):** Still `CapaShort` (`templates/src/videos/capa/CapaShort.tsx`):
   quadro do nosso vídeo em tela cheia, uma legenda curta (o gancho) e o card "JOGANDO AGORA" do banner parado embaixo
   (top 1140, legenda acima das cabeças), com a capa original do jogo (`jogo.jpg`) no quadrado. Props em `public/<nome>/capa_short.json`
   (`fundo`, `jogo`, `titulo`, `detalhe`, `legenda`, `capitulo`, `progresso`, `foco`).
-  Render: `npx remotion still src/index.ts CapaShort ../out/<nome>/capa.png --props=public/<nome>/capa_short.json`.
+  Render: `npx remotion still src/index.ts CapaShort ../out/musica/<nome>/capa.png --props=public/<nome>/capa_short.json`.
 - **Games (alternativa, só se pedirem):** Still `CapaGame` (`templates/src/videos/capa/CapaGame.tsx`): cena do nosso vídeo em tela cheia
   e card "jogando agora" com a imagem do jogo (`node scripts/capa-jogo.mjs <nome> "<página do jogo na Wikipédia>"`), nome do jogo,
   "A HISTÓRIA", selo plataforma · ano, barra "CAPÍTULO" + "PRESS START". Props: `imagem`, `jogo`, `titulo`, `subtitulo?`, `plataforma`, `ano`, `cor`, `progresso?`, `linha?`, `foco`.
-  Render: `npx remotion still src/index.ts CapaGame ../out/<nome>/capa.png --props=public/<nome>/capa.json`.
+  Render: `npx remotion still src/index.ts CapaGame ../out/games/<nome>/capa.png --props=public/<nome>/capa.json`.
 - `imagem` = um quadro do próprio vídeo **sem legenda** (`--props='{"semTexto":true}'`), em `templates/public/<nome>/`.
 - O que importa fica entre y≈380 e y≈1640, dentro do corte 3:4 da grade do Instagram.

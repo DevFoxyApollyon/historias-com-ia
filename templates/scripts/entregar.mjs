@@ -4,11 +4,13 @@
 //   --ate=3 = prévia só dos primeiros 3 s (testa o caminho inteiro em segundos; sai como <pasta>_previa.mp4).
 //   Vídeo feito com o molde: roda o conferir.mjs antes e para se houver ERRO (arquivo faltando, câmera, colisão...).
 //   pasta = nome em public/ e em out/ (ex.: back-to-friends). Sem flag: segue o `musica` padrão do <Nome>Audio no Root
-//   (música = com música por baixo; games = só narração). Sai em ../out/<pasta>/<pasta>_com_musica.mp4 ou _sem_musica.mp4.
+//   (música = com música por baixo; games = só narração). Sai em ../out/musica/<pasta>/<pasta>_com_musica.mp4
+//   ou ../out/games/<pasta>/<pasta>_sem_musica.mp4 (tipo pela pasta do roteiro; ver _saida.mjs).
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync, spawnSync } from "node:child_process";
 import { arquivoDoVideo } from "./_molde.mjs";
+import { pastaSaida } from "./_saida.mjs";
 import { bundle } from "@remotion/bundler";
 import { selectComposition, renderMedia } from "@remotion/renderer";
 
@@ -29,7 +31,7 @@ const serveUrl = await bundle({ entryPoint: path.resolve("src/index.ts"), public
 const video = await selectComposition({ serveUrl, id: Nome });
 const audio = await selectComposition({ serveUrl, id: `${Nome}Audio` });
 const musica = flag ?? !!audio.props.musica;
-const dir = path.resolve("..", "out", pasta);
+const dir = pastaSaida(pasta, musica);
 fs.mkdirSync(dir, { recursive: true });
 const mudo = path.join(dir, "_mudo.mp4"), som = path.join(dir, "_audio.aac");
 const final = path.join(dir, ate ? `${pasta}_previa.mp4` : `${pasta}_${musica ? "com" : "sem"}_musica.mp4`);

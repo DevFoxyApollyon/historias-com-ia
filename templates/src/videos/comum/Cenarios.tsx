@@ -11,7 +11,7 @@ import { EXTRAS, roupaDeEpoca } from "./musica";
 // Conferência dos cenários (composição "Cenarios", 1 cenário por quadro, na ordem de TODOS_CENARIOS; o último quadro =
 // o primeiro visto por uma moldura de porta). Igual a um vídeo de verdade (CenaViva): contorno de tinta, luz do
 // cenário no casal, sombra, reflexo no molhado, trânsito/gente/chuva congelados em t = 2.3 s, e Acabamento.
-// Render: npx remotion still src/index.ts Cenarios ../out/cenario_0.png --frame=0
+// Render: npx remotion still src/index.ts Cenarios ../out/cenarios/cenario_0.png --frame=0
 export const NOMES = Object.keys(TODOS_CENARIOS) as NomeCenario[];
 const MOLD = NOMES.length;
 

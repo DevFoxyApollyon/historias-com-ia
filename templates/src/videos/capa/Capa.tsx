@@ -7,7 +7,7 @@ import { TituloCapa } from "./TituloCapa";
 // com a foto da música no Spotify, título, artista, barra de progresso e controles.
 // Foto do Spotify: node scripts/capa-spotify.mjs <nome> <link da faixa> (grava public/<nome>/spotify.jpg e o capa.json).
 // Games usam CapaGame (estilo tela de título do jogo).
-// Render: npx remotion still src/index.ts Capa ../out/<nome>/capa.png --props=public/<nome>/capa.json
+// Render: npx remotion still src/index.ts Capa ../out/musica/<nome>/capa.png --props=public/<nome>/capa.json
 export type CapaProps = {
   imagem: string; // quadro do vídeo sem legenda em public/, ex.: "eob/capa.jpg"
   spotify?: string; // foto da música no Spotify em public/, ex.: "eob/spotify.jpg" (sem ela, usa a imagem)

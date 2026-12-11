@@ -33,15 +33,17 @@
   (`templates/src/videos/texto.ts`). Nunca escrever o texto da narração dentro do código.
 
 ## Entrega: uma versão só (usuário, 05/12/2026)
-- **História de música:** só `out/<nome>/<nome>_com_musica.mp4` (narração + música por baixo, ~-16 dB sob a voz, sobe no
+- **História de música:** só `out/musica/<nome>/<nome>_com_musica.mp4` (narração + música por baixo, ~-16 dB sob a voz, sobe no
   final). Não fazer mais a versão sem música.
-- **Games:** só `out/<nome>/<nome>_sem_musica.mp4` (só a narração; nada de música por baixo).
+- **Games:** só `out/games/<nome>/<nome>_sem_musica.mp4` (só a narração; nada de música por baixo).
 - Como: renderize o vídeo mudo uma vez, renderize o áudio (composição `<Nome>Audio` com `musica: true` na música, `false` nos games,
   `--codec aac`) e junte com o ffmpeg do Remotion: `-map 0:v:0 -map 1:a:0 -c copy`. Exemplo completo: `videos/lovely3d/`.
 - Os áudios vão em `templates/public/<nome>/` (fora do git) para o Remotion ler.
-- **Página do vídeo:** `out/<nome>/postagem.txt` com Título, Descrição e Hashtags do roteiro, prontos para colar.
-  Gere com `node scripts/postagem.mjs <nome>` (em `templates/`; sem nome = todos os vídeos de `out/`).
+- **Página do vídeo:** `out/<tipo>/<nome>/postagem.txt` (tipo = `musica` ou `games`) com Título, Descrição e Hashtags do roteiro, prontos para colar.
+  Gere com `node scripts/postagem.mjs <nome>` (em `templates/`; sem nome = todos os vídeos de `out/musica` e `out/games`).
 - **Tudo num comando:** `node scripts/entregar.mjs <Nome> <pasta>` (em `templates/`) faz os renders, a junção e a postagem.
+- **Pastas de `out/` (fora do git, só no PC):** `out/musica/<nome>/`, `out/games/<nome>/` (games e curiosidade) e
+  `out/cenarios/` (testes e folhas de cenário). O tipo sai da pasta do roteiro (`templates/scripts/_saida.mjs`).
 
 ## Estilo de animação (padrão)
 - **Bonecos 2D chapados num mundo 3D** (three.js + Remotion), personalizados para cada história: cenário, luz, câmera e bonecos próprios.

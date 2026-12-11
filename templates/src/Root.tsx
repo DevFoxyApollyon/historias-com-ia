@@ -6,6 +6,7 @@ import { CapaShort, capaShortPadrao } from "./videos/capa/CapaShort";
 import { BannerDemo } from "./videos/comum/Banner";
 import { Elenco } from "./videos/comum/Elenco";
 import { Folha, tamanhoFolha } from "./videos/comum/Folha";
+import { PerfilMusica, PerfilGames, Destaque, BannerYouTube } from "./videos/perfil/Perfil";
 import { Cenarios, NOMES } from "./videos/comum/Cenarios";
 import { EfeitosDemo } from "./videos/comum/Efeitos";
 import { EstiloNandupal, NANDU_FRAMES, ChoroAnime, CHORO_FRAMES, OuvindoMusica, OUVINDO_FRAMES } from "./videos/nandu/EstiloNandupal";
@@ -151,6 +152,10 @@ export const Root: React.FC = () => (
     <Composition id="ChoroAnime" component={ChoroAnime} durationInFrames={CHORO_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="OuvindoMusica" component={OuvindoMusica} durationInFrames={OUVINDO_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="Vivo" component={Vivo} durationInFrames={VIVO_QUADROS} fps={30} width={1080} height={1920} />
+    <Composition id="PerfilMusica" component={PerfilMusica} durationInFrames={1} fps={30} width={1080} height={1080} />
+    <Composition id="PerfilGames" component={PerfilGames} durationInFrames={1} fps={30} width={1080} height={1080} />
+    <Composition id="Destaque" component={Destaque} durationInFrames={1} fps={30} width={1080} height={1920} defaultProps={{ i: 0 }} />
+    <Composition id="BannerYouTube" component={BannerYouTube} durationInFrames={1} fps={30} width={2560} height={1440} />
     <Composition id="Folha" component={Folha} durationInFrames={1} fps={30} width={1800} height={1000} defaultProps={{ imgs: [] as string[], rotulos: [] as string[], colunas: 4, titulo: "", corte: [0, 1] as [number, number] }} calculateMetadata={({ props }) => tamanhoFolha(props.imgs.length || 1, props.colunas, props.corte)} />
     <Composition id="ExitMusic" component={ExitMusic} durationInFrames={EXITMUSIC_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="ExitMusicAudio" component={ExitMusicAudio} durationInFrames={EXITMUSIC_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ musica: true, musicStart: 137.7, musicFile: "musica.mp3" }} />

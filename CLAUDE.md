@@ -139,6 +139,8 @@ Cada roteiro diz no topo se é **música** (`roteiros/musica/`) ou **games** (`r
 
 ## Marca
 - **Não usar @FoxFrame** (nem nenhuma outra marca de canal) em vídeos, textos ou arquivos deste repositório.
+- Foto de perfil, capas de destaque e banner do YouTube: `templates/src/videos/perfil/Perfil.tsx`, render com
+  `node scripts/perfil.mjs` (sai em `out/perfil/`, com o `GUIA.md` de nome, bio, playlists e fixados).
 
 ## Regras de conteúdo e forma da narração: ler `docs/roteiro.md` ao escrever o roteiro
 Resumo do que nunca muda: contar a história que a própria música canta (nunca a letra nem tradução verso por verso),

@@ -6,7 +6,6 @@ import { CapaShort, capaShortPadrao } from "./videos/capa/CapaShort";
 import { BannerDemo } from "./videos/comum/Banner";
 import { Elenco } from "./videos/comum/Elenco";
 import { Folha, tamanhoFolha } from "./videos/comum/Folha";
-import { MoldeExemplo, MoldeExemploAudio, MOLDEEXEMPLO_FRAMES } from "./videos/moldeexemplo/MoldeExemplo";
 import { Cenarios, NOMES } from "./videos/comum/Cenarios";
 import { EfeitosDemo } from "./videos/comum/Efeitos";
 import { EstiloNandupal, NANDU_FRAMES, ChoroAnime, CHORO_FRAMES, OuvindoMusica, OUVINDO_FRAMES } from "./videos/nandu/EstiloNandupal";
@@ -48,6 +47,8 @@ import { LovelyM, LovelyMAudio, LOVELYM_FRAMES } from "./videos/lovelym/LovelyM"
 import { Lovely3D, Lovely3DAudio, LOVELY3D_FRAMES } from "./videos/lovely3d/Lovely3D";
 import { LovelyShort, LOVELY_FRAMES } from "./videos/lovely/Lovely";
 import { DumontShort, DUMONT_FRAMES } from "./videos/dumont3d/Dumont";
+import { MoldeExemplo, MoldeExemploAudio, MOLDEEXEMPLO_FRAMES } from "./videos/moldeexemplo/MoldeExemplo";
+import { RedDead2, RedDead2Audio, REDDEAD2_FRAMES } from "./videos/reddead2/RedDead2";
 // Cada desenho novo: copie templates/pisa/ (2D) ou templates/dumont3d/ (3D) para src/videos/<nome>/, renomeie e registre aqui.
 export const Root: React.FC = () => (
   <>
@@ -130,6 +131,8 @@ export const Root: React.FC = () => (
     <Composition id="MoldeExemplo" component={MoldeExemplo} durationInFrames={MOLDEEXEMPLO_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="MoldeExemploAudio" component={MoldeExemploAudio} durationInFrames={MOLDEEXEMPLO_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ musica: true, musicStart: 0, musicFile: "musica.mp3" }} />
     <Composition id="Folha" component={Folha} durationInFrames={1} fps={30} width={1800} height={1000} defaultProps={{ imgs: [] as string[], rotulos: [] as string[], colunas: 4, titulo: "", corte: [0, 1] as [number, number] }} calculateMetadata={({ props }) => tamanhoFolha(props.imgs.length || 1, props.colunas, props.corte)} />
+    <Composition id="RedDead2" component={RedDead2} durationInFrames={REDDEAD2_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="RedDead2Audio" component={RedDead2Audio} durationInFrames={REDDEAD2_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ musica: false, musicStart: 0, musicFile: "musica.mp3" }} />
     <Composition id="Elenco" component={Elenco} durationInFrames={4} fps={30} width={1080} height={1920} />
     <Still id="Capa" component={Capa} width={1080} height={1920} defaultProps={capaPadrao} />
     <Still id="CapaGame" component={CapaGame} width={1080} height={1920} defaultProps={capaGamePadrao} />

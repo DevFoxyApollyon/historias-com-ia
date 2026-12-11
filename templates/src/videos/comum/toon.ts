@@ -716,6 +716,15 @@ const hatOn = (p: Pen, o: Outfit, hp: P2[], H: Blob, cx: number, hc: number, lig
     p.poly(body, null, ow);
     const [bx, by] = R([[cx, yb + 1 * u]])[0];
     p.ell(bx, by, 0.45 * W, 0.05 * HH, "#1d1b22", ow, 0, 360, (a * 180) / Math.PI);
+  } else if (o.hat === "cowboy") { // chapéu de vaqueiro: aba larga curvada e copa com vinco no alto (cor = cap)
+    const col = o.cap ?? "#6a4a30", yb = crown + 0.26 * HH, ht = 0.46 * HH, wb = 0.3 * W, wt = 0.24 * W;
+    const [bx, by] = R([[cx, yb + 1 * u]])[0];
+    p.ell(bx, by, 0.66 * W, 0.11 * HH, shade(col, 0.9), ow, 0, 360, (a * 180) / Math.PI); // aba
+    const body = R([...sag(yb, wb).reverse(), [cx - wt, yb - ht], [cx - 0.08 * W, yb - ht + 0.03 * HH], [cx, yb - ht + 0.1 * HH],
+      [cx + 0.08 * W, yb - ht + 0.03 * HH], [cx + wt, yb - ht]]);
+    p.shadedFill(body, col, mul(col, SH_FELT), light, wt, 0.4);
+    p.clip(body, () => p.band(R([[cx - wt - 4 * u, yb - 0.1 * HH], [cx + wt + 4 * u, yb - 0.1 * HH]]), "#2a1e16", 0.1 * HH, 0.8 * u));
+    p.poly(body, null, ow);
   } else if (o.hat === "bonnet") {
     const [bx, by] = R([[cx + (side ? 6 * u : 0), crown + 0.16 * HH]])[0];
     p.arc(bx, by, 0.5 * W, 0.2 * HH, 200, 340, 7 * u, BONNET_BRIM);

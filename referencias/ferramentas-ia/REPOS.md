@@ -106,7 +106,7 @@ Filtro: nossos vídeos são animação gerada no Remotion + narração ElevenLab
 ### Os melhores para nós (adotar)
 | Repo | ★ | Licença | Roda aqui? | Uso aqui |
 |---|---|---|---|---|
-| **yt-dlp/yt-dlp** | 218k | Unlicense | Sim (`winget install yt-dlp`, sem GPU) | Baixar vídeos de referência dos canais para estudo (`CANAIS.md`, `analisar_video.mjs`) e o áudio de referência da música para casar tempos. Só vídeo nosso, livre ou autorizado; nunca reenviar conteúdo de terceiros. |
+| **yt-dlp/yt-dlp** | 218k | Unlicense | Sim. **Instalado 25/12/2026** (`winget install yt-dlp.yt-dlp`, traz o FFmpeg junto) | Baixar vídeos de referência dos canais para estudo (`CANAIS.md`, `analisar_video.mjs`) e o áudio de referência da música para casar tempos. Só vídeo nosso, livre ou autorizado; nunca reenviar conteúdo de terceiros. |
 | **gl-transitions/gl-transitions** | 2,3k | MIT (2 transições BSD) | Sim (GLSL/WebGL, AMD ok) | Coleção de transições em shader. Portar 2-3 para `comum/transicoes.ts` como `ShaderMaterial` do three.js (ex.: `directionalwarp`, `ripple`, `crosswarp`) para troca de cenário além de `Pincelada`/`FolhaPassa`. Copiar o cabeçalho de autor/licença junto. |
 | remotion-dev/remotion | 81k | Própria (grátis até 3 pessoas) | Sim | **Já é a base do projeto.** Nada a fazer. |
 
@@ -120,6 +120,37 @@ Filtro: nossos vídeos são animação gerada no Remotion + narração ElevenLab
 
 Repos da mesma busca com nome parecido e muitas estrelas de repente (`lemomo-ai/lemo-opuscar`, `hypit-ai/hypit`,
 `haidrrrry/claude-remotion-skill`): não rodar sem ler o código antes (mesma regra de "baixa confiança" acima).
+
+## Reel "18 repositórios grátis de animação" (@daros_ia, avaliado 25/12/2026)
+Reel: https://www.instagram.com/reels/DhOklvUTUkV/ . Os nomes só aparecem no vídeo: baixado com yt-dlp para leitura dos
+quadros (não fica no repositório, não repostar). Os 18 conferidos no GitHub em 25/12/2026; todos existem. Nada instalado.
+Atenção: 9 dos 18 foram criados entre set. e out. de 2026 e já têm milhares de estrelas. Ler o código antes de rodar.
+
+### Os melhores para nós (adotar)
+| # | Repo | ★ | Licença | Uso aqui |
+|---|---|---|---|---|
+| 15 | **librosa/librosa** | 10k | ISC | Achar BPM e batidas da música (`librosa.beat.beat_track`) e o começo do refrão. Casar cortes de câmera, `estalo` e o Banner na batida. Roda em CPU. Ainda não temos isso. |
+| 17 | **remotion-dev/skills** | 10k | sem licença no GitHub (repo oficial do Remotion) | Skill oficial do Remotion para o Claude: boas práticas de composição, áudio, legenda e render. Instalar como skill do Claude Code e ler junto com `docs/api.md`. |
+| 2 | **LottieFiles/motion-design-skill** | 5k | MIT | Princípios de motion (tempo, easing, coreografia, 12 princípios da Disney) em formato de skill. Comparar com `regras-animacao.md` e trazer o que faltar. |
+| 8 | **Alchemist0823/three.quarks** | 1,5k | MIT | Partículas e VFX para three.js: chuva, faísca, poeira, neve, fumaça nos cenários 3D. Testar se roda com three 0.187 e no render da GPU (ANGLE). |
+
+### Vale testar depois (ler o código antes)
+| # | Repo | ★ | Licença | Por quê |
+|---|---|---|---|---|
+| 1 | NiazMorshed2007/reanimate | 4,3k | MIT | Skill que copia uma animação quadro a quadro e confere se a cópia se move igual. Junto com o yt-dlp, serve para estudar o tempo de um movimento de referência. Criado 29/10/2026, sem push desde 31/10. |
+| 13 | Tejashmakwana/motionmaxxing | 2,4k | Apache-2.0 | Skill "tirar a cara de IA" de vídeo de motion. Bate com a regra 37. Ler como lista de checagem, não instalar às cegas (1 push só). |
+
+### Já temos ou não serve
+| # | Repo | Situação |
+|---|---|---|
+| 16 | m-bain/whisperX (27k, BSD) | Já temos `scripts/palavras_whisper.py` (faster-whisper) e o `palavras.json` da ElevenLabs. WhisperX alinha melhor, mas pede CUDA para ser rápido. |
+| 18 | FFmpeg/FFmpeg (70k) | Já vem no Remotion e agora no winget do yt-dlp. |
+| 9 | pmndrs/react-postprocessing (2k, MIT) | Já usamos `postprocessing` direto. |
+| 14 | WordPress/openverse (1,4k, MIT) | Usar o **site** openverse.org para achar efeito sonoro com licença livre. Preferir CC0; CC-BY pede crédito na legenda. |
+| 7 | arjun988/blender-skills (9,5k, MIT) | Só para o projeto `animacao-blender`. |
+| 10 | cocopon/tweakpane (4,9k, MIT) | Painel de ajuste ao vivo. O Remotion Studio já mostra as props. |
+| 6 | ManimCommunity/manim (45k, MIT) | Animação de fórmula matemática. Fora do nosso estilo. |
+| 3, 4, 5, 11, 12 | mg-styles-15, huashu-art-motion, anidoodle, EffectCraft (Rust), cinetic | Motion graphics e filme de lançamento em código, outra estética. Só olhar ideias de transição e tipografia. |
 
 ## Links quebrados e de baixa confiança
 - **Não existem:** `genmoai/mochi`, `PKU-YuanGroup/StreamingT2V` (certo: `Picsart-AI-Research/StreamingT2V`),

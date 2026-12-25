@@ -98,6 +98,29 @@ isso sem trocar o desenho por foto. Ideia que vale: **visemas** (A/E/O/M-B-P/F) 
 `github.com/topics/ai-animation | motion-transfer | retargeting`: listas de links, sem código. Voltar nelas quando faltar
 uma ferramenta específica; conferir estrelas e licença de cada item antes.
 
+## Reel "10 ferramentas Claude + edição de vídeo" (@igao.ia, avaliado 25/12/2026)
+Reel: https://www.instagram.com/reels/DhWEGpzB_wf/ . Conferido no GitHub em 25/12/2026. Nada instalado.
+Filtro: nossos vídeos são animação gerada no Remotion + narração ElevenLabs, sem gravação de câmera. Ferramenta feita para
+"talking head" (corte de erro, zoom na fala, cor de câmera) quase não serve aqui.
+
+### Os melhores para nós (adotar)
+| Repo | ★ | Licença | Roda aqui? | Uso aqui |
+|---|---|---|---|---|
+| **yt-dlp/yt-dlp** | 218k | Unlicense | Sim (`winget install yt-dlp`, sem GPU) | Baixar vídeos de referência dos canais para estudo (`CANAIS.md`, `analisar_video.mjs`) e o áudio de referência da música para casar tempos. Só vídeo nosso, livre ou autorizado; nunca reenviar conteúdo de terceiros. |
+| **gl-transitions/gl-transitions** | 2,3k | MIT (2 transições BSD) | Sim (GLSL/WebGL, AMD ok) | Coleção de transições em shader. Portar 2-3 para `comum/transicoes.ts` como `ShaderMaterial` do three.js (ex.: `directionalwarp`, `ripple`, `crosswarp`) para troca de cenário além de `Pincelada`/`FolhaPassa`. Copiar o cabeçalho de autor/licença junto. |
+| remotion-dev/remotion | 81k | Própria (grátis até 3 pessoas) | Sim | **Já é a base do projeto.** Nada a fazer. |
+
+### Só a ideia (não instalar)
+| Repo | ★ | Licença | Por que não / o que aproveitar |
+|---|---|---|---|
+| browser-use/video-use | 33k | MIT | Skill de Claude que corta "umm", pausas e tomadas ruins de gravação real (pede ElevenLabs API para transcrever). Não temos gravação. Ideias boas: **fade de 30 ms no áudio a cada corte** (evita estalo) e **autoavaliação nos pontos de corte** antes de entregar (já parecido com `short_qa.py`). |
+| xDarkzx/Audacity-MCP | 174 | Apache-2.0 | 144 ferramentas no Audacity 3.x via `mod-script-pipe` (Audacity 4 não funciona). A narração da ElevenLabs já vem limpa; para normalizar volume basta `ffmpeg -af loudnorm`. Voltar nele só se o usuário gravar a própria voz. |
+| isaacrowntree/color-grade-ai | 55 | MIT | Gera LUT `.cube` para corrigir cor de filmagem de câmera. Nossa cor sai da paleta do cenário; não há o que corrigir. Repositório pequeno. |
+| "Add Zooms" e "B-roll Finder" | — | — | Sem repositório público claro com esses nomes. São para vídeo de pessoa falando; nosso `camCortes` já faz o empurrão de câmera. |
+
+Repos da mesma busca com nome parecido e muitas estrelas de repente (`lemomo-ai/lemo-opuscar`, `hypit-ai/hypit`,
+`haidrrrry/claude-remotion-skill`): não rodar sem ler o código antes (mesma regra de "baixa confiança" acima).
+
 ## Links quebrados e de baixa confiança
 - **Não existem:** `genmoai/mochi`, `PKU-YuanGroup/StreamingT2V` (certo: `Picsart-AI-Research/StreamingT2V`),
   `tencent-ailab/human4d`, `Amorano/JRemesh-Tools`, `meshcapade/body-models`.

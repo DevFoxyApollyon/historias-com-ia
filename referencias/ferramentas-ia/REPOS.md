@@ -116,7 +116,15 @@ Filtro: nossos vídeos são animação gerada no Remotion + narração ElevenLab
 | browser-use/video-use | 33k | MIT | Skill de Claude que corta "umm", pausas e tomadas ruins de gravação real (pede ElevenLabs API para transcrever). Não temos gravação. Ideias boas: **fade de 30 ms no áudio a cada corte** (evita estalo) e **autoavaliação nos pontos de corte** antes de entregar (já parecido com `short_qa.py`). |
 | xDarkzx/Audacity-MCP | 174 | Apache-2.0 | 144 ferramentas no Audacity 3.x via `mod-script-pipe` (Audacity 4 não funciona). A narração da ElevenLabs já vem limpa; para normalizar volume basta `ffmpeg -af loudnorm`. Voltar nele só se o usuário gravar a própria voz. |
 | isaacrowntree/color-grade-ai | 55 | MIT | Gera LUT `.cube` para corrigir cor de filmagem de câmera. Nossa cor sai da paleta do cenário; não há o que corrigir. Repositório pequeno. |
-| "Add Zooms" e "B-roll Finder" | — | — | Sem repositório público claro com esses nomes. São para vídeo de pessoa falando; nosso `camCortes` já faz o empurrão de câmera. |
+| louisedesadeleer/add-zooms · b-roll-finder | 19 · 196 | MIT | Achados no vídeo (itens 4 e 5). Zoom por transcrição e B-roll de banco de imagens para vídeo de pessoa falando. Nosso `camCortes` já faz o empurrão de câmera. |
+
+### Os 2 que só aparecem no vídeo (itens 3 e 9)
+A legenda lista 8; o vídeo mostra 10 (lido com yt-dlp, 25/12/2026). O guia completo vai por DM ("PLUGIN"), então não há
+link oficial. Busca no GitHub por nome exato não achou nada confiável.
+| # | No vídeo | O que faz | Melhor equivalente público | Uso aqui |
+|---|---|---|---|---|
+| 3 | Reverse Engineer | Estuda um vídeo de referência e transforma cortes, zooms, ritmo e transições num `SKILL.md` de edição seu. | **louisedesadeleer/winning-structures** (44 ★, MIT): baixa o vídeo (yt-dlp), transcreve palavra a palavra e o Claude divide o roteiro em "beats" (gancho, mecanismo, frase de impacto, CTA). | **Vale testar.** Bom para estudar os reels dos canais de referência. Ler `docs/structure-anatomy.md` (5 vídeos virais anotados frase a frase) antes do próximo roteiro. Local; sem API se usar o Claude Code no PATH. |
+| 9 | Suggest Sound Effects | Sugere efeito sonoro (pop, boom, zap, ding) em cada momento do vídeo. | Nenhum repositório confiável com esse nome. | Fazer do nosso jeito: lista de momentos (`estalo`, troca de cena, banner) no roteiro + efeitos CC0 do openverse.org. |
 
 Repos da mesma busca com nome parecido e muitas estrelas de repente (`lemomo-ai/lemo-opuscar`, `hypit-ai/hypit`,
 `haidrrrry/claude-remotion-skill`): não rodar sem ler o código antes (mesma regra de "baixa confiança" acima).

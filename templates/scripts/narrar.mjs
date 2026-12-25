@@ -2,22 +2,44 @@
 // Lê o bloco "Texto da narração" do roteiro (roteiros/<tipo>/<nome>.md) e grava:
 //   ../audio/<games|musica>/<nome>/narracao.mp3 e palavras.json ([[ini, fim, "palavra"], ...], igual ao do Whisper)
 //   public/<nome>/narracao.mp3 (para o Remotion)
-// A chave fica só na variável de ambiente ELEVENLABS_API_KEY (nunca no código nem no git).
+// As chaves ficam só no .env / variáveis ELEVENLABS_API_KEY, _2, _3... (nunca no código nem no git).
 // Uso (em templates/):
 //   node scripts/narrar.mjs --vozes          lista as vozes da sua conta (nome e voice_id)
+//   node scripts/narrar.mjs --creditos       créditos que sobram em cada conta
 //   node scripts/narrar.mjs <nome>           gera a narração do roteiro <nome>
 //   node scripts/narrar.mjs <nome> --tipo games   força o tipo (senão vem da pasta do roteiro)
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { basename, join } from "node:path";
+import { basename, dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+// As chaves vêm do .env na raiz do repositório (criado por `npx @elevenlabs/cli onboard init`, fora do git).
+// Várias contas: ELEVENLABS_API_KEY, ELEVENLABS_API_KEY_2, ELEVENLABS_API_KEY_3... Quando os créditos de uma acabam,
+// o script passa sozinho para a próxima.
+const env = join(dirname(fileURLToPath(import.meta.url)), "..", "..", ".env");
+if (existsSync(env)) process.loadEnvFile(env); // não sobrescreve o que já está na variável de ambiente
 
 const API = "https://api.elevenlabs.io/v1";
-const chave = process.env.ELEVENLABS_API_KEY;
-if (!chave) {
-  console.error("Falta a variável ELEVENLABS_API_KEY. No PowerShell: $env:ELEVENLABS_API_KEY = \"<sua chave>\"");
+const chaves = ["", ..."23456789"].map((n) => process.env[`ELEVENLABS_API_KEY${n ? "_" + n : ""}`]).filter(Boolean);
+if (!chaves.length) {
+  console.error("Falta a chave ELEVENLABS_API_KEY. Na raiz do repositório: npx -y @elevenlabs/cli@latest onboard init");
   process.exit(1);
 }
-const H = { "xi-api-key": chave, "Content-Type": "application/json" };
+const cab = (chave) => ({ "xi-api-key": chave, "Content-Type": "application/json" });
+const H = cab(chaves[0]);
+// créditos que acabaram ou chave recusada: tenta a próxima conta
+const pular = (status, corpo) => status === 401 || status === 402 || (status === 429 && /quota/i.test(corpo));
 const args = process.argv.slice(2);
+
+if (args[0] === "--creditos") {
+  for (const [k, chave] of chaves.entries()) {
+    const r = await fetch(`${API}/user/subscription`, { headers: cab(chave) });
+    if (!r.ok) { console.log(`conta ${k + 1}: erro ${r.status}`); continue; }
+    const u = await r.json();
+    const quando = u.next_character_count_reset_unix ? new Date(u.next_character_count_reset_unix * 1000).toLocaleDateString("pt-BR") : "?";
+    console.log(`conta ${k + 1}: ${u.character_limit - u.character_count} de ${u.character_limit} créditos (renova ${quando})`);
+  }
+  process.exit(0);
+}
 
 if (args[0] === "--vozes") {
   const r = await fetch(`${API}/voices`, { headers: H });
@@ -53,11 +75,37 @@ const texto = linhas.slice(ini + 1, fim).map((l) => l.trim()).filter(Boolean).jo
 const cfg = JSON.parse(readFileSync(join(process.cwd(), "scripts", "voz.json"), "utf8"))[tipo];
 if (!cfg?.voice_id) { console.error(`preencha "voice_id" de "${tipo}" em scripts/voz.json (veja com --vozes)`); process.exit(1); }
 
-const r = await fetch(`${API}/text-to-speech/${cfg.voice_id}/with-timestamps?output_format=mp3_44100_128`, {
-  method: "POST", headers: H,
-  body: JSON.stringify({ text: texto, model_id: cfg.model_id, voice_settings: cfg.voice_settings, seed: cfg.seed, language_code: "pt" }),
-});
-if (!r.ok) { console.error("ElevenLabs respondeu", r.status, await r.text()); process.exit(1); }
+// A voz (Guilherme - Direct and Neutral) é da biblioteca do ElevenLabs: se a conta ainda não tem, adiciona sozinho.
+async function vozNaConta(chave) {
+  const t = await fetch(`${API}/voices/${cfg.voice_id}`, { headers: cab(chave) });
+  if (t.ok) return cfg.voice_id;
+  const nomeVoz = cfg.nome_voz ?? "Guilherme - Direct and Neutral";
+  const b = await fetch(`https://api.elevenlabs.io/v1/shared-voices?page_size=30&search=${encodeURIComponent(nomeVoz.split(" ")[0])}`, { headers: cab(chave) });
+  const lista = b.ok ? (await b.json()).voices ?? [] : [];
+  const v = lista.find((x) => x.voice_id === cfg.voice_id) ?? lista.find((x) => x.name === nomeVoz);
+  if (!v) { console.log(`a voz "${nomeVoz}" não apareceu na biblioteca desta conta`); return cfg.voice_id; }
+  const a = await fetch(`${API}/voices/add/${v.public_owner_id}/${v.voice_id}`, {
+    method: "POST", headers: cab(chave), body: JSON.stringify({ new_name: nomeVoz }),
+  });
+  if (!a.ok) { console.log(`não deu para adicionar a voz (${a.status}): ${await a.text()}`); return cfg.voice_id; }
+  const id = (await a.json()).voice_id ?? cfg.voice_id;
+  console.log(`voz "${nomeVoz}" adicionada em "My Voices" desta conta`);
+  return id;
+}
+
+let r, erro = "";
+for (const [k, chave] of chaves.entries()) {
+  const vozId = await vozNaConta(chave);
+  r = await fetch(`${API}/text-to-speech/${vozId}/with-timestamps?output_format=mp3_44100_128`, {
+    method: "POST", headers: cab(chave),
+    body: JSON.stringify({ text: texto, model_id: cfg.model_id, voice_settings: cfg.voice_settings, seed: cfg.seed, language_code: "pt" }),
+  });
+  if (r.ok) { if (k) console.log(`usando a conta ${k + 1} do ElevenLabs`); break; }
+  erro = await r.text();
+  if (!pular(r.status, erro)) break;
+  console.log(`conta ${k + 1} do ElevenLabs sem créditos ou recusada (${r.status}); tentando a próxima`);
+}
+if (!r.ok) { console.error("ElevenLabs respondeu", r.status, erro); process.exit(1); }
 const out = await r.json();
 
 // palavras com tempo, a partir do alinhamento por letra

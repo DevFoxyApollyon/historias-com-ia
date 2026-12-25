@@ -19,3 +19,5 @@ audio/
 edicoes/*/
 !edicoes/entrada/
 __pycache__/
+# Local secrets written by `elevenlabs onboard`
+/.env

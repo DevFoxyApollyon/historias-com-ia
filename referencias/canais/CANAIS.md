@@ -23,6 +23,115 @@ Série Resident Evil em ordem cronológica:
 
 Padrão: `<gancho curto da cena mais marcante>: a história de <Jogo> <2 emojis>` + 1-2 hashtags.
 
+### Estudo de 17/12/2026 (26 inscritos, 16 shorts)
+
+| Short | Título (como está hoje) | Views 05/12 | Views 17/12 |
+|---|---|---|---|
+| RE0 | O dia antes da mansão: a história de Resident Evil 0 🚂🩸#survivalhorror #games #animacao #shorts | 912 | 924 |
+| RE1 | A mansão onde tudo começou: a história de Resident Evil 1 🏚️🧟 | 1 mil | 1 mil |
+| RE2 | A noite em que Raccoon City caiu: a história de Resident Evil 2 🧟‍♂️🚓#historiadosgames | 994 | 1,1 mil |
+| RE3 | A última noite de Raccoon City: a história de Resident Evil 3 🧟‍♀️🚁 | 861 | 975 |
+| Code: Veronica | A ilha-prisão: a história de Resident Evil Code: Veronica ❄️🧟‍♀️ | 359 | 416 |
+| RE4 | Um sino toca e a aldeia inteira para: a história de Resident Evil 4 🔔🧟‍♂️ #residentevil | 1 mil | 1,2 mil |
+| RE5 + DLCs | Uma luz vermelha no peito da Jill: a história de Resident Evil 5 e das DLCs 🔴#historiadosgames | — | 1,2 mil |
+| RE6 | O presidente virou monstro e quem teve que atirar foi o amigo dele: a história de Resident Evil 6 🔫🧟 | — | 1,2 mil |
+| RE7 | Ele foi salvar a esposa e foi ela que cortou a mão dele: a história de Resident Evil 7 🪚🏚️ | — | 1,2 mil |
+| Village | A filha dele foi dividida em quatro potes: a história de Resident Evil Village 🏰🧛‍♀️ | — | 1,2 mil |
+| Requiem | A senha era uma palavra: a história de Resident Evil Requiem 🏨🧬 | — | 1,2 mil |
+| Shadows of Rose | Ela queria um cristal e achou o pai: a história de Shadows of Rose, a DLC de Resident Evil Village 🌹 | — | 1 mil |
+| Darkside Chronicles | A missão que fez o Leon herói quebrou o parceiro dele: Resident Evil Darkside Chronicles 💉🧟 | — | 1,1 mil |
+| Dead Aim | O próprio governo mirou nela: a história de Resident Evil Dead Aim 🎯🧟 | — | 1,1 mil |
+| Survivor | Acordou sem memória e todos diziam que ele era o vilão: a história de Resident Evil Survivor 🚁🧟 | — | 1 mil |
+| Outbreak | Oito estranhos num bar, todos já infectados: a história de Resident Evil Outbreak 🍺🧟 | — | 1 mil |
+
+O que mostra:
+- **Teto de ~1-1,2 mil por short**, com qualquer título: a série inteira chega no mesmo público pequeno (26 inscritos).
+  O YouTube entrega cada short a ~1 mil pessoas e para. O que separa um short do outro é pouco; o que falta é um short furar a bolha.
+- **RE0-3 quase pararam:** em 12 dias ganharam +12 (RE0), +0 (RE1), ~+100 (RE2) e +114 (RE3). São os mais antigos e os
+  de título mais genérico ("a noite em que Raccoon City caiu", "a mansão onde tudo começou"): descrevem o lugar, não uma virada.
+  Os títulos novos (RE6, RE7, Village: "a filha dele foi dividida em quatro potes") contam uma virada com pessoa e ação
+  e ficam no topo da faixa (1,2 mil) logo nos primeiros dias.
+- **Hashtag colada no título** (RE0, RE2, RE5, RE4) continua; não ajudou (RE0 tem 4 e é o menor de RE0-3).
+- **Code: Veronica** segue o pior (416) mesmo com o título encurtado: nome menos conhecido.
+- Os jogos fora de Resident Evil (The Last of Us, Red Dead 2, Silent Hill Origins) já estão em `out/games/` mas não
+  saíram no canal: são nomes maiores e a chance de sair da faixa de 1 mil.
+
+**Para RE0-3 (sugestão para o usuário trocar no YouTube Studio; título se edita sem repostar):**
+- RE0: "Ela era novata e o parceiro era um condenado à morte: a história de Resident Evil 0 🚂🩸"
+- RE1: "Eles entraram na mansão pra fugir dos cães e o capitão era o traidor: a história de Resident Evil 1 🏚️🧟"
+- RE2: "Era o primeiro dia dele como policial e a cidade já tinha caído: a história de Resident Evil 2 🚓🧟"
+- RE3: "Um monstro caçava só ela, pela cidade inteira: a história de Resident Evil 3 🧟‍♀️🚁"
+- Tirar todas as hashtags do título (deixar na descrição). Fixar um comentário "Qual jogo vem depois? 👇".
+
+**RE1 antigo conferido em 17/12/2026** (https://www.youtube.com/shorts/oImoIv9vdXg, postado 02/12): 1.046 views, 48 curtidas
+(~4,6%), 4 comentários, 92 s. Comentários visíveis: "Vídeo bacana" e "Sim! Eu teria entrado na mansão" (a pergunta final
+funciona). A descrição é só hashtags, sem a pergunta nem o resumo. Animação velha: planos abertos com os bonecos pequenos no
+meio da floresta. A v2 (`out/games/resident-evil-1-2/`) usa o título da virada (capitão traidor), closes de reação, closes
+desenhados (cães, helicóptero, mansão, T-vírus, lança-foguetes) e descrição com pergunta + resumo.
+
+### Estudo de 25/12/2026 (30 inscritos, 21 shorts)
+
+Dados lidos de cada `/shorts/<id>` (views exatas, curtidas, comentários, data de postagem no horário do YouTube).
+
+| Short | Postado | Título | Views | Curtidas | Coment. |
+|---|---|---|---|---|---|
+| RE0 | 02/12 | O dia antes da mansão… (#4 hashtags no título) | 925 | 31 | 2 |
+| RE1 | 02/12 | A mansão onde tudo começou… | 1.049 | 48 | 4 |
+| RE2 | 03/12 | A noite em que Raccoon City caiu… | 1.100 | 40 | 2 |
+| RE3 | 03/12 | A última noite de Raccoon City… | 983 | 28 | 0 |
+| Code: Veronica | 03/12 | A ilha-prisão… | 422 | 15 | 0 |
+| RE4 | 04/12 | Um sino toca e a aldeia inteira para… | 1.247 | 32 | 0 |
+| RE5 + DLCs | 05/12 | Uma luz vermelha no peito da Jill… | 1.213 | 31 | 0 |
+| RE6 | 06/12 | O presidente virou monstro e quem teve que atirar foi o amigo dele… | 1.268 | 42 | 1 |
+| RE7 | 07/12 | Ele foi salvar a esposa e foi ela que cortou a mão dele… | 1.260 | 29 | 1 |
+| Village | 08/12 | A filha dele foi dividida em quatro potes… | 1.220 | 44 | 1 |
+| Requiem | 09/12 | A senha era uma palavra… | 1.217 | 26 | 0 |
+| Shadows of Rose | 10/12 | Ela queria um cristal e achou o pai… | 1.040 | 29 | 0 |
+| Darkside Chronicles | 11/12 | A missão que fez o Leon herói quebrou o parceiro dele… | 1.205 | 44 | 1 |
+| Dead Aim | 12/12 | O próprio governo mirou nela… | 1.145 | 42 | 0 |
+| Survivor | 13/12 | Acordou sem memória e todos diziam que ele era o vilão… | 1.054 | 28 | 0 |
+| Outbreak | 14/12 | Oito estranhos num bar, todos já infectados… | 1.052 | 21 | 2 |
+| **Outbreak File #2** | 17/12 | A Umbrella apagou a memória dela e ela saiu viva… | 828 | 15 | 1 |
+| **RE0 v2** | 19/12 | Ela era novata e o parceiro era um condenado à morte… | **272** | 9 | 0 |
+| **RE1 v2** | 20/12 | Eles entraram na mansão pra fugir dos cães e o capitão era o traidor… | 859 | 21 | 1 |
+| **RE2 v2** | 21/12 | Era o primeiro dia dele como policial e a cidade já tinha caído… | 1.084 | 52 | 0 |
+| **RE3 v2** | 22/12 | Um monstro caçava só ela, pela cidade inteira… (#historiadosgames no título) | 1.176 | 48 | 2 |
+
+Prontos em `out/games/` e ainda **não postados**: RE4 v2, Code: Veronica v2, The Last of Us, TLOU Left Behind, TLOU Part II,
+Red Dead Redemption 2, Silent Hill: Origins (7 vídeos = uma semana de fila).
+
+**Agendados no Metricool em 25/12/2026** (marca 9242311; Instagram às 10h, YouTube às 16h; planner: https://app.metricool.com/planner/calendar?blogId=9242311):
+
+| Dia | Instagram 10h | YouTube 16h |
+|---|---|---|
+| 25/12 | the cure (Olivia Rodrigo), 13:20, no ar: https://www.instagram.com/reel/DhYMXjtRjhk/ | The Last of Us |
+| 26/12 | Hot Girl Bummer (blackbear) | Red Dead Redemption 2 |
+| 27/12 | Best Friend (Rex Orange County) | The Last of Us Part II |
+| 28/12 | AiAiA (Ado) | Silent Hill: Origins |
+| 29/12 | Usseewa (Ado) | TLOU Left Behind |
+| 30/12 | — | RE4 v2 |
+| 31/12 | — | Code: Veronica v2 |
+| 01/01 | — | Silent Hill 2 |
+
+(Fila adiantada em um dia a pedido do usuário em 25/12/2026.)
+
+O que mostra:
+- **O teto continua ~1,1-1,3 mil.** Os campeões seguem RE6 (1.268), RE7 (1.260) e RE4 (1.247): títulos com pessoa + virada
+  ("quem teve que atirar foi o amigo dele", "foi ela que cortou a mão dele"). Requiem e Village logo atrás.
+- **Repostar o mesmo jogo não furou a bolha.** As v2 de RE0-3 saíram em vez de trocar o título dos antigos e dividiram o
+  público com eles: RE0 v2 ficou em **272** (o menor do canal, pior que Code: Veronica), RE1 v2 em 859. RE2 v2 e RE3 v2
+  chegaram na faixa normal (~1,1 mil) e têm as melhores curtidas/view do canal (4,8% e 4,1%), então a animação nova agrada;
+  o problema é o jogo repetido. RE4 v2 e Code: Veronica v2 vão ter o mesmo problema: segurar e postar jogos novos primeiro.
+- **Spin-off obscuro cai:** Outbreak File #2 (828) e Code: Veronica (422) são os mais fracos fora as v2. Nome pouco conhecido.
+- **Comentários quase zero** (0-4) com "Comenta qual jogo você quer ver": a pergunta só na descrição não puxa. Inscritos
+  26 → 30 em 8 dias.
+- **Ainda nenhum jogo fora de Resident Evil no ar.** O canal é visto como "canal de RE": o próximo passo é publicar TLOU,
+  RDR2 e SH Origins (prontos) e fazer jogos de nome grande com história emocional (pai/filho, sacrifício, perda).
+
+**Hashtags fixas (games, a partir de 25/12/2026):** nenhuma no título. Na descrição sempre
+`#historiadosgames #games #shorts` + 2-3 do jogo (nome do jogo sem espaço + personagem principal, ex.: `#thelastofus #joel`).
+Total 5-6.
+
 ## Música — Instagram (estudo de 05/12/2026: 11 seguidores, 5 reels)
 
 | Reel | Música | Views |
@@ -49,6 +158,83 @@ de sad internacional de casal. Comentários ainda poucos (0-7): a pergunta SIM/N
 
 Padrão que funcionou: frase-gancho da história + emoji → "A história de X, da Y." → pergunta ao público → hashtags.
 Comentário fixado "Comenta a próxima música❤️". Tema pesado leva linha de ajuda (CVV 188).
+
+Estudo de 17/12/2026 (119 seguidores, 16 reels; views da grade, curtidas e comentários da meta `og:description`):
+
+| Reel | Música | Formato | Views | Curtidas | Coment. |
+|---|---|---|---|---|---|
+| 02/12 | lovely — Billie Eilish & Khalid | antigo, só hashtags | 331 | 27 | 1 |
+| 02/12 | End of Beginning — Djo | antigo, só hashtags | 301 | 19 | 0 |
+| 03/12 | Tek It — Cafuné | antigo | 1.652 | 165 | 1 |
+| 03/12 | Everything On Fire — Maia Toakley | antigo | 1.832 | 118 | 2 |
+| 04/12 | Young Girl A — siinamota | antigo | 2.023 | 177 | 3 |
+| 05/12 | Friends — Chase Atlantic | antigo | — (fixado) | 2.170 | 8 |
+| 06/12 | Back to Friends — sombr | novo | 3.850 | 419 | 4 |
+| 07/12 | Love Me Not — Ravyn Lenae | novo | 1.416 | 113 | 2 |
+| 08/12 | Let Down — Radiohead | novo | 1.341 | 99 | 0 |
+| 09/12 | A Little Death — The Neighbourhood | novo | 1.714 | 183 | 2 |
+| 10/12 | idfc — blackbear | novo | 3.861 | 451 | 4 |
+| 11/12 | Chemistry — Gigi Perez | molde | 1.421 | 79 | 2 |
+| 12/12 | UNETHICAL — Faouzia | molde | 418 | 35 | 1 |
+| 13/12 | UNETHICAL — Faouzia (de novo) | molde | 428 | 24 | 0 |
+| 13/12 | Little Dark Age — MGMT | molde | 1.769 | 162 | 1 |
+| 14/12 | No Surprises — Radiohead | molde | 1.872 | 258 | 0 |
+
+O que mostra:
+- **Os dois maiores (idfc 3,9 mil e Back to Friends 3,9 mil) têm título em forma de pergunta ou confissão que serve
+  para quem assiste** ("Dá pra voltar a ser amigo de quem já foi tudo?", "Ele dizia 'tanto faz' mas anotou 47 vezes"):
+  dilema de relacionamento comum. Os títulos que só descrevem o objeto da história ("o pote era pras desculpas dele...")
+  ficam em 1,3-1,9 mil.
+- **Young Girl A (2,0 mil) e Everything On Fire (1,8 mil), no formato antigo, estão acima da média dos novos.** Refazer
+  vale pelo padrão novo (abertura, refrão sozinho, fato, capa), mas repostar a mesma música compete com o post antigo:
+  ver o caso UNETHICAL abaixo.
+- **UNETHICAL saiu duas vezes em 2 dias (12 e 13/12) e as duas ficaram em ~420**, as menores desde o formato novo. Música
+  pouco conhecida + post repetido. Não repostar o mesmo vídeo; se refizer, esperar e mudar título e capa.
+- **Comentários continuam em 0-4** mesmo com "Comenta SIM ou NÃO": a pergunta está só na legenda. Colocar a pergunta
+  SIM/NÃO na tela (cartão final) e fixar um comentário com ela.
+- Curtidas/views: idfc 12%, No Surprises 14%, Little Dark Age 9%, Chemistry 6%. Chemistry tem menos curtida por view: o
+  "bilhete escondido" já tinha saído em Exit Music e Little Dark Age (o público vê repetido). Variar o objeto escondido.
+- Seguidores: 73 (09/12) → 119 (17/12).
+
+Estudo de 25/12/2026 (**475 seguidores**; sem login a grade mostra só os 12 reels mais novos; views da grade, curtidas e
+comentários da meta `og:description`):
+
+| Reel | Música | História | Views | Curtidas | Coment. |
+|---|---|---|---|---|---|
+| 11/12 | Chemistry — Gigi Perez (1ª versão) | casal | 1.561 | 82 | 2 |
+| 12/12 | UNETHICAL — Faouzia | casal | 594 | 38 | 1 |
+| 13/12 | UNETHICAL — Faouzia (de novo) | casal | 651 | 30 | 0 |
+| 13/12 | Little Dark Age — MGMT | garoto + avô | 1.993 | 177 | 2 |
+| 14/12 | No Surprises — Radiohead | garoto + mãe | 2.328 | 316 | 0 |
+| 17/12 | Beanie — Chezile | casal | 1.219 | 109 | 2 |
+| 19/12 | **Young Girl A — siinamota (refeito)** | garota sozinha (invisível na sala) | **50,2 mil** | **7.301** | 112 |
+| 19/12 | **My Ordinary Life — The Living Tombstone** | garoto + melhor amigo | **49,9 mil** | **7.106** | **397** |
+| 20/12 | Exit Music — Radiohead | casal | 7.218 | 740 | 10 |
+| 20/12 | Let Down — Radiohead (refeito) | garoto sozinho | 2.579 | 259 | 7 |
+| 21/12 | Everything On Fire — Maia Toakley (refeito) | casal | 1.740 | 107 | 5 |
+| 22/12 | Creep — Radiohead | casal | 2.006 | 201 | 1 |
+
+O que mostra:
+- **Dois reels passaram de 50 mil no mesmo dia (19/12), ~14× o recorde anterior.** Os dois não são de casal: uma garota
+  invisível na sala (Young Girl A) e um garoto com o melhor amigo que fala a verdade (My Ordinary Life). Título em
+  pergunta que o público vive ("Já se sentiu invisível na sala inteira?") ou em contraste ("Todo mundo dizia que ele era
+  um gênio… menos o melhor amigo"). Seguidores 119 → 475.
+- **My Ordinary Life teve 397 comentários** (o recorde era 10): música de fandom da internet/anime e a pergunta "tem
+  alguém que te fala a verdade?" faz as pessoas marcarem amigos. Música com fã-clube online forte puxa comentário.
+- **Exit Music (7,2 mil) é o melhor reel de casal:** ação concreta e hora no título ("bateu na janela às 4 da manhã… com
+  duas passagens"). Os outros de casal desta fase (Beanie, Everything On Fire, Creep) ficaram em 1,2-2 mil.
+- **Refazer música antiga com título novo funcionou** quando o título mudou para pergunta (Young Girl A 2,0 mil → 50 mil).
+  Repostar igual não (UNETHICAL, ~600 as duas).
+- **Objeto escondido repetido cansa:** Creep voltou ao "bilhete" (4ª vez) e ficou em 2 mil. Beanie (gorro) também baixo:
+  objeto pouco visual no título.
+
+Referências (25/12/2026):
+- **@ecoemcena.bs** (25,6 mil seguidores): segue em 40-245 mil por reel. Título em duas frases de contraste ("Ela esperou
+  um ano por uma resposta. Ele nem sabia da pergunta 💛") e "SIM ou NÃO" no fim; o maior (245 mil) é uma frase de
+  identificação ("Você gosta de cuidar dos outros porque isso cura você"). Começou a usar "história real enviada por" um seguidor.
+- **@animasolutions_** (53 mil): 15-50 mil por reel. Abre com frase de identidade ("Tem gente que sorri o dia inteiro e não
+  sente nada") ou dilema ("Você namoraria o ex de uma amiga?"). Personagem com nome que se repete (Mateus).
+- **@nandupal_anime** (145 mil): sem mudança no padrão de animação estudado em 09/12.
 
 ## Referência externa: Instagram [@animasolutions_](https://www.instagram.com/animasolutions_/) (estudo de 09/12/2026)
 
@@ -174,6 +360,21 @@ Links enviados pelo usuário. Visualizações tiradas da aba Reels (sem login, ~
   a luz e a legenda. Nossa vantagem (mundo 3D pintado, fluidez nandupal) é bônus, não substitui o roteiro.
 
 ## O que melhorar (atualizar a cada estudo)
+- (25/12/2026) **Música:** os dois reels de 50 mil (Young Girl A refeito, My Ordinary Life) são histórias de
+  identificação (se sentir invisível, o amigo que fala a verdade) com título em pergunta ou contraste que a pessoa vive.
+  Em música de casal, título com ação concreta + hora (Exit Music, 7,2 mil) e uma pergunta de identificação na descrição.
+  Músicas com fã-clube online (internet/anime/vocaloid) puxam comentários: pedir para marcar alguém. Nada de bilhete
+  (já saiu 4 vezes); refazer as antigas fortes só com título novo em pergunta.
+- (25/12/2026) **Games:** não repostar jogo já postado (RE0 v2 = 272, o pior do canal). Para os antigos, trocar só o título
+  no YouTube Studio. Segurar RE4 v2 e Code: Veronica v2; postar primeiro TLOU, TLOU2, Left Behind, RDR2 e SH Origins.
+  Próximos vídeos: jogo de nome grande fora de RE, com virada de pessoa (pai/filho, sacrifício). Pergunta de comentário
+  na tela no fim do vídeo (não só na descrição) e comentário fixado. Hashtags fixas: ver estudo de 25/12.
+- (17/12/2026) **Música:** título em pergunta/confissão que o público vive ("Dá pra voltar a ser amigo de...?", "Ele
+  dizia X mas...") rendeu o dobro do título que só descreve o objeto. Nunca postar o mesmo vídeo duas vezes (UNETHICAL).
+  Variar o objeto escondido (bilhete já saiu 3 vezes). Pergunta SIM/NÃO na tela e no comentário fixado.
+- (17/12/2026) **Games:** a série RE parou em ~1-1,2 mil por short. Trocar os títulos de RE0-3 por uma virada com pessoa e
+  ação (sugestões na seção de games), tirar hashtags do título e publicar os jogos fora de RE que já estão prontos
+  (The Last of Us, Red Dead 2, Silent Hill Origins) para sair da bolha.
 - (09/12/2026, estudo @ecoemcena.bs etc.) Abrir com o cartão "MÚSICA / Artista · nossa interpretação", legenda com pergunta
   de dilema "Comenta SIM ou NÃO 👇" e fechar com "Você mandaria essa música para quem?". Objeto-símbolo em inserto.
 - **Música:** legenda só com hashtags (lovely, Djo) ficou em ~200 views; com gancho + pergunta passou de 1,3 mil. Sempre gancho + pergunta.
@@ -181,6 +382,7 @@ Links enviados pelo usuário. Visualizações tiradas da aba Reels (sem login, ~
   Título com UMA imagem forte e curta (ex.: "Um sino toca e a aldeia inteira para") e nome do jogo conhecido rende mais.
   Spin-offs: colocar "Resident Evil" no título.
 - **Games:** hashtags no título estão inconsistentes (#residentevil, #historiadosgames, #survivalhorror). Fixar um conjunto.
+  (Fixado em 25/12/2026: `#historiadosgames #games #shorts` + 2-3 do jogo, só na descrição.)
 - **Os dois:** pedir no fim (narração ou legenda) o próximo jogo/música nos comentários, como no Instagram.
 - Amostra pequena (5-6 vídeos): tratar como tendência, não regra; reavaliar quando tiver mais posts.
 - **Música (09/12/2026, do estudo do @animasolutions_):** casal só em música de amor; nas outras, história de vida

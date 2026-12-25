@@ -4,6 +4,10 @@
 - Música: Instagram https://www.instagram.com/foxyapollyon.m/reels/ — Games: YouTube https://www.youtube.com/@Foxyapollyon-l2c/shorts
 - Antes do roteiro: abra o canal do tipo do vídeo, veja o que já saiu (não repetir), como foi (views) e o que precisa melhorar.
 - Use e atualize `referencias/canais/CANAIS.md` (tabela de vídeos + "O que melhorar"). Título e legenda seguem o padrão que mais rendeu ali.
+- Métricas reais: conectores Metricool (marca 9242311, fuso America/Sao_Paulo) e Windsor.ai (trial: só últimos 30 dias).
+
+- Postar sempre no melhor horário: música no Instagram ("História de música: postar no Instagram"), games no YouTube
+  ("História de games: postar no YouTube").
 
 ## Antes de fazer qualquer vídeo: roteiro primeiro
 1. Escreva o roteiro em `roteiros/<tipo>/<nome>.md` (modelo: `roteiros/MODELO.md`).
@@ -21,8 +25,9 @@
    Os tempos de cenas e legendas são marcados em cima desses áudios. Áudio não vai para o git.
    **Narração pelo ElevenLabs (sempre a mesma voz e os mesmos ajustes por tipo):** `node scripts/narrar.mjs <nome>` (em `templates/`)
    lê o Texto da narração do roteiro e grava `audio/<tipo>/<nome>/narracao.mp3` + `palavras.json` e `public/<nome>/narracao.mp3`.
-   Voz e ajustes em `templates/scripts/voz.json` (`musica` e `games`; `voice_id` de `--vozes`). A chave fica só na variável
-   `ELEVENLABS_API_KEY` do PC do usuário: nunca no código, no git nem no chat. Narração antiga nunca é apagada (vira `narracao_antiga_*.mp3`).
+   Voz e ajustes em `templates/scripts/voz.json` (`musica` e `games`; `voice_id` de `--vozes`). A chave `ELEVENLABS_API_KEY`
+   fica no `.env` da raiz (fora do git; o `narrar.mjs` carrega sozinho), feito com `npx -y @elevenlabs/cli@latest onboard init`.
+   Nunca abrir nem mostrar o `.env`; nunca a chave no código, no git nem no chat. Narração antiga nunca é apagada (vira `narracao_antiga_*.mp3`).
 5. Depois da aprovação e dos áudios: anime, renderize e confira.
 
 ## O que vai para o git
@@ -125,6 +130,20 @@ Cada roteiro diz no topo se é **música** (`roteiros/musica/`) ou **games** (`r
 - Kit: `comum/musica.ts` → `GAROTO`, `GAROTA` (rosto fixo: `seed` 3 e 5), `EXTRAS` (amigo, amiga, rival, mae, pai,
   crianca, chefe) e `roupaDeClima(o, "frio" | "neve" | "chuva" | "verao" | "festa" | "noite")`.
 
+### História de música: postar no Instagram (usuário, 25/12/2026)
+- **Horário:** `getBestTimeToPostByNetwork` do Metricool (marca 9242311, `instagram`, próximos 7 dias, America/Sao_Paulo).
+  Se não responder: **10h** (mais forte qua–sex); segunda opção 18h.
+- **1 reel por dia** (a bio promete "Reel novo todo dia"). Com mais de um pronto, guardar para os dias seguintes.
+- **Antes de agendar**, mostrar no chat: `out/musica/<nome>/<nome>_com_musica.mp4`, data/hora, título, legenda e hashtags
+  do `postagem.txt`, e esperar o "ok" do usuário para aquele post.
+- **Subir:** `instagram_upload_video` do Windsor (conta 17841480890923568) abre o seletor no chat; o usuário escolhe o mp4 e
+  volta um link (vale 30 min, até 10 downloads). Logo em seguida, `createScheduledPost` do Metricool com `instagramData.type`
+  `REEL` e `isAiGenerated: true`. Conferir com `getScheduledPosts` que a mídia ficou guardada no Metricool; se não ficou,
+  avisar e publicar na hora marcada com `instagram_create_video_post` (o Windsor não agenda Instagram).
+- **Capa sempre junto:** converter `capa.png` para JPG, subir com `instagram_upload_image` do Windsor e mandar o link em
+  `videoThumbnailUrl` no `createScheduledPost`. Sem isso a rede usa um quadro do vídeo (erro de 25/12/2026, the cure).
+- **Depois:** registrar data/hora e link na tabela de `referencias/canais/CANAIS.md`.
+
 ### História de games: roupas copiadas do jogo
 - Os bonecos usam a **roupa, as cores e o cabelo do personagem do jogo** (ex.: jaqueta, colete, uniforme, arma na mão),
   sempre no traço do canal (boneco 2D chapado, contorno preto). Não usar o casal fixo da música.
@@ -136,6 +155,20 @@ Cada roteiro diz no topo se é **música** (`roteiros/musica/`) ou **games** (`r
   `vestirDeJogo(base, { cores e peças do personagem })`. Peças: `colete`, `coldre`, `luvas`, `ombreira`, `barba`,
   `cinturao`, `mochila`, `aberta`, `gola`, `cachecol`, `glasses`; penteados `tufos`, `espetado`, `rabo`, `long`, `bob`.
   Mesmo estilo próprio (`fofo: true`).
+
+### História de games: postar no YouTube (usuário, 25/12/2026)
+- **Horário:** `getBestTimeToPostByNetwork` do Metricool (marca 9242311, `youtube`, próximos 7 dias, America/Sao_Paulo).
+  Se não responder: **16h** (mais forte ter–qui); segunda opção 10h.
+- **1 Short por dia.** Com mais de um pronto, guardar para os dias seguintes.
+- **Antes de agendar**, mostrar no chat: `out/games/<nome>/<nome>_sem_musica.mp4`, data/hora, título (até 100 caracteres),
+  descrição e tags do `postagem.txt`, e esperar o "ok" do usuário para aquele post.
+- **Subir:** o Windsor só tem seletor de arquivo no Instagram, então usar o mesmo `instagram_upload_video` (conta
+  17841480890923568) para ter o link. Com ele, `createScheduledPost` do Metricool (`youtubeData`: `type` `short`,
+  `madeForKids: false`, `isAiGeneratedContent: true`, `category` `GAMING`) ou `youtube_upload_video` do Windsor como
+  `private` com `publish_at`. Se o link for recusado, avisar o usuário; nunca usar outro serviço de hospedagem.
+- **Capa sempre junto:** converter `capa.png` para JPG, subir com `instagram_upload_image` do Windsor e mandar o link em
+  `videoThumbnailUrl` no `createScheduledPost`. Sem isso a rede usa um quadro do vídeo (erro de 25/12/2026, the cure).
+- **Depois:** registrar data/hora e link na tabela de `referencias/canais/CANAIS.md`.
 
 ## Marca
 - **Não usar @FoxFrame** (nem nenhuma outra marca de canal) em vídeos, textos ou arquivos deste repositório.

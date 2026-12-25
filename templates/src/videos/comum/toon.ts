@@ -582,6 +582,17 @@ const franja = (p: Pen, o: Outfit, H: Blob, cx: number, hc: number, seed: number
 };
 
 // ---------------- hats ----------------
+/** capacete de ferro em pirâmide (vilão de terror): cobre a cabeça inteira, sem rosto; cor = o.cap (ferrugem) */
+const capacetePiramide = (p: Pen, o: Outfit, H: Blob, cx: number, hc: number, light: number, ow: number, u: number) => {
+  const col = o.cap ?? "#7a5a3e", yb = hc + 1.05 * H.b, w = 1.55 * H.a, top = hc - 2.6 * H.b, quina = cx + 0.18 * w;
+  const frente: P2[] = [[cx - w, yb], [quina, top], [cx + w, yb + 0.06 * H.b]];
+  p.shadedFill(frente, col, mul(col, SH_CLOTH), light, w, 0.45);
+  p.poly([[quina, top], [quina - 0.06 * w, yb + 0.03 * H.b], [cx + w, yb + 0.06 * H.b]], shade(col, 0.72), 0); // face escura da pirâmide
+  p.poly(frente, null, ow * 1.1);
+  p.stroke([[quina, top], [quina - 0.06 * w, yb + 0.03 * H.b]], ow * 0.6);
+  for (let i = 0; i < 5; i++) { const t = (i + 0.5) / 5; p.ell(cx - w + t * (quina - 0.06 * w - cx + w), yb - 0.12 * H.b, 2.2 * u, 2.2 * u, shade(col, 0.5), 0); } // rebites
+  p.stroke([[cx - 0.55 * w, yb - 0.55 * H.b], [cx - 0.15 * w, yb - 0.75 * H.b]], 1.6 * u, shade(col, 0.55)); // risco de ferrugem
+};
 const BONNET = "#e9cf8f", BONNET_BRIM = "#d6b46a";
 /** parts of a hat that sit behind the head (bonnet) */
 const hatBehind = (p: Pen, o: Outfit, H: Blob, cx: number, hc: number, light: number, thick: number, ow: number, side: boolean) => {
@@ -1317,6 +1328,7 @@ export const bodyFront = (p: Pen, o0: Outfit, opts: FrontOpts) => {
       p.stroke([[gx - 2.5 * u, hc - 2 * u], [gx + 2.5 * u, hc - 2 * u]], 2.6 * u);
     }
   }
+  if (o.hat === "piramide") capacetePiramide(p, o, H, 300, hc, light, ow, u);
   if (naOrelha) foneNaCabeca(p, foneCor!, H, 300, hc, u, back ? -facing : facing);
   if (neve) { p.ell(300 - 10 * u, crown + 0.05 * HH, 0.3 * W, 0.06 * HH, "#f4f8ff", 1.6 * u, 180, 360); }
   p.rot = null;
@@ -1549,6 +1561,7 @@ export const bodySide = (p: Pen, o: Outfit, opts: SideOpts) => {
   hatOn(p, o, hp, H, hx, hc, light, seed, 1, true);
   const brim = !!o.hat && o.hat !== "hair" && o.hat !== "bonnet" && o.hat !== "cap";
   faceSide(p, hx, hc, W, expr, lid, brim, skin, o.moustache, o.build === "stout");
+  if (o.hat === "piramide") capacetePiramide(p, o, H, hx, hc, light, ow, u);
   p.rot = null;
 };
 

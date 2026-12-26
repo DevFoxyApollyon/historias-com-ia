@@ -5,6 +5,9 @@
 - Antes do roteiro: abra o canal do tipo do vídeo, veja o que já saiu (não repetir), como foi (views) e o que precisa melhorar.
 - Use e atualize `referencias/canais/CANAIS.md` (tabela de vídeos + "O que melhorar"). Título e legenda seguem o padrão que mais rendeu ali.
 - Métricas reais: conectores Metricool (marca 9242311, fuso America/Sao_Paulo) e Windsor.ai (trial: só últimos 30 dias).
+- **Pedidos de música (usuário, 26/12/2026):** todo pedido de música nos comentários do Instagram vai para
+  `referencias/canais/PEDIDOS.md`, e o **topo da fila é sempre o próximo vídeo de música**. Atualizar a fila (como fazer
+  está no arquivo) antes de escolher a próxima música e depois de cada vídeo postado; música feita vai para "Atendidos".
 
 - Postar sempre no melhor horário: música no Instagram ("História de música: postar no Instagram"), games no YouTube
   ("História de games: postar no YouTube").

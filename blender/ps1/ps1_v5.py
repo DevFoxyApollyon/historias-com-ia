@@ -328,7 +328,7 @@ def rosto(e, garota, pele_hex, cab_hex, iris_hex):
         ic = cu + olhar * 0.011
         iris = el(ic, cv - 0.006, iru * pup, irv * pup) & branco
         grad = np.clip((v - (cv - 0.05)) / 0.1, 0, 1)[..., None]
-        c_ir = cor(iris_hex)
+        c_ir = cor(e.get("iris_cor", iris_hex))
         a[iris] = (c_ir * 0.35 * grad + np.clip(c_ir * 1.9, 0, 1) * (1 - grad))[iris]
         pinta(iris & ~el(ic, cv - 0.006, (iru - 0.005) * pup, (irv - 0.007) * pup), cor(iris_hex) * 0.35)
         pinta(el(ic, cv - 0.004, 0.011 * pup * e.get("pupila_m", 1), 0.022 * pup * e.get("pupila_m", 1)) & branco, "#0e0808")
@@ -372,6 +372,12 @@ def rosto(e, garota, pele_hex, cab_hex, iris_hex):
             pinta(el(cu0 + lado * du_, 0.64 - comp, 0.007, 0.009), sg, 0.9)
         pinta((np.abs(u - 0.5 - lado * 0.006) < 0.005) & (v < 0.395) & (v > 0.335), sg, 0.85)
         pinta((np.abs(u - 0.5 + lado * 0.025) < 0.004) & (v < 0.32) & (v > 0.26), sg, 0.8)
+    if e.get("veias"):
+        for s_ in (-1, 1):
+            for k_ in range(5):
+                ang = -0.9 + k_ * 0.45
+                x_ = 0.5 + s_ * (0.09 + 0.06 * math.cos(ang)); y_ = 0.45 + 0.07 * math.sin(ang)
+                pinta((np.abs((u - x_) * math.sin(ang) - (v - y_) * math.cos(ang) * s_) < 0.0035) & el(x_, y_, 0.035, 0.035), "#3a2440", 0.75)
     if e.get("hematoma"):
         pinta(el(0.5 - 0.1, 0.42, 0.04, 0.03), "#6a3a6a", 0.35); pinta(el(0.5 - 0.1, 0.42, 0.025, 0.018), "#4a2050", 0.3)
     if e.get("curativo"):
@@ -445,6 +451,7 @@ EXPR = {
     "surpresa": {"pupila": 0.8, "boca": "aberta", "sobe": 0.02},
     "corado": {"boca": "gato", "rubor": True, "olhar": -1.0, "palpebra": 0.2, "sobrancelha": 0.5},
     "bravo": {"sobrancelha": -1.0, "palpebra": 0.3, "boca": "triste"},
+    "possuido": {"iris_cor": "#e8e8e8", "pupila_m": 0.0, "brilho": False, "palpebra": 0.1, "veias": True, "boca": "dentes", "sobrancelha": -0.8},
     "raiva": {"sobrancelha": -1.2, "palpebra": 0.45, "boca": "dentes"},
     "fofo": {"olho": "feliz", "boca": "w", "rubor": True},
     "sono": {"palpebra": 0.62, "boca": "reta", "olhar": -0.3},
@@ -460,6 +467,7 @@ EXPR = {
 }
 
 # =============== personagens ===============
+MAT_SOMBRA_PE = material("sombra_pe", "#000000", rugosidade=1.0, alfa=0.45)
 PELE = "#efc9ab"
 class Boneco:
     def __init__(self, nome, garota, perfil=None):
@@ -628,7 +636,11 @@ class Boneco:
         nt.links.new(self.tex_rosto.outputs["Color"], pr.inputs["Base Color"])
         cab.data.materials.append(m)
         iris = self.perfil.get("iris", "#9a5a1c" if g else "#3a5a9a"); base_r = self.perfil.get("rosto", {})
-        self.rostos = {n: imagem(f"{self.nome}_{n}", rosto({**base_r, **e}, g, self.pele_hex, self.cab_hex, iris)) for n, e in EXPR.items()}
+        _args = (base_r, g, self.pele_hex, self.cab_hex, iris)
+        class _Rostos(dict):
+            def __missing__(d, n):
+                d[n] = imagem(f"{self.nome}_{n}", rosto({**_args[0], **EXPR[n]}, *_args[1:])); return d[n]
+        self.rostos = _Rostos()
         self.tex_rosto.image = self.rostos["neutro"]
         self.no_osso(cab, "cabeca"); self.partes.append(cab)
         pele = MAT[self.pele_nome]
@@ -886,6 +898,10 @@ class Boneco:
 
     def por(self, pos, rumo_graus):
         self.arm.location = pos; self.arm.rotation_euler = (0, 0, math.radians(rumo_graus)); self._z0 = pos[2]
+        if not hasattr(self, "sombra_pe"):
+            bpy.ops.mesh.primitive_circle_add(vertices=10, radius=0.22 * self.k, fill_type="NGON", location=(0, 0, 0))
+            o = bpy.context.object; o.data.materials.append(MAT_SOMBRA_PE); o.parent = self.arm; o.location = (0, 0, 0.004)
+            o.visible_shadow = False; self.sombra_pe = o
 
     def cabeca_mundo(self):
         bpy.context.view_layer.update()
@@ -1267,6 +1283,8 @@ PERFIS.update({
     "caio": (False, {"cabelo": "medio", "cabelo_cor": "#3a2416", "brilho": "#6a4a30", "pele": "#d8a888", "iris": "#4a3020", "k": 1.1,
                      "rosto": {"palpebra": 0.3, "barba": "#2a1a10", "sobrancelha": -0.5}, "roupa": "caio"}),
 })
+_so = [n for n in os.environ.get("PS1_ELENCO", "").split(",") if n]
+if _so: PERFIS = {n: v for n, v in PERFIS.items() if n in _so or n in ("miguel", "sofia")}
 TODOS = {n: Boneco(n, g, p) for n, (g, p) in PERFIS.items()}
 garoto, garota = TODOS["miguel"], TODOS["sofia"]
 EXTRAS = [b for n, b in TODOS.items() if n not in ("miguel", "sofia")]
@@ -1645,7 +1663,7 @@ def decorar_biblioteca(X):
 LUGAR = {"rua": 0, "corredor": 300, "beco": 600, "escola": 900, "tvs": 1200, "agua": 1500,
          "quarto": 1800, "estacao": 2100, "ponto": 2400, "terraco": 2700, "praia": 3000,
          "escritorio": 3300, "sala": 6000, "parque": 3900, "loja": 4200, "neve": 4500,
-         "biblioteca": -300, "fliperama": -600, "quadra": -900, "cozinha": -1200,
+         "salar": -3300, "biblioteca": -300, "fliperama": -600, "quadra": -900, "cozinha": -1200,
          "metro": -1500, "cinema": -1800, "estufa": -2100,
          "estudio": -2400, "floresta": -2700, "lavanderia": -3000}
 
@@ -2260,6 +2278,74 @@ def floresta(X):  # pinheiral com neblina de manhã: troncos altos, copas em cam
     luz("AREA", (X + 4, 30, 14), 9000, "#fff2d8", alcance=999, rot=(math.radians(-60), math.radians(10), 0), size=6)
     luz("AREA", (X, -6, 6), 200, "#c8d8e8", alcance=30, rot=(math.radians(50), 0, 0), size=10)
 
+def salar(X):  # Salar de Uyuni ao pôr do sol: deserto de sal branco com fina camada de água espelhando o céu, crosta em hexágonos
+    # céu de fim de tarde (gradiente pintado de 64 px) numa cúpula grande; o chão espelha
+    w = 64; yy, xx = np.mgrid[0:w, 0:w]; t = yy / (w - 1)
+    ceu = np.zeros((w, w, 3), np.float32)
+    for (t0, c0), (t1, c1) in zip(((0, "#2a3a6a"), (0.45, "#8a6aa8"), (0.75, "#f0a080"), (1.0, "#ffd8a0")),
+                                  ((0.45, "#8a6aa8"), (0.75, "#f0a080"), (1.0, "#ffd8a0"), (1.01, "#ffd8a0"))):
+        m = (t >= t0) & (t < t1); k = ((t - t0) / max(1e-3, t1 - t0))[m][..., None]
+        ceu[m] = cor(c0) * (1 - k) + cor(c1) * k
+    for _ in range(9):  # nuvens chapadas
+        cx_, cy_ = rng.integers(0, w), rng.integers(10, 40)
+        ceu[(np.abs(xx - cx_) < rng.integers(4, 10)) & (np.abs(yy - cy_) < 2)] = cor("#ffe0d0")
+    mceu = material("ceu_salar", img=imagem("ceu_salar", ceu[::-1]), emissao=1.0)
+    for nd in mceu.node_tree.nodes:
+        if nd.type == "TEX_IMAGE": nd.interpolation = "Closest"
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=16, ring_count=8, radius=120, location=(X, 0, 0))
+    domo = bpy.context.object; domo.data.materials.append(mceu)
+    for f in domo.data.polygons: f.use_smooth = False
+    for pg in domo.data.polygons:
+        pass
+    # chão espelhado: água rasa (reflexo forte) com placas de sal em hexágono por cima
+    agua = material("agua_salar", "#d8c8d0", rugosidade=0.02)
+    plano((240, 240), (X, 0, 0), agua)
+    sal = material("sal_salar", img=imagem("sal_salar", ruido("#f4f0ea", 0.08, 16, 16)), rugosidade=0.6)
+    borda = material("borda_salar", "#c8c0b8", rugosidade=0.7)
+    for i in range(-6, 7):
+        for j in range(-2, 16):
+            hx, hy = X + i * 1.7 + (j % 2) * 0.85, j * 1.5
+            if rng.random() < 0.35: continue
+            cilindro(0.82, 0.02, (hx, hy, 0.01), sal, lados=6)
+            cilindro(0.86, 0.012, (hx, hy, 0.004), borda, lados=6)
+    # montanhas baixas no horizonte (low-poly)
+    mont = material("mont_salar", "#6a5a7a", rugosidade=0.9)
+    for k in range(14):
+        a = rng.uniform(-1.2, 1.2); d = rng.uniform(70, 95)
+        bpy.ops.mesh.primitive_cone_add(vertices=5, radius1=rng.uniform(8, 16), depth=rng.uniform(3, 7),
+                                        location=(X + math.sin(a) * d, math.cos(a) * d, 1.5))
+        bpy.context.object.data.materials.append(mont)
+    luz("AREA", (X + 8, 40, 6), 40000, "#ffb880", alcance=110, rot=(math.radians(-80), 0, 0), size=20)  # sol baixo no horizonte (sem SUN: ele ilumina todos os lugares)
+    luz("AREA", (X, -6, 5), 300, "#ffd8c0", alcance=40, rot=(math.radians(50), 0, 0), size=12)
+
+def decorar_salar(X):  # dreamcore: objetos fora de lugar no meio do sal
+    madeira = material("mad_salar", img=imagem("mad_salar", tabua("#8a5a3a")))
+    # porta sozinha em pé, aberta
+    caixa((0.08, 0.08, 2.1), (X - 2.6, 7, 1.05), madeira); caixa((0.08, 0.08, 2.1), (X - 1.7, 7, 1.05), madeira)
+    caixa((1.0, 0.08, 0.08), (X - 2.15, 7, 2.1), madeira)
+    caixa((0.86, 0.05, 2.0), (X - 2.55, 6.6, 1.0), material("porta_salar", "#e8e2d4"), rot=(0, 0, -1.1))
+    # cadeira escolar, mesinha com TV de tubo ligada, guarda-chuva vermelho caído, bicicleta
+    cadeira = material("cad_salar", "#3a6a8a")
+    caixa((0.42, 0.4, 0.04), (X + 1.6, 4.0, 0.45), madeira)
+    for dx in (-0.18, 0.18):
+        for dy in (-0.17, 0.17): caixa((0.03, 0.03, 0.45), (X + 1.6 + dx, 4.0 + dy, 0.22), cadeira)
+    caixa((0.42, 0.03, 0.38), (X + 1.6, 4.19, 0.68), madeira)
+    caixa((0.7, 0.45, 0.04), (X + 3.0, 6.0, 0.7), madeira)
+    for dx in (-0.3, 0.3):
+        for dy in (-0.18, 0.18): caixa((0.04, 0.04, 0.7), (X + 3.0 + dx, 6.0 + dy, 0.35), madeira)
+    caixa((0.5, 0.42, 0.42), (X + 3.0, 6.0, 0.93), material("tv_salar", "#3a3836"))
+    caixa((0.38, 0.02, 0.3), (X + 3.0, 5.78, 0.94), material("tela_salar", "#a0d0ff", emissao=3.0))
+    bpy.ops.mesh.primitive_cone_add(vertices=8, radius1=0.5, depth=0.25, location=(X - 1.0, 3.0, 0.15), rotation=(1.3, 0, 0.6))
+    bpy.context.object.data.materials.append(material("guarda_salar", "#c8202a"))
+    cilindro(0.012, 0.8, (X - 0.75, 3.35, 0.12), material("cabo_salar", "#222222"), lados=4, rot=(1.45, 0, 0.6))
+    # trilha de pegadas e postes de luz tortos sumindo no horizonte
+    for k in range(18):
+        caixa((0.08, 0.16, 0.005), (X + 0.15 * (-1) ** k + 0.02 * k, -1 + k * 0.6, 0.022), borda_ := material("pegada_salar", "#b8aca0"))
+    for k in range(6):
+        y = 12 + k * 9
+        cilindro(0.05, 4, (X + 5 + k * 0.8, y, 2), material("poste_salar", "#4a4a4a"), lados=5, rot=(0.04 * k, 0.05, 0))
+        esfera(0.12, (X + 5 + k * 0.8, y, 4.05), material(f"lampada_salar", "#ffe8b0", emissao=12), sub=0)
+
 def lavanderia(X):  # lavanderia à noite: fileira de máquinas com porta redonda, luz fluorescente, banco, vitrine para a rua escura
     plano((8, 10), (X, 0, 0), material("piso_lv", img=imagem("piso_lv", ladrilho(a1="#e8e8e4", a2="#9ab0b8")), escala=(8, 10), rugosidade=0.25))
     plano((8, 10), (X, 0, 2.8), material("forro_lv", "#f0f0ee"), rot=(math.pi, 0, 0))
@@ -2283,7 +2369,7 @@ def lavanderia(X):  # lavanderia à noite: fileira de máquinas com porta redond
 # construir só os lugares pedidos em PS1_LUGARES (ex.: estudio,floresta) deixa o teste rápido; vazio = todos
 ATIVOS = set(os.environ.get("PS1_LUGARES", "").split(",")) - {""}
 FEIXE = None
-for _n in ['rua', 'corredor', 'beco', 'escola', 'tvs', 'agua', 'quarto', 'estacao', 'ponto', 'terraco', 'praia', 'escritorio', ('sala', 'sala_aula'), 'parque', 'loja', 'neve', 'biblioteca', 'fliperama', 'quadra', 'cozinha', 'metro', 'cinema', 'estufa', 'estudio', 'floresta', 'lavanderia']:
+for _n in ['salar', 'rua', 'corredor', 'beco', 'escola', 'tvs', 'agua', 'quarto', 'estacao', 'ponto', 'terraco', 'praia', 'escritorio', ('sala', 'sala_aula'), 'parque', 'loja', 'neve', 'biblioteca', 'fliperama', 'quadra', 'cozinha', 'metro', 'cinema', 'estufa', 'estudio', 'floresta', 'lavanderia']:
     _lugar, _fn = (_n, _n) if isinstance(_n, str) else _n
     if not ATIVOS or _lugar in ATIVOS:
         globals()[_fn](LUGAR[_lugar])
@@ -2296,7 +2382,7 @@ preench = luz("POINT", (0, 0, 0), 6, "#fff1e2", alcance=4, shadow_soft_size=0.5)
 preench.data.use_shadow = False; preench.parent = cam; preench.location = (0.15, 0.25, 0)
 mundo = bpy.data.worlds.new("mundo"); cena.world = mundo
 fundo = mundo.node_tree.nodes["Background"]
-NEBLINA = {"rua": (0.004, "#d8dce0"), "estacao": (0.02, "#dfe6ee"), "escritorio": (0.015, "#f0f2f6"), "quarto": (0.02, "#9fb0e0"),
+NEBLINA = {"salar": (0.003, "#f0c8b8"), "rua": (0.004, "#d8dce0"), "estacao": (0.02, "#dfe6ee"), "escritorio": (0.015, "#f0f2f6"), "quarto": (0.02, "#9fb0e0"),
            "corredor": (0.03, "#f0e0a0"), "sala": (0.035, "#ffd6a0"), "escola": (0.02, "#f0f4ff"), "beco": (0.045, "#c0c8e0"),
            "ponto": (0.04, "#c0d0e8"), "loja": (0.02, "#f0f0ff"), "parque": (0.006, "#e8f0ff"), "praia": (0.02, "#a0b0d0"),
            "terraco": (0.015, "#ffc8a0"), "neve": (0.035, "#d0dcf0"), "tvs": (0.03, "#ffe0c0"), "agua": (0.09, "#5ab0c8"), "biblioteca": (0.03, "#f0f4ff"), "fliperama": (0.05, "#b090ff"),
@@ -2627,7 +2713,7 @@ def p_estufa(t, f):
     garoto.expr("sorriso"); garota.expr("feliz" if t > 0.8 else "surpresa")
     mira((X - 0.4, y + 3.6, 1.1), (X, y, 1.0), 28)
 
-ORDEM_DESFILE = ["caio", "nina", "daniel", "luna", "miguel", "sofia", "alice", "valentina", "rafael", "bia", "clara"]
+ORDEM_DESFILE = [n for n in ["caio", "nina", "daniel", "luna", "miguel", "sofia", "alice", "valentina", "rafael", "bia", "clara"] if n in TODOS]
 def p_desfile(t, f):  # vitrine: todos em fila no estúdio, câmera passando de lado, cada um vira a cabeça quando a câmera chega
     X = LUGAR["estudio"]; cx = X - 4.0 + t * 1.6
     for i, n in enumerate(ORDEM_DESFILE):
@@ -2695,6 +2781,19 @@ def p_sorriso_close(t, f):
     h = SORRISO.arm.matrix_world @ SORRISO.arm.pose.bones["cabeca"].head
     mira((h.x + 0.25, h.y - 1.0, h.z + 0.1), (h.x, h.y, h.z + 0.12), 50)
 
+def p_salar(t, f):  # foto: Miguel e Sofia em pé no espelho do salar ao pôr do sol, objetos dreamcore em volta
+    X = LUGAR["salar"]
+    garoto.por((X - 0.35, 2.0, 0.02), 8); garota.por((X + 0.35, 2.1, 0.02), -8)
+    garoto.pose(parado(1.0, cab(0.0, -0.1, 0.0))); garota.pose(parado(1.2, cab(0.0, 0.1, 0.0), fase=1.3))
+    garoto.expr("neutro"); garota.expr("sorriso")
+    mira((X - 0.9, -2.2, 0.9), (X, 2.4, 1.1), 28)
+
+def p_salar_largo(t, f):
+    X = LUGAR["salar"]
+    garoto.por((X - 0.35, 2.0, 0.02), 8); garota.por((X + 0.35, 2.1, 0.02), -8)
+    garoto.pose(parado(1.0)); garota.pose(parado(1.2, fase=1.3))
+    mira((X + 1.2, -5.5, 0.5), (X, 4.0, 1.4), 20)
+
 PLANOS = [  # (início, fim, plano, (cor do mundo, força))
     (0, 75, p_rua_largo, ("#cdd5d8", 1.0)), (75, 125, p_rua_garota, ("#cdd5d8", 1.0)), (125, 175, p_rua_garoto, ("#cdd5d8", 1.0)),
     (175, 240, p_estacao, ("#c8d0d8", 0.5)), (240, 285, p_estacao_close, ("#c8d0d8", 0.5)),
@@ -2725,7 +2824,8 @@ PLANOS = [  # (início, fim, plano, (cor do mundo, força))
 if os.environ.get("PS1_TESTE"):  # vídeo teste de 5 s (vitrine) + 7 closes de amostra
     PLANOS = [(0, 150, p_desfile, ("#c8c8cc", 0.8)), (150, 161, p_retrato, ("#c8c8cc", 0.8)),
               (161, 250, p_criatura, ("#b8c4c8", 0.7)), (250, 300, p_criatura_close, ("#b8c4c8", 0.7)),
-              (300, 301, p_sorriso, ("#9a9e9c", 0.6)), (301, 302, p_sorriso_close, ("#9a9e9c", 0.6))]
+              (300, 301, p_sorriso, ("#9a9e9c", 0.6)), (301, 302, p_sorriso_close, ("#9a9e9c", 0.6)),
+              (302, 303, p_salar, ("#f0b090", 0.6)), (303, 304, p_salar_largo, ("#f0b090", 0.6))]
 FIM = PLANOS[-1][1]
 CORTES = sorted({a for a, b, fn, _ in PLANOS if a and fn.__name__.split("_")[1] != [p for p in PLANOS if p[1] == a][0][2].__name__.split("_")[1]})
 ROUPA_PLANO = {"desfile": ("moletom", "sofia"), "retrato": ("moletom", "sofia"), "rua": ("moletom", "casual_f"), "estacao": ("trabalho_m", "trabalho_f"), "escritorio": ("trabalho_m", "trabalho_f"),

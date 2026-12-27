@@ -44,3 +44,29 @@ for i in range(16):
     for j in range(16): q = r.random(); d.rectangle((i * 8 + 2, j * 8 + 2, i * 8 + 5, j * 8 + 5), fill=(250, 196, 120) if q < .22 else (200, 130, 104) if q < .30 else (44, 34, 50))
 im.save(os.path.join(T, "c_predio_tarde.png"))
 y, x = np.mgrid[-1:1:48j, 0:1:96j]; a = ruido(96, 48, (.34, .25, .17), .03, 2); a *= (1 - .34 * np.exp(-((np.abs(y) - .45) / .13) ** 2))[..., None]; a += (.10 * np.exp(-(y / .16) ** 2) * (r.random(y.shape) > .4))[..., None] * np.array((.4, .7, .1)); grava("c_trilha_carro", a)   # estrada com dois sulcos e capim no meio
+
+# ---------- kit de rua: vidro com reflexo, vidro aceso com cortina, vitrine, rebocos manchados, tijolinho e placas ----------
+from PIL import ImageFont
+def reboco_(nome, cor, tij=False):
+    a = ruido(128, 128, cor, .018, 1) + (np.kron(r.normal(0, .03, (8, 8)), np.ones((16, 16))))[..., None] * .5; yy, xx = np.mgrid[0:128, 0:128]
+    a *= (1 - .22 * np.clip((yy - 96) / 32, 0, 1) - .12 * np.clip((18 - yy) / 18, 0, 1))[..., None]
+    for _ in range(9): x0, l, w = r.integers(0, 128), r.integers(18, 70), r.integers(1, 4); a[:l, x0:x0 + w] *= np.linspace(.80, 1, l)[:, None, None]
+    for _ in range(3):
+        x0, y0 = r.integers(8, 100), r.integers(20, 104); w, h = r.integers(9, 20), r.integers(6, 13); q = np.zeros((h, w, 3)); q[:] = (.46, .27, .20); q[::4] = (.52, .46, .40); q += r.normal(0, .03, (h, w, 1)); k = r.random((h, w)) > .12; a[y0:y0 + h, x0:x0 + w][k] = q[k]
+    grava(nome, a)
+for n, c in (("a", (.70, .60, .47)), ("b", (.52, .60, .60)), ("c", (.72, .48, .38)), ("d", (.60, .57, .43))): reboco_("c_parede_" + n, c)
+a = ruido(128, 128, (.50, .27, .20), .03, 1)
+for k in range(16): a[k * 8:k * 8 + 8] *= 1; a[k * 8] = (.42, .38, .34); [a.__setitem__((slice(k * 8, k * 8 + 8), slice(x, x + 1)), (.42, .38, .34)) for x in range((k % 2) * 8, 128, 16)]
+for k in range(16):
+    for x in range((k % 2) * 8, 128, 16): a[k * 8 + 1:k * 8 + 8, x + 1:x + 16] *= r.uniform(.80, 1.16)
+grava("c_tijolinho", a)
+y, x = np.mgrid[0:64, 0:64]; a = ruido(64, 64, (.10, .14, .20), .008, 2); a += (np.clip(1 - np.abs((x + y * .7) - 52) / 9, 0, 1) * .16 + np.clip(1 - np.abs((x + y * .7) - 74) / 4, 0, 1) * .11 + (1 - y / 64) * .10)[..., None] * np.array((.9, 1, 1.15)); a[:, :9] = a[:, :9] * .5 + .17; a[:, -9:] = a[:, -9:] * .5 + .17; grava("c_vidro", a)
+a = ruido(64, 64, (.96, .70, .36), .02, 2); a *= (1.05 - .45 * ((x - 32) / 32.) ** 2 - .25 * (y / 64.))[..., None]; c = (np.abs(x - 32) > 17 + y * .06); a[c] *= (.74 + .12 * np.sin(x * 1.3))[c][:, None]; a[44:64, 24:33] *= .45; a[36:46, 26:31] *= .45; grava("c_vidro_aceso", a)
+a = ruido(128, 80, (.86, .60, .32), .02, 2); im = img(a); d = ImageDraw.Draw(im)
+for k in range(3):
+    yb = 24 + k * 24; d.rectangle((0, yb, 128, yb + 3), fill=(92, 58, 36)); q = 3
+    while q < 124: w, h = int(r.integers(4, 10)), int(r.integers(8, 18)); d.rectangle((q, yb - h, q + w, yb - 1), fill=[(150, 52, 44), (60, 92, 116), (226, 206, 160), (86, 112, 70), (190, 120, 56), (120, 74, 92)][int(r.integers(0, 6))]); d.line((q + 1, yb - h + 2, q + 1, yb - 3), fill=(255, 226, 170)); q += w + int(r.integers(1, 5))
+im.save(os.path.join(T, "c_loja.png")); grava("c_lampada", ruido(8, 8, (1, .80, .50), .0))
+for n, tx, f, c in (("cafe", "CAFÉ", (46, 26, 22), (246, 214, 150)), ("livros", "LIVROS", (26, 48, 42), (240, 220, 170)), ("flores", "FLORES", (58, 32, 52), (250, 196, 190)), ("pao", "PADARIA", (74, 40, 22), (252, 222, 160))):
+    im = img(ruido(160, 28, [v / 255 for v in f], .012)); d = ImageDraw.Draw(im); ft = ImageFont.truetype("C:/Windows/Fonts/georgiab.ttf", 20); w = d.textlength(tx, font=ft); d.text((80 - w / 2, 1), tx, font=ft, fill=c); d.rectangle((2, 2, 157, 25), outline=c); im.save(os.path.join(T, f"c_placa_{n}.png"))
+a = ruido(64, 64, (.38, .20, .11), .05, 2); a[r.random((64, 64)) > .82] = (.56, .32, .15); a[r.random((64, 64)) > .92] = (.20, .11, .08); grava("c_ferrugem", a)

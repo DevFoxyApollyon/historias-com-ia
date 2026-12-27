@@ -4,7 +4,7 @@ DET = os.path.join(AQ, "..", "..", "cenarios", "texturas", "ps1")
 # pedaço do nome da textura -> (mapa de detalhe, repetição, rugosidade, especular, metálico, relevo)
 PBR = (("asfalto", "asphalt_02", 6, .72, .35, 0, .7), ("rachado", "asphalt_02", 5, .80, .30, 0, .9), ("concreto", "brushed_concrete", 3, .88, .2, 0, .6), ("calcada", "brushed_concrete", 3, .85, .2, 0, .6), ("bloco", "brick_4", 1, .9, .15, 0, .8), ("muro", "clay_plaster", 2, .9, .15, 0, .6), ("casa", "clay_plaster", 2, .85, .2, 0, .4),
        ("ferrugem", "rusted_shutter", 2, .62, .5, .45, .9), ("trem", "metal_plate", 2, .45, .5, .4, .4), ("metal", "metal_plate", 2, .35, .6, .7, .4), ("ferro", "metal_plate", 2, .45, .5, .7, .4), ("aco", "metal_plate", 2, .28, .6, .85, .2), ("tronco", "bark_brown_01", 1, .95, .1, 0, 1.0), ("tabua", "wood_floor_worn", 1, .6, .3, 0, .6), ("madeira", "wood_floor_worn", 1, .6, .3, 0, .6),
-       ("terra", "forest_ground_04", 5, .95, .1, 0, .9), ("grama", "forest_ground_04", 5, .95, .1, 0, .8), ("areia", "coast_sand_01", 5, .95, .1, 0, .7), ("piso", "brown_floor_tiles", 2, .30, .55, 0, .3), ("azulejo", "brown_floor_tiles", 1, .28, .55, 0, .3), ("lajota", "brown_floor_tiles", 1, .34, .5, 0, .5), ("carpete", "dirty_carpet", 4, .98, .05, 0, .8), ("vagao", None, 1, .35, .5, 0, .2), ("onibus", None, 1, .35, .5, .1, .2), ("telha", "clay_plaster", 2, .8, .2, 0, .7), ("predio", "brushed_concrete", 2, .8, .2, 0, .4), ("couro", "brown_leather", 2, .5, .4, 0, .5), ("estofo", "brown_leather", 2, .5, .4, 0, .5))
+       ("terra", "forest_ground_04", 5, .95, .1, 0, .9), ("grama", "forest_ground_04", 5, .95, .1, 0, .8), ("rocha", "clay_plaster", 2, .92, .2, 0, .9), ("musgo", "forest_ground_04", 3, .98, .05, 0, 1.0), ("laje", "brushed_concrete", 2, .8, .3, 0, .6), ("areia", "coast_sand_01", 5, .95, .1, 0, .7), ("piso", "brown_floor_tiles", 2, .30, .55, 0, .3), ("azulejo", "brown_floor_tiles", 1, .28, .55, 0, .3), ("lajota", "brown_floor_tiles", 1, .34, .5, 0, .5), ("carpete", "dirty_carpet", 4, .98, .05, 0, .8), ("vagao", None, 1, .35, .5, 0, .2), ("onibus", None, 1, .35, .5, .1, .2), ("telha", "clay_plaster", 2, .8, .2, 0, .7), ("predio", "brushed_concrete", 2, .8, .2, 0, .4), ("couro", "brown_leather", 2, .5, .4, 0, .5), ("estofo", "brown_leather", 2, .5, .4, 0, .5))
 MOLHADO = set()   # nomes de textura que ficam molhados na cena (rugosidade baixa, reflexo)
 def relevo(m, arq):
     e = next((p for p in PBR if p[0] in arq), None)
@@ -16,9 +16,15 @@ def relevo(m, arq):
         mx = nt.nodes.new("ShaderNodeMix"); mx.data_type = "RGBA"; mx.blend_type = "OVERLAY"; mx.inputs[0].default_value = .45; L.new(t.outputs[0], mx.inputs[6]); L.new(d.outputs[0], mx.inputs[7]); L.new(mx.outputs[2], p.inputs["Base Color"]); altura = mx.outputs[2]
         rr = nt.nodes.new("ShaderNodeMapRange"); rr.inputs[3].default_value = max(.05, (ru - .16) * (.25 if mo else 1)); rr.inputs[4].default_value = min(1, (ru + .16) * (.45 if mo else 1)); L.new(d.outputs[0], rr.inputs[0]); L.new(rr.outputs[0], p.inputs["Roughness"])
     else: p.inputs["Roughness"].default_value = ru
-    b = nt.nodes.new("ShaderNodeBump"); b.inputs["Strength"].default_value = bu; b.inputs["Distance"].default_value = .02; L.new(altura, b.inputs["Height"]); L.new(b.outputs[0], p.inputs["Normal"]); p.inputs["Specular IOR Level"].default_value = es if not mo else .6; p.inputs["Metallic"].default_value = me; return m
+    nm = None
+    if det:   # mapa de normais tirado da própria textura de detalhe (texturas_natureza.py)
+        ni = nt.nodes.new("ShaderNodeTexImage"); ni.image = bpy.data.images.load(os.path.join(AQ, "tex", "n_" + det + ".png"), check_existing=True); ni.image.colorspace_settings.name = "Non-Color"; L.new(mp.outputs[0], ni.inputs[0]); nm = nt.nodes.new("ShaderNodeNormalMap"); nm.inputs["Strength"].default_value = bu * .9; L.new(ni.outputs[0], nm.inputs["Color"])
+    b = nt.nodes.new("ShaderNodeBump"); b.inputs["Strength"].default_value = bu; b.inputs["Distance"].default_value = .02; L.new(altura, b.inputs["Height"]); L.new(b.outputs[0], p.inputs["Normal"]); nm and L.new(nm.outputs[0], b.inputs["Normal"]); p.inputs["Specular IOR Level"].default_value = es if not mo else .6; p.inputs["Metallic"].default_value = me; return m
 mat_liso = mat
 def mat(arq, rep=1, emis=0.0): m = mat_liso(arq, rep, emis); return m if emis else relevo(m, arq)
+def folha_viva(m):   # folha fina: o sol de trás atravessa e acende a borda
+    nt = m.node_tree; N, L = nt.nodes, nt.links; p = N["Principled BSDF"]; s = next(n for n in N if n.type == "OUTPUT_MATERIAL"); t = next(n for n in N if n.type == "TEX_IMAGE"); tr = N.new("ShaderNodeBsdfTranslucent"); x = N.new("ShaderNodeMixShader"); g = N.new("ShaderNodeGamma"); g.inputs[1].default_value = .75
+    L.new(t.outputs[0], g.inputs[0]); L.new(g.outputs[0], tr.inputs[0]); x.inputs[0].default_value = .55; L.new(p.outputs[0], x.inputs[1]); L.new(tr.outputs[0], x.inputs[2]); L.new(x.outputs[0], s.inputs[0]); return m
 # ---------- instâncias ----------
 MODELOS = {}
 def modelo(nome, pecas):
@@ -29,7 +35,7 @@ def modelo(nome, pecas):
         me = bpy.data.meshes.new(f"{nome}{i}"); me.from_pydata([tuple(v) for v in V], [], F); uv = me.uv_layers.new()
         for p in me.polygons:
             for k, li in enumerate(p.loop_indices): uv.data[li].uv = ((0, 0), (1, 0), (1, 1), (0, 1))[k % 4]
-        me.materials.append(m if not isinstance(m, str) else mat(m)); c.objects.link(bpy.data.objects.new(f"{nome}{i}", me))
+        me.materials.append(m if not isinstance(m, str) else folha_viva(mat(m)) if m.startswith(("v_", "c_espiga")) else mat(m)); c.objects.link(bpy.data.objects.new(f"{nome}{i}", me))
     MODELOS[nome] = c; return c
 def laminas(n, h, m, esp=.012, abre=.10):   # touceira de capim
     V, F = [], []
@@ -73,7 +79,7 @@ def nevoa(dens=.02, cor=(1, 1, 1), y0=-14, y1=57, h=14, x=40, aniso=.55, manchas
 def feixe(pos, alvo, e, cor=(1, .92, .78), ang=38, r=.05): l = bpy.data.lights.new("feixe", "SPOT"); l.energy = e; l.color = cor; l.spot_size = math.radians(ang); l.spot_blend = .35; l.shadow_soft_size = r; o = bpy.data.objects.new("feixe", l); o.location = pos; o.rotation_euler = (Vector(alvo) - Vector(pos)).to_track_quat("-Z", "Y").to_euler(); cena.collection.objects.link(o)
 # ---------- correção de cor e bloom ----------
 # tema -> (sombra, meio, luz, saturação, força do bloom, limiar)
-COR = dict(tarde=((.97, .95, 1.03), (1.02, .99, .99), (1.10, 1.01, .92), 1.12, .55, .85), noite=((.94, .97, 1.06), (.96, .99, 1.07), (1.03, 1.0, 1.02), 1.08, .9, .7), dia=((.97, .99, 1.02), (1.01, 1.01, .98), (1.07, 1.04, .97), 1.12, .40, .92), neve=((.97, .99, 1.04), (.98, 1, 1.04), (1.02, 1.02, 1.03), .92, .45, .95), chuva=((.95, .98, 1.04), (.96, 1.0, 1.04), (.99, 1.02, 1.05), .85, .5, .8), estudio=((.95, .96, 1.04), (1.02, 1, .97), (1.10, 1.03, .92), 1.10, .6, .9), dentro=((.97, .95, 1), (1.04, 1, .94), (1.10, 1.02, .90), 1.10, .6, .85),
+COR = dict(garagem=((.99, .96, 1.01), (1.02, .99, .98), (1.08, 1.0, .94), 1.14, .85, .75), primavera=((.99, .97, 1.01), (1.03, 1.0, 1.0), (1.06, 1.02, .99), 1.16, .55, .9), alvorada=((.98, .95, 1.03), (1.03, 1.0, .97), (1.10, 1.02, .90), 1.14, .75, .8), tarde=((.97, .95, 1.03), (1.02, .99, .99), (1.10, 1.01, .92), 1.12, .55, .85), noite=((.94, .97, 1.06), (.96, .99, 1.07), (1.03, 1.0, 1.02), 1.08, .9, .7), dia=((.97, .99, 1.02), (1.01, 1.01, .98), (1.07, 1.04, .97), 1.12, .40, .92), neve=((.97, .99, 1.04), (.98, 1, 1.04), (1.02, 1.02, 1.03), .92, .45, .95), chuva=((.95, .98, 1.04), (.96, 1.0, 1.04), (.99, 1.02, 1.05), .85, .5, .8), estudio=((.95, .96, 1.04), (1.02, 1, .97), (1.10, 1.03, .92), 1.10, .6, .9), dentro=((.97, .95, 1), (1.04, 1, .94), (1.10, 1.02, .90), 1.10, .6, .85),
            cinza=((.96, .99, 1.02), (.98, 1.01, 1.0), (1.04, 1.03, 1.0), .96, .35, .9), laranja=((.98, .93, 1.02), (1.05, .98, .93), (1.14, 1.01, .84), 1.18, .8, .8), rosa=((.98, .94, 1.04), (1.04, .98, 1.0), (1.10, .99, .96), 1.12, .6, .85), outono=((.99, .95, .99), (1.05, 1, .93), (1.12, 1.02, .86), 1.18, .5, .85), sala=((.96, .98, 1.03), (1, 1.01, .99), (1.05, 1.03, .98), .98, .4, .95), claro=((.98, 1, 1.02), (1, 1.01, 1.0), (1.03, 1.03, 1.0), .98, .4, 1.0), penumbra=((.92, .96, 1.06), (.94, .99, 1.05), (1.04, 1.02, .98), .85, .7, .6), amarelo=((1, .98, .90), (1.03, 1.02, .88), (1.06, 1.04, .88), 1.05, .5, .85), vermelho=((1.03, .92, .94), (1.06, .92, .92), (1.10, .96, .92), 1.15, .9, .6), breu=((.92, .96, 1.07), (.93, .99, 1.06), (1.04, 1.02, .98), .92, .9, .55),
            agua=((.92, 1, 1.04), (.95, 1.03, 1.03), (1.0, 1.05, 1.02), 1.10, .7, .8), fundo=((.90, 1, 1.05), (.94, 1.03, 1.04), (1.0, 1.05, 1.03), 1.08, .8, .75), escuro=((.92, .97, 1.06), (.95, 1.0, 1.05), (1.04, 1.02, 1.02), .95, 1.0, .5), pb=((1, 1, 1), (1, 1, 1), (1, 1, 1), 1, .8, .6), terror=((.95, .96, 1.03), (.96, .99, 1.02), (1.02, 1, .96), .75, .7, .5), laranja_dentro=((.99, .93, .98), (1.07, .98, .90), (1.16, 1.0, .82), 1.18, .8, .8))
 def aplica_visual(tema):
@@ -87,6 +93,35 @@ def aplica_visual(tema):
 CEU = dict(ceu="ceu_por", ceu_dia="ceu_cinza", ceu_neve="ceu_cinza", ceu_noite="ceu_noite", ceu_chuva="ceu_tempestade")   # céus antigos pintados -> céus de ceus.py
 def ceu_mat(ce):
     if PLANO.startswith("c_g47_"): return mat(ce, emis=1.0)
-    m = mat("c_" + CEU[ce] if ce in CEU else ce, emis=.92); next(n for n in m.node_tree.nodes if n.type == "TEX_IMAGE").interpolation = "Linear"; return m
+    m = mat("c_" + CEU[ce] if ce in CEU else ce, emis=.92); next(n for n in m.node_tree.nodes if n.type == "TEX_IMAGE").interpolation = "Linear"
+    nt = m.node_tree; t = next(n for n in nt.nodes if n.type == "TEX_IMAGE"); alvo = next((s for n in nt.nodes for s in n.inputs if s.name in ("Emission Strength", "Strength") and n.type in ("BSDF_PRINCIPLED", "EMISSION")), None)
+    if alvo: bw, mr = nt.nodes.new("ShaderNodeRGBToBW"), nt.nodes.new("ShaderNodeMapRange"); mr.interpolation_type = "SMOOTHSTEP"; mr.inputs[1].default_value = .55; mr.inputs[2].default_value = 1.0; mr.inputs[3].default_value = .92; mr.inputs[4].default_value = 1.9; nt.links.new(t.outputs[0], bw.inputs[0]); nt.links.new(bw.outputs[0], mr.inputs[0]); nt.links.new(mr.outputs[0], alvo)   # céu HDR: nuvem iluminada e sol passam de 1 e brilham de verdade
+    return m
+POENTE = ("tarde", "laranja", "rosa", "outono", "deserto")
+SEM_FOLHA = ("sakura", "jardim", "bosque", "espelho", "mar", "terraco", "cobertura", "galho", "aptos", "piscina", "margem", "trigo", "trilha", "bonde", "casa", "deserto", "rio")   # lugares sem árvore por perto ou com luz própria
+HORIZONTE = dict(parquinho=(3.2, 5.6), deserto=(2.2, 4.0), ponto=(3.0, 5.2), rua=(3.0, 4.6), onibus=(3.0, 4.6), viaduto=(3.0, 5.0))   # altura das duas camadas de morro
+def luz_geral(lugar, tema, ce, e1, c1, e2, c2, cw):
+    """ao ar livre: sol de lado e baixo (sombra comprida que desenha o chão) + contraluz que recorta cabelo e ombro; dentro: como era"""
+    if not ce or PLANO.startswith("c_g47_"): sol(e1, c1, (50, 0, -38)); sol(e2, c2, (-60, 0, 26)); return
+    p = tema in POENTE; c1 = c1 if p else tuple(v * k for v, k in zip(c1, (1.10, .98, .82))); sol(e1 * (2.2 if lugar == "deserto" else .95 if p else 2.0 if tema in ("dia", "cinza") else 1.5), c1, (61, 0, 48 if lugar == "deserto" else -50), 1.0 if p else 3.5); sol(e2 * (.35 if lugar in ("margem", "trigo", "trilha") else 2.0 if p else 1.25), c2, (-70 if p else -58, 0, 28), 1.2)
+    for o in cena.collection.objects:
+        if o.type == "LIGHT": o.data.specular_factor = .3
+    if lugar not in SEM_FOLHA: sombra_folhas()
+    if lugar in HORIZONTE: morros(HORIZONTE[lugar], cw)
+def sombra_folhas():   # copa fora do quadro: só a sombra dela aparece, em manchas no chão e nas paredes
+    R = random.Random(8); d = Euler((math.radians(61), 0, math.radians(-50))).to_matrix() @ Vector((0, 0, 1)); u = d.cross(Vector((0, 0, 1))).normalized(); w = d.cross(u); V, F = [], []
+    for _ in range(15):
+        c = d * 11 + u * R.uniform(-7, 7) + w * R.uniform(-3.6, 3.6)
+        if abs((c - d * 11).dot(u)) < 1.0 and abs((c - d * 11).dot(w)) < 1.0: continue   # rosto do personagem fica livre
+        for _ in range(46):
+            q = c + u * R.gauss(0, .55) + w * R.gauss(0, .38); g = R.uniform(0, 6.3); a, b = (u * math.cos(g) + w * math.sin(g)) * R.uniform(.09, .17), (w * math.cos(g) - u * math.sin(g)) * .06; k = len(V); V += [q - a, q + b, q + a, q - b]; F.append((k, k + 1, k + 2, k + 3))
+        k = len(V); V += [c - u * 1.4, c + u * 1.4 + w * .5, c + u * 1.4 + w * .54, c - u * 1.4 + w * .05]; F.append((k, k + 1, k + 2, k + 3))
+    me = bpy.data.meshes.new("SombraFolhas"); me.from_pydata([tuple(q) for q in V], [], F); o = bpy.data.objects.new("SombraFolhas", me); o.visible_camera = False; o.visible_glossy = False; cena.collection.objects.link(o)
+def morros(hs, cw):   # duas camadas de morro com a cor do ar: o fundo não acaba numa linha
+    R = random.Random(4)
+    for k, h in enumerate(sorted(hs, reverse=True)):
+        m = bpy.data.materials.new(f"morro{k}"); m.use_nodes = True; p = m.node_tree.nodes["Principled BSDF"]; c = [v * (.42 if k == 0 else .27) for v in cw]; p.inputs["Base Color"].default_value = (0, 0, 0, 1); p.inputs["Specular IOR Level"].default_value = 0; p.inputs["Emission Color"].default_value = (*c, 1); p.inputs["Emission Strength"].default_value = 1
+        f = [R.uniform(0, 6) for _ in range(4)]; n = 90; X = [-70 + 140 * i / n for i in range(n + 1)]; H = [h * (.55 + .28 * math.sin(x * .09 + f[0]) + .14 * math.sin(x * .23 + f[1]) + .05 * math.sin(x * .9 + f[2])) + R.uniform(0, .16) for x in X]; y = 59 - k * .8
+        me = bpy.data.meshes.new("Morro"); me.from_pydata([(x, y, -1) for x in X] + [(x, y, z) for x, z in zip(X, H)], [], [(i, i + 1, n + 2 + i, n + 1 + i) for i in range(n)]); me.materials.append(m); o = bpy.data.objects.new("Morro", me); o.visible_shadow = False; cena.collection.objects.link(o)
 def sombrio(T):   # tudo mais escuro: menos sol de frente, contraluz mantido, ambiente frio e baixo
     ce, e1, c1, e2, c2, cw, ew = T; return ce, e1 * .74, tuple(v * k for v, k in zip(c1, (.95, .97, 1.05))), e2 * .85, c2, tuple(v * k for v, k in zip(cw, (.88, .95, 1.06))), ew * .44

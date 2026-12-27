@@ -15,6 +15,7 @@ def mat(arq, rep=1, emis=0.0):
     if emis: nt.links.new(t.outputs[0], p.inputs["Emission Color"]); p.inputs["Emission Strength"].default_value = emis; p.inputs["Base Color"].default_value = (0, 0, 0, 1); nt.links.remove(p.inputs["Base Color"].links[0])
     return m
 exec(compile(open(os.path.join(AQ, "visual.py"), encoding="utf-8").read(), "visual.py", "exec"))   # PBR, instâncias, bloom, volume, cor
+exec(compile(open(os.path.join(AQ, "efeitos.py"), encoding="utf-8").read(), "efeitos.py", "exec"))   # verniz, luz HDR, partículas, borrão, sombras
 def quad(V, m, u, v):
     me = bpy.data.meshes.new("q"); me.from_pydata(V, [], [(0, 1, 2, 3)]); l = me.uv_layers.new()
     for i, c in enumerate(((0, 0), (u, 0), (u, v), (0, v))): l.data[i].uv = c
@@ -36,9 +37,9 @@ exec(compile(open(os.path.join(AQ, "contato.py"), encoding="utf-8").read(), "con
 def cenario(lugar, tema):
     TEMA_[0] = tema
     ce, e1, c1, e2, c2, cw, ew = TEMAS[tema] if PLANO.startswith("c_g47_") else sombrio(TEMAS[tema]); dentro = lugar == "corredor"
-    sol(e1, c1, (50, 0, -38)); sol(e2, c2, (-60, 0, 26))
+    luz_geral(lugar, tema, ce, e1, c1, e2, c2, cw)
     w = bpy.data.worlds.new("w"); cena.world = w; w.use_nodes = True; w.node_tree.nodes["Background"].inputs[0].default_value = (*cw, 1); w.node_tree.nodes["Background"].inputs[1].default_value = ew
-    if ce: quad([(-144, 60, -8), (144, 60, -8), (144, 60, 40), (-144, 60, 40)], ceu_mat(ce), 6, 1)
+    if ce: quad([(-144, 60, -8), (144, 60, -8), (144, 60, 40), (-144, 60, 40)], ceu_mat(ce), 6, 1); cena.collection.objects[-1].visible_shadow = PLANO.startswith("c_g47_"); [setattr(d, "uv", (d.uv[0], min(d.uv[1], .994))) for d in cena.collection.objects[-1].data.uv_layers[0].data]   # o painel do céu não pode tapar o sol
     if lugar == "rio":
         quad([(-30, -12, 0), (30, -12, 0), (30, 2.6, 0), (-30, 2.6, 0)], mat("calcada"), 25, 6); quad([(-80, 3, -1.2), (80, 3, -1.2), (80, 58, -1.2), (-80, 58, -1.2)], mat("rio", emis=.30 if tema == "noite" else .55), 6, 10); pr, fe = mat("predio", emis=.45), mat("ferro")
         for i in range(22): h = random.uniform(2.5, 9); caixa(-44 + i * 4.2 + random.uniform(-.8, .8), 56 + random.uniform(-1, 1), -1.2, random.uniform(2.6, 4), 2, h, pr, 1, h / 4)
@@ -295,10 +296,10 @@ for ac in bpy.data.actions:
     for c in curvas(ac):
         for k in c.keyframe_points: k.interpolation = "CONSTANT" if c.data_path in ("energy", "hide_render") or '["' in c.data_path and "pose" not in c.data_path else "LINEAR"
 cena.frame_start, cena.frame_end = 1, N; r = cena.render; r.engine = "BLENDER_EEVEE"; r.resolution_x, r.resolution_y = 540, 960; cena.view_settings.view_transform = "Standard"; cena.eevee.taa_render_samples = 16
-if not PLANO.startswith(("c_g47_", "modelo_")): aplica_visual(TEMA_[0])
+if not PLANO.startswith(("c_g47_", "modelo_")): aplica_visual(TEMA_[0]); aplica_efeitos(TEMA_[0])
 PASTA = os.path.join(AQ, "personagens" if MODELO else "animacoes"); os.makedirs(PASTA, exist_ok=True); os.makedirs(OUT, exist_ok=True); bpy.ops.file.pack_all(); bpy.context.preferences.filepaths.save_version = 0
 if MODELO: PASSO = N; r.resolution_x, r.resolution_y = 270, 480   # só uma miniatura de conferência
-if os.environ.get("PS1_MINI"): r.resolution_x, r.resolution_y = 200, 356; cena.eevee.taa_render_samples = 2; cena.eevee.use_raytracing = False; cena.compositing_node_group = None   # conferência de movimento
+if os.environ.get("PS1_MINI"): r.resolution_x, r.resolution_y = 200, 356; cena.eevee.taa_render_samples = 2; cena.eevee.use_raytracing = False; r.use_motion_blur = False; cena.compositing_node_group = None   # conferência de movimento
 if not os.environ.get("PS1_MINI"): bpy.ops.wm.save_as_mainfile(filepath=os.path.join(PASTA, (QUEM if MODELO else PLANO) + ".blend"), compress=True)
 for f in range(int(os.environ.get("PS1_DE", 1)), N + 1, PASSO): cena.frame_set(f); r.filepath = os.path.join(OUT, f"f{f:04d}.png"); bpy.ops.render.render(write_still=True)
 print("PRONTO", PLANO, N)

@@ -31,5 +31,5 @@ BLUSAS = dict(
     vesper=B("vesper", PRETO, PRETO, "alcinha", None, None, ("shorts", "bota"), (("jaquetacaida",), ("cintolargo",), ("colarcruz",)), ("costura",)))
 BLUSAS.update(
     dama=B("dama", ((34, 32, 38), (22, 20, 26), (52, 50, 58)), ((20, 18, 22), (12, 10, 14), (40, 38, 44)), "fechado", "fofalonga", None, (None, "bota"), (("golababado",), ("broche",), ("cinto2",), ("correntelonga",)), ("franzido", "costura")),
-    maya=B("maya", ((96, 50, 74), (68, 34, 54), (124, 74, 98)), ((120, 34, 40), (88, 22, 30), (152, 54, 58)), "alcinha", None, 98, ("rasgada", "malha"), (("jaquetacaida",), ("cintolargo",), ("correntes",)), ("costura",)))
+    maya=B("maya", ((96, 50, 74), (68, 34, 54), (124, 74, 98)), ((120, 34, 40), (88, 22, 30), (152, 54, 58)), "alcinha", None, None, ("rasgada", "malha"), (("jaquetacaida",), ("cintolargo",), ("correntes",)), ("costura",)))
 def blusa_de(quem, roupa, mais=()): n = roupa if roupa in BLUSAS else next((m[6:] for m in mais if m.startswith("blusa:")), None); return n, BLUSAS.get(n)

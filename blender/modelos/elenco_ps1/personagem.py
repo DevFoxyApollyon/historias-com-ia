@@ -23,6 +23,10 @@ RP = {("garoto", "moletom"): ("moletom", "manga", "barra", "jeans", "azul", "cap
       ("garoto", "viajante"): ("t_correia", "malha", "justo", "cargo", "bota", "golaalta"), ("garoto", "branca"): ("t_branca", "branca", "camisao", "social", "azul", "sueter"), ("garoto", "ziper"): ("t_ziper", "chumbo", "barra", "jeans", "azul", "capuz"),
       ("garota", "ombro"): ("t_ombro", "verde_t", "barra", "shorts", "couro", "nada"), ("garota", "rock"): ("t_rock", "punk", "solta", "rasgada", "bota", "camiseta"), ("garota", "vermelho"): ("t_canelado", "canelado", "tubinho", "meia_calca", "cano", "golaalta")}; RP = FICHA["roupa"] if FICHA else RP.get((QUEM, ROUPA))
 from guarda_roupa import BLUSAS, blusa_de, MANGAS as MANGAS_
+from bandas import BANDAS, CALCA
+BANDA = ROUPA[6:] if ROUPA.startswith("banda_") else None
+if BANDA:   # camiseta de música: larga, com manga listrada por baixo em algumas; o cabelo e os brincos continuam do personagem
+    RP = ("t_banda_" + BANDA, "banda_" + BANDA, "solta", CALCA[BANDA], (RP[4] if RP and RP[4] not in ("plataforma", "cano") else "bota"), "camiseta"); MAIS = tuple(m for m in MAIS if m in ("franja_lado", "antena", "presilha", "marias", "brinco", "brincocruz", "rabo", "oculos", "gargantilha", "tranca", "mechabranca", "corrente", "meiocoque")) + (("mangalistrada",) if BANDAS[BANDA][1] else ())
 BLN, BL = blusa_de(QUEM, ROUPA, MAIS)
 if BL:   # blusa nova: fica só o que é do corpo e do cabelo, o resto vem de blusas.py
     RP = ("b_" + BLN, "bm_" + BLN, BL["corte"], BL["baixo"][0], BL["baixo"][1], "nada"); MAIS = tuple(m for m in MAIS if m in ("franja_lado", "antena", "presilha", "marias", "brinco", "brincocruz", "rabo", "boina", "oculos", "gargantilha", "tranca", "mechabranca", "mascarametal", "saialonga", "vestidao", "luvas", "luvacheia", "machadoflor", "orelhatorta") and not (m in ("luvas", "luvacheia") and BLN != QUEM) and not (m == "gargantilha" and any("gola" in e[0] or e[0] in ("mandarim", "gargantilhafita", "colarinho", "marinheiro") for e in BL["extras"]))) + ("curta",)
@@ -110,17 +114,17 @@ def bloco(c, t, m, osso, nome="Bloco", rot=0):   # caixa girada no plano XZ
 def cone(c, d, r, h, m, osso):   # espinho de 4 lados
     d = Vector(d).normalized(); u = d.cross(Vector((.1, .2, 1))).normalized(); v = d.cross(u); c = Vector(c); obj("Espinho", [tuple(c + u * r), tuple(c + v * r), tuple(c - u * r), tuple(c - v * r), tuple(c + d * h)], [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4), (0, 1, 2, 3)], [(.3, .3)] * 5, m, osso)
 # ---------- cabeça ----------
-# anéis de baixo para cima com perfil de verdade: queixo, boca, base do nariz, órbita funda, testa. A frente é curva: de lado o rosto tem relevo
+# poucos planos retos, como nos reels: frente, canto do olho, bochecha, lado e nuca; maxilar com quina. Sem sombra lisa. De lado ainda tem relevo
 RT = ROSTOS.get(QUEM, ROSTOS["garoto"]); QJ, BC, AT = RT["cara"]; NZ = RT["nariz"]
-PR = [(.000, .050, .098, .000), (.012, .088, .128, .030), (.032, .124, .140, .062), (.052, .142, .134, .086), (.074, .155, .139, .104), (.092, .162, .1395, .116), (.110, .167, .137, .126), (.135, .170, .135, .138), (.165, .171, .131, .145), (.195, .171, .134, .148), (.215, .170, .141, .148), (.245, .166, .139, .144), (.280, .146, .124, .130), (.310, .112, .096, .104), (.330, .066, .058, .064), (.338, .012, .012, .012)]
+PR = [(.000, .066, .108, .010), (.036, .136, .136, .062), (.088, .163, .1395, .114), (.150, .171, .134, .142), (.215, .171, .140, .148), (.265, .160, .134, .138), (.312, .114, .100, .106), (.338, .045, .045, .045)]
 if not MOCA: PR = [(z, w * (.97 if z > .03 else 1.06), f + (.004 if z < .04 else 0), b) for z, w, f, b in PR]   # queixo mais marcado
-XS = (0, .10, .24, .40, .56, .70, .82, .92, .98); R0 = []
+R0 = []
 for z, w, f, b in PR:
     k = max(0, min(1, (.10 - z) / .08)); w *= (QJ - 1) * k + 1; w *= (BC - 1) * max(0, 1 - abs(z - .10) / .08) + 1; r = []
-    for u in XS + (1.0,): r.append((u * w, -f * max(0, 1 - u ** 2.7) ** (1 / 2.3), QX + z))
-    r += [(u * w, b * max(0, 1 - u ** 2.4) ** (1 / 2.4), QX + z + (.012 if z < .06 else 0)) for u in (.90, .66, .34)] + [(0, b, QX + z + (.012 if z < .06 else 0))]; R0.append(r + [(-x, y, z_) for x, y, z_ in reversed(r[1:-1])])
+    up = .012 if z < .06 else 0; r = [(.32 * w, -f, 0), (.68 * w, -.92 * f, 0), (.91 * w, -.55 * f, 0), (w, -.02, 0), (.96 * w, .55 * b, up), (.58 * w, .95 * b, up)]
+    R0.append([(x, y, QX + z + u_) for x, y, u_ in r] + [(-x, y, QX + z + u_) for x, y, u_ in reversed(r)])
 V, F, _ = aneis(R0, len(R0[0]))
-obj("Cabeca", V, F, lambda c, q: (min(.99, max(.01, .5 + c.x / .34)) if q.y < -.02 else .02, min(.99, max(.01, (c.z - QX) / .34)) if q.y < -.02 else .98), "rosto", "cabeca", True)
+obj("Cabeca", V, F, lambda c, q: (min(.99, max(.01, .5 + c.x / .34)) if q.y < -.02 else .02, min(.99, max(.01, (c.z - QX) / .34)) if q.y < -.02 else .98), "rosto", "cabeca")
 if NZ > .2:   # nariz: ponte que sai da testa, ponta e asas
     e = NZ * (.92 if MOCA else 1.12); nz = QX + (.128 if MOCA else .112); obj("Nariz", [(0, -.131, nz + .050 * min(1.2, e)), (0, -.137 - .010 * e, nz + .022 * e), (0, -.138 - .024 * e, nz + .002), (0, -.138, nz - .011 * e), (-.0085 * e, -.134, nz + .018 * e), (.0085 * e, -.134, nz + .018 * e), (-.0125 * e, -.136, nz - .004 * e), (.0125 * e, -.136, nz - .004 * e)], [(0, 4, 1), (0, 1, 5), (1, 4, 6, 2), (1, 2, 7, 5), (2, 6, 3), (2, 3, 7)], [(.3, .3)] * 8, "pele", "cabeca", True)
 # lábio: pequena dobra que só aparece de lado
@@ -320,7 +324,8 @@ if EST != "nenhum": V, F, U = aneis([anel(QX + z, w, f, b, 14, 2.5) for z, w, f,
 
 # ---------- tronco: ombro inclinado que emenda na manga ----------
 TR = [(1.345, .060 / K, .055, .062), (1.325, .092 / K, .070, .078), (1.295, .150, .086, .092), (1.255, .186, .100, .104), (1.19, .194, .114, .112), (1.08, .186, .124, .114), (.95, .186, .128, .118)]
-TR += {"barra": [(.855, .192, .130, .120), (.825, .178, .118, .110), (.765, .174, .114, .106)], "reto": [(.855, .186, .126, .118), (.80, .192, .128, .122), (.735, .200, .132, .128)], "solta": [(.855, .188, .126, .118), (.80, .190, .126, .118), (.765, .192, .128, .120)], "camisao": [(.855, .200, .138, .130), (.76, .216, .150, .142), (.715, .220, .154, .146)], "longo": [(.855, .196, .130, .124), (.76, .206, .138, .134), (.62, .226, .154, .150)], "tubinho": [(.855, .164, .112, .108), (.76, .186, .126, .122), (.66, .190, .132, .128), (.585, .186, .130, .126)], "justo": [(.855, .164, .110, .104), (.80, .166, .112, .106), (.755, .150, .100, .098)]}[CORTE]
+TR += {"barra": [(.855, .192, .130, .120), (.825, .178, .118, .110), (.765, .174, .114, .106)], "reto": [(.855, .186, .126, .118), (.80, .192, .128, .122), (.735, .200, .132, .128)], "solta": [(.855, .188, .126, .118), (.80, .190, .126, .118), (.765, .192, .128, .120)], "camisao": [(.855, .200, .138, .130), (.76, .216, .150, .142), (.715, .220, .154, .146)], "longo": [(.855, .196, .130, .124), (.76, .206, .138, .134), (.62, .226, .154, .150)], "tubinho": [(.855, .164, .112, .108), (.76, .186, .126, .122), (.66, .190, .132, .128), (.585, .186, .130, .126)], "justo": [(.875, .160, .112, .106), (.80, .172, .118, .116), (.755, .162, .106, .108)]}[CORTE]
+if CORTE in ("justo", "tubinho"): TR = [(z, w - (.012 if z == .95 else .004 if z == 1.08 else 0), f, b) for z, w, f, b in TR]   # cintura fina, sem degrau até o quadril
 TR = [(z, w * (K if z > .9 else (K + KL) / 2), f * (.90 if MOCA else .96), b * (.90 if MOCA else .96)) for z, w, f, b in TR]; ZB = TR[-1][0]
 V, F, U = aneis([anel(z, w, f, b, 16, 2.4) for z, w, f, b in TR], 16)
 def ptronco(i, c):
@@ -355,6 +360,7 @@ for s, L in ((1, ".L"), (-1, ".R")):
     x = s * .264 * K; e = KR
     if curta: V, F, U = tubo([(s * a * K, y, z, w, d) for a, y, z, w, d in (((.118, 0, 1.302, .036, .054), (.166, 0, 1.272, .050, .060), (.194, .004, 1.205, .046, .052)) if BL and (not BL["manga"] or MANGAS_[BL["manga"]][0][0] < 1.25) else ()) + ((.206, .008, 1.17, .036, .038), (.229, .012, 1.065, .032, .034), (.234, .010, 1.02, .032, .034), (.250, -.010, .92, .030, .032), (.264, -.031, .80, .020, .025))], 10, 2.1); obj("Braco" + L, V, F, U if "listras" not in MAIS else [(j / 10, V[i * 10][2] / .30) for i in range(len(V) // 10) for j in range(10)], "pele" if "listras" not in MAIS else "listras", pb, "listras" not in MAIS)
     elif CORTE == "barra": V, F, U = tubo([(x, -.028, .845, .043 * e, .046 * e), (x, -.031, .795, .040 * e, .043 * e)], 8); obj("Punho" + L, V, F, PL, "branco" if ROUPA == "blusa" else {"couro_v": "pelo_claro", "vinho_c": "vinho", "cardiga": "cardiga", "lilas": "lilas", "denim": "denim", "creme": "creme", "sueter": "sueter", "verde_t": "verde_t", "chumbo": "chumbo"}.get(MAN, "escuro"), "antebraco" + L)
+    if "mangalistrada" in MAIS: V, F, _ = tubo([(s * a * K, y, z, w * KR, d * KR) for a, y, z, w, d in ((.206, .008, 1.17, .044, .047), (.229, .012, 1.065, .041, .044), (.234, .010, 1.02, .041, .044), (.250, -.010, .92, .038, .041), (.262, -.028, .815, .031, .036), (.262, -.028, .812, .024, .028))], 10, 2.1); obj("MangaListrada" + L, V, F, [(j / 10, V[i * 10][2] * 3.2) for i in range(6) for j in range(10)], "manga_" + BANDA, pb)
     if EXT == "terno": V, F, U = tubo([(x, -.029, .82, .040, .044), (x, -.032, .780, .038, .042)], 8); obj("PunhoCamisa" + L, V, F, U, "branco", "antebraco" + L)
     LUVA = "escuro" if "luvas" in MAIS else "pele"
     # mão: palma + 4 dedos em 2 juntas + polegar (ossos dedosA/dedosB/polegar)
@@ -379,8 +385,9 @@ for s, L in ((1, ".L"), (-1, ".R")):
     # ---------- pernas ----------
     def pp(i, c, L=L):
         q = min(1, max(0, (c.z - .70) / .10)); k = min(1, max(0, (.49 - c.z) / .10)); return {"quadril": q, "coxa" + L: (1 - q) * (1 - k), "canela" + L: (1 - q) * k}
-    if CAL and CAL != "meia_calca": P = [(.078, 0, .825, .076, .088), (.080, 0, .74, .076, .086), (.082, -.004, .60, .066, .076), (.083, -.010, .49, .056, .063), (.083, -.010, .44, .054, .061), (.083, -.006, .39, .054, .060), (.085, .004, .28, .053, .062), (.086, .008, .17, .055, .062), (.086, .006, .125, .062, .070), (.086, .008, .095, .056, .064)]; P = [(s * x * KL, y, z, rx * KR, ry * KR) for x, y, z, rx, ry in P]
+    if CAL and CAL != "meia_calca": P = [(.078, 0, .825, .076, .100), (.079, 0, .75, .092, .116), (.080, -.001, .69, .087, .106), (.082, -.004, .60, .072, .084), (.083, -.010, .49, .056, .063), (.083, -.010, .44, .054, .061), (.083, -.006, .39, .054, .060), (.085, .004, .28, .053, .062), (.086, .008, .17, .055, .062), (.086, .006, .125, .062, .070), (.086, .008, .095, .056, .064)]; P = [(s * x * KL, y, z, rx * KR, ry * KR) for x, y, z, rx, ry in P]
     if CAL == "caqui": P = [(x, y, z, rx * (1.12 + .30 * min(1, (.82 - z) / .45)), ry * (1.08 + .26 * min(1, (.82 - z) / .45))) for x, y, z, rx, ry in P]   # calça larga
+    elif CAL and CAL != "meia_calca": P = [(s * x * KL, y, z, rx, ry) for x, y, z, rx, ry in ((.076, 0, .825, .060, .080), (.078, 0, .75, .074, .098), (.079, -.001, .69, .071, .090), (.081, -.004, .60, .060, .070), (.083, -.009, .49, .050, .056), (.083, -.010, .44, .049, .054), (.084, -.002, .37, .050, .056), (.085, .008, .28, .049, .056), (.086, .010, .16, .046, .052), (.086, .010, .07, .045, .050))]   # calça: mais cheia na coxa, reta até a barra
     else: P = [(s * x * KL, y, z, rx, ry) for x, y, z, rx, ry in ((.076, 0, .825, .060, .072), (.078, 0, .72, .061, .070), (.081, -.004, .60, .054, .061), (.083, -.009, .49, .045, .050), (.083, -.010, .44, .043, .048), (.084, -.002, .37, .045, .051), (.085, .008, .28, .043, .050), (.086, .010, .16, .031, .035), (.086, .010, .07, .030, .034))]
     if CAL == "shorts":
         P2 = [(s * a * KL, y, z, w, d) for a, y, z, w, d in ((.078, 0, .825, .070, .082), (.082, 0, .70, .074, .084), (.086, -.004, .585, .078, .086), (.086, -.004, .57, .066, .074))]; V, F, U = tubo(P2, 10, 2.3); obj("Shorts" + L, V, F, PL, "jeans" if "ombro" in MAIS else ("bm_" + BLN if BLN == "vesper" else "jeans_claro") if BL else "malha", pp)
@@ -391,6 +398,15 @@ for s, L in ((1, ".L"), (-1, ".R")):
         V, F, U = tubo([(s * .088 * KL, .010, .225, .042, .048), (s * .088 * KL, .010, .12, .040, .044)], 10); obj("Meia" + L, V, F, U, "branco", "canela" + L)
     else: V, F, U = tubo(P, 10, 2.2); obj("Perna" + L, V, F, PL if CAL else U, CAL or "pele", pp, not CAL or CAL == "meia_calca")
     x = s * .086 * KL
+    if s > 0 and CAL and CAL != "meia_calca":   # quadril da calça: uma peça só da cintura ao gancho, com cós, passantes e botão
+        k_ = (K + KL) / 2; pano_ = CAL if CAL != "shorts" else "jeans" if "ombro" in MAIS else ("bm_" + BLN if BLN == "vesper" else "jeans_claro") if BL else "malha"
+        QD = [(.880, .163, .114, .108), (.850, .165, .117, .114), (.800, .170, .121, .123), (.755, .171, .116, .124), (.715, .160, .098, .108), (.690, .120, .066, .078)]
+        folga = 1 if CORTE == "justo" else .86   # blusa solta por cima: o quadril fica por dentro da barra
+        QD = [(z, w * k_ * folga, f * .94 * folga, b * .94 * folga) for z, w, f, b in QD]; V, F, _ = aneis([anel(z, w, f, b, 18, 2.4) for z, w, f, b in QD], 18); obj("Quadril", V, F, PL, pano_, lambda i, c: {"quadril": 1} if c.z > .76 else {"quadril": .6, "coxa.L": .4 * min(1, max(0, .5 + c.x / .16)), "coxa.R": .4 * min(1, max(0, .5 - c.x / .16))})
+        if CORTE == "justo" and EXT != "jardineira":
+            w, f, b = QD[0][1:]; V, F, _ = aneis([anel(z, w + d, f + d, b + d, 18, 2.4) for z, d in ((.892, -.002), (.892, .005), (.862, .008), (.862, .001))], 18); obj("CosCalca", V, F, PL, pano_, "quadril")
+            for a_ in (-52, -24, 24, 52, 140, 180, 220): bloco((math.sin(math.radians(a_)) * (w + .008), -math.cos(math.radians(a_)) * ((f if abs(a_) < 90 else b) + .008), .877), (.007, .005, .018), pano_, "quadril", "Passante")
+            bloco((0, -f - .011, .877), (.008, .004, .008), "metal", "quadril", "Botao")
     if ROUPA in ("blusa", "jardineira"): V, F, U = tubo([(x, .006, .195, .054, .062), (x, .006, .135, .057, .065)], 10, 2.2); obj("Barra" + L, V, F, PL, "barra", "canela" + L)
     if LONGA: V, F, U = tubo([(x, .010, .19, .037, .041), (x, .010, .12, .036, .040)], 10); obj("Meia" + L, V, F, U, "branco", "canela" + L)
     if "polaina" in MAIS:   # polaina gigante, abre para baixo, dobras irregulares
@@ -472,7 +488,7 @@ elif EXT == "jaqueta":
     arco((.076, .072), -135, 135, 12, lambda t: [(-.004, 1.305), (.0, 1.366), (.012, 1.370), (.046, 1.318), (.040, 1.300)], "GolaJeans", MAN, "peito")
     for s in (1, -1): aba([[(s * .050, -.060, 1.362), (s * .080, -.040, 1.368)], [(s * .062, -.112, 1.262), (s * .112, -.086, 1.290)]], MAN, .010, "Aba")
 elif "decote" in MAIS: pass
-elif EXT in ("camiseta", "jardineira", "sueter"): arco((.060, .058), -180, 170, 14, lambda t: [(-.006, 1.318), (-.004, 1.348), (.010, 1.348), (.022, 1.318)], "GolaRedonda", "branco" if EXT == "jardineira" else "azul" if not FICHA else MAN, "peito")
+elif EXT in ("camiseta", "jardineira", "sueter"): arco((.060, .058), -180, 170, 14, lambda t: [(-.006, 1.318), (-.004, 1.348), (.010, 1.348), (.022, 1.318)], "GolaRedonda", "branco" if EXT == "jardineira" else MAN if BANDA or FICHA else "azul", "peito")
 elif EXT == "vestido":
     gola(); V, F, U = tubo([(0, -.112, 1.262, .030, .008), (0, -.116, 1.245, .010, .010), (0, -.114, 1.226, .032, .008)], 4, 4); obj("Laco", V, F, U, "azul", "peito")
 elif EXT == "inverno":   # cachecol enrolado com duas pontas + gorro com pompom

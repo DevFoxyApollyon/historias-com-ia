@@ -510,11 +510,10 @@ tronco("t_ombro", VD, VDe, VDc, ombros(1), ombros(0))
 PK, PKe, PKc = (112, 104, 146), (84, 78, 114), (138, 130, 172); tile("punk", PK, PKe, PKc)
 def rock(crop):
     def f(d, p):
-        if crop: d.rectangle([0, 104, 128, 180], fill=PELE); d.rectangle([0, 104, 128, 110], fill=(206, 154, 134)); d.line([(64, 138), (64, 143)], fill=(186, 122, 102), width=2)
         d.polygon([(30, 0), (98, 0), (84, 17), (44, 17)], fill=PELE); [d.line([(64 + s * 22, 0), (64 + s * 27, 14)], fill=(36, 34, 42), width=4) for s in (1, -1)]
         caveira(d, 64, 64, 1.35, (214, 210, 218)); estrela(d, 64, 40, 7, (214, 210, 218))
     return f
-tronco("t_punk", PK, PKe, PKc, rock(1), lambda d, p: d.rectangle([0, 104, 128, 180], fill=PELE)); tronco("t_rock", PK, PKe, PKc, rock(0))
+tronco("t_punk", PK, PKe, PKc, rock(1)); tronco("t_rock", PK, PKe, PKc, rock(0))
 im = dobras(blocos(128, 128, (48, 46, 54), 2), 8, (36, 34, 42), (62, 60, 70)); d = ImageDraw.Draw(im)   # jeans rasgado: pele com fios atravessados
 for _ in range(11):
     x, y, w, h = int(rng.integers(4, 100)), int(rng.integers(4, 112)), int(rng.integers(14, 26)), int(rng.integers(6, 12)); d.polygon([(x, y + h // 2), (x + 4, y), (x + w - 5, y + 1), (x + w, y + h // 2), (x + w - 4, y + h), (x + 5, y + h - 1)], fill=PELE, outline=(28, 26, 32)); d.line([(x + 2, y + h // 2), (x + w - 2, y + h // 2)], fill=(74, 70, 82))
@@ -582,14 +581,13 @@ VA, VAe, VAc = (44, 134, 126), (28, 94, 90), (78, 174, 162); OV, OVe, OVc = (108
 tile("bomber", (44, 44, 50), (30, 30, 36), (62, 62, 70), 16, 3); tile("verde_a", VA, VAe, VAc, 8, 4); tile("oliva", OV, OVe, OVc, 14, 4); tile("caqui", (170, 142, 108), (134, 108, 80), (194, 166, 130), 14, 3); tile("tenis_o", (54, 52, 48), (150, 146, 134), (214, 208, 196), 10, 4); tile("farda", NV, NVe, NVc, 14, 3); tile("colete", (38, 40, 48), (24, 26, 32), (56, 58, 68), 12, 3); tile("colete_c", (50, 53, 62), (32, 34, 42), (72, 75, 86), 8, 3); tile("cinza_m", (150, 150, 158), (118, 118, 128), (178, 178, 186), 8, 3); tile("azul_e", (34, 44, 82), (22, 30, 60), (90, 130, 190), 6, 3)
 for nm, a_, b_ in (("barra_j", VA, VAe), ("oliva_e", (92, 96, 52), (66, 70, 38))): im = blocos(64, 64, a_, 3); d = ImageDraw.Draw(im); [d.line([(x, 0), (x, 64)], fill=b_) for x in range(0, 64, 4)]; im.save(os.path.join(D, nm + ".png"))
 im = blocos(64, 64, (36, 36, 42), 3); d = ImageDraw.Draw(im); d.rectangle([0, 0, 64, 31], fill=(42, 104, 104)); d.line([(0, 31), (64, 31)], fill=(30, 78, 78), width=2); im.save(os.path.join(D, "meia_l.png"))
-def f(d, p):   # corpete verde-água, tule no colo, barriga de fora
-    d.rectangle([0, 0, 128, 180], fill=PELE); d.polygon([(14, 0), (114, 0), (106, 44), (64, 58), (22, 44)], fill=(122, 98, 92)); [d.line([(x, 0), (x + 50, 56)], fill=(74, 58, 60)) for x in range(-40, 120, 7)]; [d.line([(x, 0), (x - 50, 56)], fill=(74, 58, 60)) for x in range(10, 170, 7)]
+def f(d, p):   # corpete verde-água, tule no colo, blusa preta canelada por baixo
+    d.rectangle([0, 0, 128, 180], fill=PELE); d.rectangle([0, 92, 128, 180], fill=(40, 40, 47)); [d.line([(x, 92), (x, 180)], fill=(30, 30, 36)) for x in range(2, 128, 5)]; d.polygon([(14, 0), (114, 0), (106, 44), (64, 58), (22, 44)], fill=(122, 98, 92)); [d.line([(x, 0), (x + 50, 56)], fill=(74, 58, 60)) for x in range(-40, 120, 7)]; [d.line([(x, 0), (x - 50, 56)], fill=(74, 58, 60)) for x in range(10, 170, 7)]
     d.polygon([(8, 26), (34, 30), (64, 52), (94, 30), (120, 26), (124, 104), (72, 108), (64, 92), (56, 108), (4, 104)], fill=VA); d.line([(34, 30), (64, 52), (94, 30)], fill=(28, 28, 34), width=3); d.line([(64, 52), (64, 94)], fill=VAe, width=3); d.polygon([(8, 74), (34, 60), (40, 104), (4, 104)], fill=VAe); d.polygon([(120, 74), (94, 60), (88, 104), (124, 104)], fill=VAe)
     for y in (62, 78): d.line([(56, y), (72, y + 7)], fill=(30, 30, 36), width=2); d.line([(72, y), (56, y + 7)], fill=(30, 30, 36), width=2); d.rectangle([62, y + 1, 66, y + 5], fill=(214, 216, 220))
-    d.line([(64, 118), (64, 128)], fill=(222, 170, 144)); d.rectangle([62, 134, 65, 138], fill=(188, 128, 108))
-tronco("t_bomber", (44, 44, 50), (30, 30, 36), (62, 62, 70), f, lambda d, p: d.rectangle([0, 96, 128, 180], fill=PELE), 3)
-def f(d, p): d.rectangle([0, 0, 128, 180], fill=pele_de("toni")); d.polygon([(30, 0), (42, 0), (50, 30), (64, 36), (78, 30), (86, 0), (98, 0), (122, 34), (126, 102), (2, 102), (6, 34)], fill=(38, 38, 46)); [d.line([(x, 60), (x + 8, 98)], fill=(56, 56, 66)) for x in (22, 48, 84, 104)]; d.line([(2, 100), (126, 100)], fill=(28, 28, 34), width=3); d.line([(64, 114), (64, 128)], fill=(206, 160, 128)); d.rectangle([62, 134, 65, 139], fill=(168, 118, 92))
-tronco("t_regata", (38, 38, 46), (28, 28, 34), (56, 56, 66), f, lambda d, p: d.rectangle([0, 102, 128, 180], fill=pele_de("toni")), 3)
+tronco("t_bomber", (44, 44, 50), (30, 30, 36), (62, 62, 70), f, None, 3)
+def f(d, p): d.rectangle([0, 0, 128, 180], fill=pele_de("toni")); d.polygon([(30, 0), (42, 0), (50, 30), (64, 36), (78, 30), (86, 0), (98, 0), (122, 34), (128, 60), (128, 180), (0, 180), (0, 60), (6, 34)], fill=(38, 38, 46)); [d.line([(x, 60), (x + 8, 98)], fill=(56, 56, 66)) for x in (22, 48, 84, 104)]; [d.line([(x, 122), (x - 7, 166)], fill=(28, 28, 34), width=2) for x in (30, 56, 80, 106)]
+tronco("t_regata", (38, 38, 46), (28, 28, 34), (56, 56, 66), f, None, 3)
 tronco("t_farda", NV, NVe, NVc, lambda d, p: (d.line([(64, 0), (64, 180)], fill=NVe, width=3), [d.rectangle([62, y, 66, y + 4], fill=(110, 116, 140)) for y in (120, 146, 170)]), None, 3)
 
 # ---------- blusas novas (guarda_roupa.py): b_ = tronco, bm_ = pano, bf_ = fita ----------

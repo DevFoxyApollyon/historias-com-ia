@@ -31,8 +31,13 @@ Rodar dentro desta pasta. `blender` = executável do Blender 5.3.
 | `cenarios_reels.py`, `cenarios_novos.py`, `detalhes.py` | lugares, cenas e objetos |
 | `lugares_refeitos.py` | sala de aula, trigal com espantalho, margem do rio e bicicleta |
 | `visual.py` | relevo PBR, instâncias, bloom, luz volumétrica, névoa e cor |
+| `lugares_rua.py` | rua com casas e lojas em relevo, praça, postes, ônibus, táxi, van |
+| `natureza.py` | árvores (sakura, bordo, ipê, jacarandá, ginkgo, bétula, salgueiro, carvalho, pinheiro), flores, samambaia, cogumelo, rocha com musgo, lago; lugares `sakura`, `jardim`, `bosque` e `garagem` |
+| `efeitos.py` | verniz, chão molhado, luz HDR, partículas, borrão de movimento, sombras, oclusão de ambiente, ruído, reflexo planar, curva de cor e dispersão da lente |
+| `bandas.py` | 12 camisetas de música com arte própria (roupa `banda_<nome>`), sem logotipo de artista |
 | `ceus.py` | céus com nuvem iluminada |
 | `contato.py` | sombra embaixo dos pés, ondas na água ao pisar, refletores do estúdio, luminárias |
+| `texturas_natureza.py`, `texturas_ibl.py` | folhas, pétalas, rocha e mapas de normais; mapas de luz HDR feitos dos nossos céus (rodar depois de `ceus.py`) |
 | `texturas_luz.py` | texturas das luzes e dos objetos da sala, do trigal e da margem |
 
 ## Regras do estilo

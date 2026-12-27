@@ -29,10 +29,11 @@ Rodar dentro desta pasta. `blender` = executável do Blender 5.3.
 | `movimento.py` | motor de movimento: pés e mãos presos no alvo, molas, jeito de cada um |
 | `anima.py`, `bastidores.py` | planos |
 | `cenarios_reels.py`, `cenarios_novos.py`, `detalhes.py` | lugares, cenas e objetos |
+| `lugares_refeitos.py` | sala de aula, trigal com espantalho, margem do rio e bicicleta |
 | `visual.py` | relevo PBR, instâncias, bloom, luz volumétrica, névoa e cor |
 | `ceus.py` | céus com nuvem iluminada |
 | `contato.py` | sombra embaixo dos pés, ondas na água ao pisar, refletores do estúdio, luminárias |
-| `texturas_luz.py` | texturas das luzes (difusor, lente, tubos) |
+| `texturas_luz.py` | texturas das luzes e dos objetos da sala, do trigal e da margem |
 
 ## Regras do estilo
 - Monstro quase nunca aparece inteiro: silhueta, fundo escuro, névoa ou relance.

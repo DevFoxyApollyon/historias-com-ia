@@ -100,11 +100,6 @@ def ponte_(y, z=4.2, m="cinza"):
     for zz, e in ((z, .30), (z + 2.2, .14)): cx(0, y, zz, 90, 1.2, e, m, 30, 1)
     for i in range(-15, 16): x = i * 3.0; cx(x, y - .5, z, .12, .12, 2.6, m, R=(0, 32, 0)); cx(x + 3, y - .5, z, .12, .12, 2.6, m, R=(0, -32, 0))
     for i in range(-4, 5): cx(i * 10, y, -2, 1.3, 1.3, z + 2, m, 1, 3)
-def l_margem(t):   # beira do rio de lado, sol baixo
-    chao("c_grama", 50, -10, 1.0); q4([(-50, 1.0, .02), (50, 1.0, .02), (50, 2.6, .02), (-50, 2.6, .02)], "c_terra", 50, 2); q4([(-90, 3, -.5), (90, 3, -.5), (90, 58, -.5), (-90, 58, -.5)], "rio", 10, 9, .45); capinzal(-7, 7, 2.7, 3.4, 500, .30, "c_capim"); capinzal(-5, 5, -2.5, .9, 700, .13, "c_capim")
-    for i in range(26): x = -45 + i * 3.6; cx(x, 54, -.6, 4.2, 2, random.uniform(1.2, 4.4), "cinza_c" if 0 else "cinza", emis=.55)
-    for x in (4, 24): [cx(x + s, 50, 0, .16, .16, 11, "cinza", emis=.6, R=(0, -s * 5, 0)) for s in (-1, 1)]; [cx(x, 50, z, w, .12, .12, "cinza", emis=.6) for z, w in ((8, 5), (9.6, 3.4))]
-    monta()
 def l_trilha(t):   # caminho de terra em diagonal, capim alto e ponte treliçada
     chao("c_grama", 60, -10, 40); q4([(-1.0, -10, .02), (1.3, -10, .02), (-3.0, 40, .02), (-3.9, 40, .02)], "c_terra", 2, 22); q4([(-90, 14, .05), (90, 14, .05), (90, 58, .05), (-90, 58, .05)], "rio", 8, 6, .5); capinzal(1.2, 6, 1.2, 9, 2600, 1.05, "c_capim"); capinzal(-7, -2.0, -1, 10, 900, .22, "c_capim"); ponte_(40)
     for i in range(12): cx(-30 + i * 5.5, 56, 0, 3.6, 2, random.uniform(3, 7), "predio", 1, 2, .5)
@@ -151,8 +146,6 @@ def l_escada(t, maos=False):   # escada rolante do shopping subindo ao fundo
 def l_maos(t): l_escada(t, True)
 def l_casa(t):   # quintal ao entardecer, janelas acesas
     chao("c_asfalto", 30, -8, 3); cx(-4.6, 8, 0, 6.4, 5, 5.0, "c_casa_tarde", 2, 1); q4([(-8.2, 5.2, 4.9), (-1.0, 5.2, 4.9), (-1.6, 8, 6.4), (-7.6, 8, 6.4)], "telha", 4, 1); cx(4.8, 10, 0, 8, 5, 3.4, "c_casa_tarde", 3, 1); cx(4.8, 10, 3.4, 8.6, 5.6, .3, "telha", 4, 1); cx(0, 4.6, 0, 26, .2, 1.05, "c_bloco", 14, 1); poste(2.6, 4.0); [fio((2.6, 4, 6 - k * .3), (-20, 9, 6 - k * .3), .6) for k in range(3)]; monta()
-def l_trigo(t):   # campo de trigo sem fim
-    chao("c_trigo", 60, -8, 58, 0, 30, 30); capinzal(-6, 6, .7, 12, 5200, 1.32, "c_trigo"); capinzal(-3, 3, -1.6, -.3, 160, .5, "c_trigo"); cx(1.2, 30, 0, .6, .6, 5.2, "tronco"); monta()
 def l_amarelo(t):   # salas amarelas vazias, luz fluorescente
     chao("c_carpete", 12, -6, 24, 0, 12, 16); q4([(-12, -6, 2.7), (12, -6, 2.7), (12, 24, 2.7), (-12, 24, 2.7)], "c_teto", 20, 24)
     for x, y, w, d in ((-3.4, 3, 2.6, .3), (3.1, 5, 2.0, .3), (-1.6, 8, .4, 4), (2.6, 11, 4, .3), (-5, 13, 6, .3), (0, 20, 22, .3), (-2.35, 0, .3, 6), (4.2, 0, .3, 10), (1.2, 14, .5, .5)): cx(x, y, 0, w, d, 2.7, "c_papel", max(1, round(max(w, d) / 1.4)), 2)
@@ -201,11 +194,6 @@ def carteira(x, y, g=0, r=0):
     M = Matrix.Translation((x, y, .35 if r else 0)) @ Euler((0, math.radians(r), math.radians(g))).to_matrix().to_4x4(); ini = {k: len(v[0]) for k, v in TX.items()}; cx(0, 0, .70, .62, .44, .05, "c_tabua"); [cx(dx, dy, 0, .035, .035, .70, "ferro") for dx in (-.27, .27) for dy in (-.18, .18)]; cx(0, .52, .42, .40, .38, .04, "c_tabua"); cx(0, .70, .55, .40, .04, .30, "c_tabua"); [cx(dx, .52 + dy, 0, .03, .03, .42 if dy < 0 else .82, "ferro") for dx in (-.17, .17) for dy in (-.16, .18)]
     for k, L in TX.items():
         for i in range(ini.get(k, 0), len(L[0])): L[0][i] = tuple(M @ Vector(L[0][i]))
-def l_sala(t):   # sala de aula vista do fundo: lousa, relógio, carteiras
-    chao("c_tabua", 4.4, -5, 9, 0, 6, 9); q4([(-4.4, -5, 3), (4.4, -5, 3), (4.4, 9, 3), (-4.4, 9, 3)], "c_teto", 7, 11); q4([(-4.4, 8, 0), (4.4, 8, 0), (4.4, 8, 3), (-4.4, 8, 3)], "parede", 4, 1); q4([(-4.38, -5, 0), (-4.38, 8, 0), (-4.38, 8, 3), (-4.38, -5, 3)], "janela", 7, 1, .7); q4([(4.38, -5, 0), (4.38, 8, 0), (4.38, 8, 3), (4.38, -5, 3)], "parede", 7, 1); cx(0, 7.9, .95, 5.0, .08, 1.25, "c_lousa"); oval(0, 7.85, 2.55, .19, .19, "c_relogio"); cx(0, 6.6, 0, 1.5, .6, .8, "c_tabua", 2, 1); [cx(x, 4.5, 2.9, 1.5, .26, .07, "branco", emis=2.2) for x in (-2, 2)]
-    for i in (-2, -1, 1, 2):
-        for j in range(3): carteira(i * 1.15, 1.4 + j * 1.6, 180)
-    carteira(0, -.02, 180); monta(False)
 def l_corredor_pb(t): cenario_base("corredor", t); [braco_c(s * random.uniform(1.0, 1.5), 2.2 + i * .8, 0, random.uniform(.9, 1.9), random.uniform(-15, 15) - s * 14, "c_cera", .085) for i in range(12) for s in (-1, 1)]; monta(False)
 def l_terraco(t):   # beirada do prédio à noite, cidade acesa
     chao("c_cinza_az", 3.4, .2, 9, 0, 3, 5); cx(0, .1, -9, 6.8, .3, 9.25, "c_cidade", 1, 1, .8); cx(2.9, 3.4, 0, 2.4, 2, 2.0, "c_cinza_az", 2, 1); cx(2.9, 2.38, .9, 1.6, .04, .5, "c_trigo", emis=1.6); cx(-2.4, 4, 0, .06, .06, 3.2, "ferro"); [cx(-2.4, 4, 2.2 + k * .3, .9 - k * .2, .04, .04, "ferro") for k in range(3)]
@@ -216,6 +204,7 @@ def l_mar(t):   # debaixo d'água: superfície clara em cima, breu embaixo
     for k in range(26): braco_c(random.uniform(-1.6, 1.6), random.uniform(.5, 2.4), -1.7, random.uniform(.6, 1.5), random.uniform(-24, 24), "breu", .06)
     monta(False); folhas_(110, "branco", -1.3, -.5, .022, True, (1.7, -.8, 2.5))
 exec(compile(open(os.path.join(AQ, "cenarios_novos.py"), encoding="utf-8").read(), "cenarios_novos.py", "exec"))   # bonde, ruína, viaduto, avenida, deserto, mirante, cobertura, espelho, santuário
+exec(compile(open(os.path.join(AQ, "lugares_refeitos.py"), encoding="utf-8").read(), "lugares_refeitos.py", "exec"))   # sala, trigal, margem e a bicicleta
 LUGARES = {k[2:]: v for k, v in list(globals().items()) if k.startswith("l_") and callable(v)}
 TEMAS.update(cinza=("c_ceu_cinza", 1.9, (.96, .97, 1), 1.1, (.85, .9, 1), (.66, .69, .74), .85), laranja=("c_ceu_laranja", 2.6, (1, .82, .58), 2.2, (1, .55, .35), (.75, .56, .46), .8), rosa=("c_ceu_rosa", 2.0, (1, .86, .82), 1.7, (1, .64, .56), (.62, .54, .60), .8), outono=("ceu", 2.2, (1, .86, .70), 2.0, (1, .62, .42), (.66, .54, .56), .75),
     sala=(None, 1.7, (1, .97, .92), .9, (.85, .9, 1), (.56, .56, .58), .75), claro=(None, 1.9, (1, 1, 1), 1.2, (.85, .93, 1), (.80, .84, .88), .9), penumbra=(None, .55, (.8, .86, 1), .5, (.6, .7, 1), (.12, .13, .17), .5), amarelo=(None, 1.5, (1, .92, .62), .7, (1, .8, .4), (.66, .56, .28), .75), vermelho=(None, .8, (1, .22, .16), .9, (1, .1, .08), (.34, .03, .03), .7), breu=("ceu_noite", .30, (.6, .7, 1), .25, (.6, .6, 1), (.06, .07, .13), .5), agua=(None, 1.5, (.86, 1, 1), .8, (.3, .75, .85), (.20, .46, .52), .95), fundo=(None, 1.8, (.92, 1, 1), 1.0, (.55, .9, .95), (.34, .56, .58), .9))
@@ -245,7 +234,7 @@ CENAS = dict(
     ponto=("ponto", "cinza", 34, ((.1, -7.2, 1.5), (.1, 0, 1.6), 38, (0, .02, 0)), [("noah", "base", .2, 1.36, 0, "senta", [(0, "cansado", "neutra"), (18, "esq", "neutra")])]),
     ponto_noite=("ponto", "noite", 32, "busto", [("rael", "base", 0, .2, 0, "olha", [(0, "neutro", "neutra"), (15, "dir", "triste")])]),
     onibus=("onibus", "cinza", 34, ((-.15, -4.8, 1.5), (-.25, 0, 1.45), 34, (0, .01, 0)), [("dario", "base", -.4, .0, 0, "cansa", [(0, "cansado", "a"), (16, "apertado", "tremida")]), ("gato", "sentado", -1.05, .7, 14, "bicho", [(0, "neutro", "neutra")])]),
-    margem=("margem", "rosa", 40, ((0, -7.4, 1.3), (0, 0, 1.5), 34, (0, 0, 0)), [("ren", "base", .75, 1.7, -90, "anda", [(0, "cansado", "neutra")])]),
+    margem=("margem", "rosa", 48, ((-.05, -5.8, 1.25), (-.05, 1, 1.32), 32, (-.006, 0, 0)), [("ren", "base", 1.15, 1.45, -90, "passeia", [(0, "cansado", "neutra"), (22, "dir", "sorriso")])]),
     trilha=("trilha", "laranja", 36, ((-.1, -4.6, 1.3), (.15, 0, .95), 38, (0, .012, 0)), [("lis", "base", -.35, 0, 64, "afaga", [(0, "neutro", "o"), (14, "feliz", "riso")]), ("gato", "sentado", .12, .15, -80, "bicho", [(0, "feliz", "neutra")])]),
     galho=("galho", "cinza", 32, ((-.05, -2.2, .10), (-.05, 0, .26), 50, (0, .008, 0)), [("gato", "sentado", -.12, .22, 6, "bicho", [(0, "neutro", "neutra"), (16, "neutro", "a"), (22, "neutro", "neutra")])]),
     aptos=("aptos", "cinza", 30, "busto", [("lia", "base", 0, 0, 0, "alto", [(0, "neutro", "onda"), (18, "susto", "o")])]),
@@ -256,7 +245,7 @@ CENAS = dict(
     plataforma=("plataforma", "sala", 30, ((-.2, -4.0, 1.5), (0, 0, 1.45), 38, (.008, .008, 0)), [("alan", "base", 0, 0, 0, "olha", [(0, "neutro", "neutra"), (9, "fechado", "neutra"), (22, "neutro", "canto")])]),
     escada=("escada", "claro", 34, ((0, -4.4, 1.5), (0, 0, 1.75), 32, (0, .012, 0)), [("ambar", "base", -.4, 0, 0, "acena", [(0, "neutro", "torta"), (12, "piscadela", "presa")]), ("mel", "base", .42, .1, 0, "danca", [(0, "feliz", "riso")])]),
     casa=("casa", "rosa", 30, "busto", [("kael", "base", 0, 0, 0, "olha", [(0, "dir", "neutra"), (14, "neutro", "sorriso")])]),
-    trigo=("trigo", "rosa", 34, ((0, -4.2, 1.5), (0, 0, 1.4), 38, (0, .01, 0)), [("igor", "base", 0, .2, 0, "olha", [(0, "neutro", "neutra"), (16, "esq", "canto")])]),
+    trigo=("trigo", "rosa", 48, ((.12, -4.3, 1.32), (-.18, 0, 1.24), 33, (0, -.008, 0)), [("igor", "base", .60, 1.1, 0, "trigal", [(0, "neutro", "neutra"), (18, "dir", "neutra"), (34, "cansado", "canto")])]),
     amarelo=("amarelo", "amarelo", 34, ((0, -4.6, 1.5), (0, 0, 1.3), 30, (.006, .012, 0)), [("adm", "base", 0, 0, 0, "olha", [(0, "neutro", "neutra"), (12, "susto", "o"), (24, "apertado", "dentes")])]),
     quartinho=("quartinho", "penumbra", 36, ((-.1, -3.7, 1.1), (0, 0, 1.0), 36, (0, .006, 0)), [("bruno", "base", 0, .1, 6, "guarda", [(0, "bravo", "triste"), (12, "susto", "a"), (22, "bravo", "dentes")])]),
     muro=("muro", "breu", 40, ((0, -6.4, 1.4), (0, 0, 1.55), 36, (0, .01, 0)), [("gato", "pe", .9, .4, -90, "bicho_anda", [(0, "neutro", "neutra")]), ("vigilia", "base", -.75, 3.25, 10, "espreita", [])]),
@@ -267,7 +256,7 @@ CENAS = dict(
     piscina=("piscina", "agua", 40, ((0, 0, 4.6), (0, .01, 0), 38, (0, 0, -.008)), [("garota", "uniforme", 0, -.85, 0, "boia", [(0, "fechado", "sorriso"), (26, "neutro", "sorriso")])]),
     tvs=("tvs", "escuro", 38, ((0, -4.6, 1.5), (0, 1, 1.75), 30, (0, .015, 0)), [("selene", "base", 0, .6, 180, "agacha", [(0, "neutro", "neutra")])]),
     vermelha=("vermelha", "vermelho", 34, ((0, -4.6, 1.1), (0, 0, 1.15), 32, (0, -.03, 0)), [("agente", "base", 0, 1.4, 0, "corre", [(0, "susto", "grito"), (18, "bravo", "dentes")])]),
-    sala=("sala", "sala", 34, ((0, -3.0, 1.45), (0, 1, 1.15), 32, (0, .012, 0)), [("garoto", "uniforme", 0, -.18, 180, "senta_vira", [(0, "neutro", "neutra")]), ("violeta", "base", -1.15, 1.24, 180, "senta", [(0, "neutro", "neutra")]), ("caio", "base", 1.15, 1.24, 180, "senta", [(0, "neutro", "neutra")]), ("yumi", "base", -1.15, 2.84, 180, "senta", [(0, "neutro", "neutra")]), ("enzo", "base", 1.15, 2.84, 180, "senta", [(0, "neutro", "neutra")])]),
+    sala=("sala", "sala", 54, ((-1.05, -2.85, 1.42), (.12, .5, 1.10), 30, (.003, .008, 0)), [("garoto", "uniforme", 0, -.18, 180, "senta_vira", [(0, "neutro", "neutra"), (13, "esq", "neutra"), (24, "neutro", "neutra"), (38, "cansado", "canto")]), ("violeta", "base", -1.15, 1.24, 180, "senta", [(0, "neutro", "neutra")]), ("caio", "base", 1.15, 1.24, 180, "senta", [(0, "neutro", "neutra")]), ("yumi", "base", -1.15, 2.84, 180, "senta", [(0, "neutro", "neutra")]), ("enzo", "base", 1.15, 2.84, 180, "senta", [(0, "neutro", "neutra")])]),
     corredor_pb=("corredor_pb", "pb", 34, ((0, -4.4, 1.35), (0, 0, 1.25), 30, (0, -.024, 0)), [("raven", "base", 0, .6, 0, "anda", [(0, "susto", "tremida")]), ("tecela", "base", 0, 9.6, 0, "vulto", [])]),
     terraco=("terraco", "noite", 40, ((-.7, -3.6, .85), (0, 0, .62), 36, (.012, 0, 0)), [("espia", "base", -.1, .08, 8, "beirada", [(0, "safado", "neutra"), (18, "neutro", "canto")])]),
     corredor_sol=("corredor", "laranja_dentro", 32, "busto", [("hera", "base", 0, 0, 0, "olha", [(0, "neutro", "onda"), (14, "vergonha", "onda")])]),
@@ -314,6 +303,12 @@ def age(b, ac, f, i, N, st, BO=()):
         if ac == "bicho_frente": P = quatro(f + 5, 14, .9); b.pose(f, P, .01 * abs(sen(f / 14)), False); g = b.a.rotation_euler.z; st[1] -= .034 * math.cos(g); st[0] += .034 * math.sin(g); anda(b, f, *st); return
         b.pose(f, rabinho({"cabeca": (-4 + 3 * sen(f / 28), 14 * sen(f / 88 + fa), 5 * sen(f / 60))}, f, 1.2, 9 if b.quem == "cachorro" else 22), 0, False); return
     if ac == "bicho_anda": b.pose(f, quatro(f, 14, .8), .01 * abs(sen(f / 14)), False); st[0] -= .026; anda(b, f, st[0]); return
+    if ac in ("trigal", "passeia"):   # caminhada calma, com o olhar passeando
+        P = andar(f, 34 if ac == "trigal" else 30, .72, .75, b=b); P["vento"] = 9; v_ = tl(f, [(12, 0), (24, 1), (38, 1), (N, .3)])
+        if ac == "trigal":   # roça as espigas com a mão e olha para o espantalho
+            soma(P, cabeca=(3 * v_, -4 * v_, -26 * v_), peito=(0, 0, -8 * v_)); P["alvo.L"] = dict(em="peito", t=(.36, -.05 + .05 * sen(f / 34), b.oz - .40 + .02 * sen(f / 15)), polo=(1, .5, -.2), dedos=(.55, -.55, -.35), palma=(0, 0, -1), w=.85, mola=True); P["punho.L"] = -.15
+        else: soma(P, cabeca=(-3 * v_, 4 * v_, 34 * v_), peito=(0, 0, 9 * v_))   # olha o rio
+        b.pose(f, P); g = b.a.rotation_euler.z; st[0] += math.sin(g) * b.passo * b.e; st[1] -= math.cos(g) * b.passo * b.e; anda(b, f, *st); return
     if ac in ("anda", "corre"):
         P = andar(f + i * 9, 26, .95, .9, b=b) if ac == "anda" else correr(f + i * 5, 16, b=b); P["vento"] = 3 if ac == "anda" else 12; soma(P, cabeca=(0, 3 * sen(f / 60 + fa), 7 * sen(f / 70 + fa))); b.pose(f, P); g = b.a.rotation_euler.z; st[0] += math.sin(g) * b.passo * b.e; st[1] -= math.cos(g) * b.passo * b.e; anda(b, f, *st); return
     P = parado(f, b.fase + fa, 1 if i % 2 == 0 else -1, b); k = tl(f, [(9, 0), (18, 1)]); P["vento"] = 3; pei = lambda L, t, w=1, **o: P.__setitem__("alvo" + L, dict(dict(em="peito", t=t, polo=((1 if L == ".L" else -1), .3, -.9), w=w), **o))
@@ -334,8 +329,14 @@ def age(b, ac, f, i, N, st, BO=()):
         r = sen(f / 17); soma(P, peito=(26 + 4 * r, 0, 0), quadril=(17, 0, 0), cabeca=(-26 + 5 * r - 6 * k, 0, 6 * sen(f / 50))); P["altura"] -= .11; P["recuo"] = P.get("recuo", 0) + .08; maos_no_colo(P, b, 1, .0)
     elif ac in ("senta", "senta_vira", "beirada"):
         P = sentar(P, 1, assento=ASSENTO.get(lugar, .46) if ac != "beirada" else .25, b=b, solto=ac == "beirada", f=f); maos_no_colo(P, b); soma(P, cabeca=(4 * sen(f / 60 + fa), 0, 12 * sen(f / 80 + fa)))
-        if ac == "senta_vira":   # apoia o braço no encosto e olha por cima do ombro
-            soma(P, cabeca=(0, 0, 62 * k), peito=(0, 0, 40 * k), quadril=(0, 0, 6 * k))
+        if ac == "senta" and lugar == "sala":   # aula: cada um faz uma coisa
+            g = sen(f / 9 + fa); maos = lambda L, x, y, z: pei(L, (x, y, z), dedos=(0, -1, -.25), palma=(0, -.2, -1), mola=False)
+            if i % 2: soma(P, cabeca=(16, 5, 0), peito=(12, 0, 0)); maos(".R", -.10 + .018 * g, -.36, b.oz - .24); P["punho.R"] = .75; maos(".L", .12, -.34, b.oz - .24)   # escreve
+            else: soma(P, peito=(9, 0, 3), cabeca=(-2, 10, 6 * sen(f / 70))); pei(".L", (.085, -.27, b.oz + .02), polo=(.35, -.5, -1), dedos=(-.2, .1, 1), palma=(-.5, .85, 0), mola=False); P["punho.L"] = .5; maos(".R", -.12, -.34, b.oz - .24)   # queixo na mão
+        if ac == "senta_vira":   # os olhos vão antes, o ombro puxa, a mão acha o encosto, a cabeça chega por último e assenta
+            o_ = tl(f, [(12, 0), (27, 1.0), (33, 1.0)]); c_ = tl(f, [(14, 0), (25, 1.06), (32, .97), (40, 1)]); q_ = tl(f, [(10, 0), (24, 1)]); m_ = tl(f, [(13, 0), (26, 1)]); me_ = math.sin(math.pi * max(0, min(1, (f - 13) / 13)))
+            soma(P, quadril=(0, 0, 13 * q_), peito=(-3 * o_ + 5 * me_, -5 * o_, 37 * o_), cabeca=(9 * me_ - 2 * c_, 5 * c_ - 4 * me_, 50 * c_ - 12 * sen(f / 80 + fa) * c_))
+            if m_ > 0: P["alvo.L"] = dict(em="mundo", t=(-.17, -.735, .895 + .10 * me_), polo=(-1, -.1, -.3), dedos=(.95, -.12, -.20), palma=(-.1, -.1, -1), w=m_, mola=False); P["punho.L"] = .25 * m_
         if ac == "beirada" and k > .01: soma(P, cabeca=(0, 7 * k, -8 * k))
     elif ac in ("agacha", "afaga"):
         P = agachar(P, .95, 10, b); soma(P, cabeca=(0, 5 * sen(f / 48), 6 * sen(f / 72)))

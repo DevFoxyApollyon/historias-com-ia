@@ -6,7 +6,7 @@ Os `.blend`, os quadros e os vídeos ficam só no PC (fora do git): saem de novo
 ## Ordem de uso
 Rodar dentro desta pasta. `blender` = executável do Blender 5.3.
 
-1. `python texturas.py`, `python texturas_monstro.py`, `python texturas_cenarios.py`: texturas em `tex/`. Só os céus: `python ceus.py [nome ...]`.
+1. `python texturas.py`, `python texturas_monstro.py`, `python texturas_cenarios.py`: texturas em `tex/`. Só os céus: `python ceus.py [nome ...]`. Luzes: `python texturas_luz.py`.
 2. `blender -b -P personagem.py -- <quem> <roupa> <pasta> [vistas]`: cria `<quem>_<roupa>.blend`. Roupa `base` ou uma das blusas de `guarda_roupa.py`.
 3. `blender -b -P monstro.py -- ...` e `monstro2/4/5.py`: monstros.
 4. `blender -b -P animais.py -- ...`: gato e cachorro.
@@ -31,6 +31,8 @@ Rodar dentro desta pasta. `blender` = executável do Blender 5.3.
 | `cenarios_reels.py`, `cenarios_novos.py`, `detalhes.py` | lugares, cenas e objetos |
 | `visual.py` | relevo PBR, instâncias, bloom, luz volumétrica, névoa e cor |
 | `ceus.py` | céus com nuvem iluminada |
+| `contato.py` | sombra embaixo dos pés, ondas na água ao pisar, refletores do estúdio, luminárias |
+| `texturas_luz.py` | texturas das luzes (difusor, lente, tubos) |
 
 ## Regras do estilo
 - Monstro quase nunca aparece inteiro: silhueta, fundo escuro, névoa ou relance.

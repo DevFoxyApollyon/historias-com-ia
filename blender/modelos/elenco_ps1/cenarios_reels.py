@@ -16,6 +16,8 @@ def monta(sombra=True):
         me = bpy.data.meshes.new("cen_" + m); me.from_pydata(V, [], F); uv = me.uv_layers.new()
         for p in me.polygons:
             for li, vi in zip(p.loop_indices, p.vertices): uv.data[li].uv = U[vi]
+        tubo_ = m == "branco" and e >= 1.5 and not PLANO.startswith("c_g47_") and max(min((Vector(V[a[1]]) - Vector(V[a[0]])).length, (Vector(V[a[2]]) - Vector(V[a[1]])).length) for a in F) < .95   # painel de luz do teto vira luminária de tubos
+        if tubo_: luminaria(me, 0); m, e = "c_luminaria", e * 1.15
         me.materials.append(mat(m, emis=e)); o = bpy.data.objects.new("cen_" + m, me); cena.collection.objects.link(o); o.visible_shadow = sombra
     TX.clear()
 def lampada(x, y, z, e, cor=(1, 1, 1), r=.3): l = bpy.data.lights.new("lampada", "POINT"); l.energy = e; l.color = cor; l.shadow_soft_size = r; o = bpy.data.objects.new("lampada", l); o.location = (x, y, z); cena.collection.objects.link(o)
@@ -279,7 +281,7 @@ CENAS.update(
     deserto=("deserto", "deserto", 40, ((-1.5, -5.2, 1.2), (-1.35, 0, 1.55), 30, (.004, .010, 0)), [("ruan", "base", -1.85, .2, 0, "anda", [(0, "desdem", "neutra"), (20, "cansado", "bico")]), ("cachorro", "pe", -1.0, -.1, 0, "bicho_frente", [(0, "neutro", "ofego")])]),
     mirante=("mirante", "pinhal", 42, ((-.3, -4.4, 1.35), (.35, 1, 1.95), 29, (0, .010, 0)), [("violeta", "base", -.45, .3, 160, "alto", [(0, "neutro", "neutra")]), ("mascarado", "base", 2.6, 12.6, -10, "vulto", [])]),
     cobertura=("cobertura", "poente", 42, ((.3, -4.6, 1.35), (0, 1, 1.45), 30, (-.004, .010, 0)), [("garota", "uniforme", .42, .6, -12, "olha", [(0, "neutro", "sorriso"), (16, "corado", "canto")]), ("garoto", "moletom", -.42, .7, 14, "olha", [(0, "neutro", "neutra"), (20, "esq", "sorriso")])]),
-    espelho=("espelho", "espelho", 44, ((0, -5.6, 1.0), (0, 0, 1.32), 30, (0, .014, 0)), [("tico", "base", 0, .3, 0, "olha", [(0, "neutro", "neutra"), (18, "brilho", "o")])]),
+    espelho=("espelho", "espelho", 64, ((0, -5.0, 1.15), (0, 0, 1.12), 32, (0, .006, 0)), [("tico", "base", 0, 2.1, 0, "anda", [(0, "neutro", "neutra"), (18, "brilho", "o")])]),
     santuario=("santuario", "ruinas", 44, ((0, -5.4, 1.0), (0, 0, 1.85), 28, (0, .012, 0)), [("cavaleiro", "base", 0, .4, 0, "olha", []), ("dama", "base", 1.75, 16.6, 0, "vulto", [])]),
 )
 TEMAS["pb"] = (None, 1.0, (1, 1, 1), .8, (.8, .85, 1), (.30, .31, .34), .7); TEMAS["escuro"] = (None, .35, (.8, .86, 1), .4, (.6, .7, 1), (.03, .03, .05), .5)

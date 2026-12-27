@@ -83,10 +83,10 @@ def aplica_visual(tema):
         if k in gl.inputs: gl.inputs[k].default_value = v
     for s, v in (("Lift", so), ("Gamma", me), ("Gain", lu)): next(i for i in cb.inputs if i.name == s and i.type == "RGBA").default_value = (*v, 1)
     hs.inputs["Saturation"].default_value = sa; L.new(r.outputs["Image"], gl.inputs["Image"]); L.new(gl.outputs[0], cb.inputs["Image"]); L.new(cb.outputs[0], hs.inputs["Image"]); L.new(hs.outputs[0], sai.inputs[0]); cena.compositing_node_group = g; cena.render.use_compositing = True
-    e = cena.eevee; e.use_raytracing = True; e.ray_tracing_options.resolution_scale = "2"; e.use_shadows = True; e.shadow_ray_count = 1; e.shadow_step_count = 4
+    e = cena.eevee; e.use_raytracing = True; e.ray_tracing_options.resolution_scale = "2"; e.use_shadows = True; e.shadow_ray_count = 2; e.shadow_step_count = 6
 CEU = dict(ceu="ceu_por", ceu_dia="ceu_cinza", ceu_neve="ceu_cinza", ceu_noite="ceu_noite", ceu_chuva="ceu_tempestade")   # céus antigos pintados -> céus de ceus.py
 def ceu_mat(ce):
     if PLANO.startswith("c_g47_"): return mat(ce, emis=1.0)
     m = mat("c_" + CEU[ce] if ce in CEU else ce, emis=.92); next(n for n in m.node_tree.nodes if n.type == "TEX_IMAGE").interpolation = "Linear"; return m
 def sombrio(T):   # tudo mais escuro: menos sol de frente, contraluz mantido, ambiente frio e baixo
-    ce, e1, c1, e2, c2, cw, ew = T; return ce, e1 * .56, tuple(v * k for v, k in zip(c1, (.95, .97, 1.05))), e2 * .85, c2, tuple(v * k for v, k in zip(cw, (.88, .95, 1.06))), ew * .60
+    ce, e1, c1, e2, c2, cw, ew = T; return ce, e1 * .74, tuple(v * k for v, k in zip(c1, (.95, .97, 1.05))), e2 * .85, c2, tuple(v * k for v, k in zip(cw, (.88, .95, 1.06))), ew * .44

@@ -32,6 +32,7 @@ def arvore(x, y, h=3.2, arq="folha"):
         bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=e * h / 3.2, location=(x + dx, y + dy, h * .85 + dz)); o = bpy.context.object; o.data.materials.append(m)
         for v in o.data.vertices: v.co *= random.uniform(.86, 1.1)
 NEVE = []; TEMA_ = ["estudio"]
+exec(compile(open(os.path.join(AQ, "contato.py"), encoding="utf-8").read(), "contato.py", "exec"))   # sombra nos pés, ondas na água, refletores
 def cenario(lugar, tema):
     TEMA_[0] = tema
     ce, e1, c1, e2, c2, cw, ew = TEMAS[tema] if PLANO.startswith("c_g47_") else sombrio(TEMAS[tema]); dentro = lugar == "corredor"
@@ -66,14 +67,14 @@ def cenario(lugar, tema):
         quad([(-9, -9, 0), (9, -9, 0), (9, 4.4, 0), (-9, 4.4, 0)], mat("piso_estudio"), 14, 10); quad([(-9, 4.4, 0), (9, 4.4, 0), (9, 4.4, 9), (-9, 4.4, 9)], mat("parede_estudio"), 9, 3); fe, es, md = mat("ferro"), mat("escuro"), mat("madeira")
         for x, tela in ((-3.1, "ceu"), (0, "chroma"), (3.1, "ceu_noite")): quad([(x - 1.35, 4.0, .25), (x + 1.35, 4.0, .25), (x + 1.35, 4.0, 3.5), (x - 1.35, 4.0, 3.5)], mat(tela, emis=.55 if tema != "terror" else .008), 1, 1); [caixa(x + dx, 4.05, 0, .09, .09, 3.6, md) for dx in (-1.4, 1.4)]; caixa(x, 4.05, 3.5, 2.9, .09, .10, md, 6, 1)
         for x, y, a in ((-1.85, 2.9, 1), (1.85, 3.0, -1), (-4.6, 2.6, 1), (4.7, 2.7, -1)):   # refletores
-            caixa(x, y, 0, .05, .05, 2.4, fe); caixa(x, y, 0, .6, .05, .05, fe); caixa(x, y, 0, .05, .6, .05, fe); caixa(x, y, 2.35, .62, .26, .50, es); quad([(x - .27, y - .14, 2.39), (x + .27, y - .14, 2.39), (x + .27, y - .14, 2.81), (x - .27, y - .14, 2.81)], mat("branco", emis=2.4 if tema != "terror" else .01), 1, 1)
+            refletor(x, y, int(abs(x) > 3), tema != "terror")
         for x, y, w, h in ((-2.6, 3.3, .7, .55), (-2.5, 3.3, .45, .95), (2.7, 3.4, .8, .6), (5.6, 3.2, .8, .8), (-5.6, 3.3, .9, .7)): caixa(x, y, 0, w, w * .8, h, md, 2, 2)
     else:   # corredor de escola
         quad([(-1.9, -6, 0), (1.9, -6, 0), (1.9, 16, 0), (-1.9, 16, 0)], mat("piso"), 4, 22); quad([(-1.9, -6, 2.9), (1.9, -6, 2.9), (1.9, 16, 2.9), (-1.9, 16, 2.9)], mat("parede"), 2, 10); quad([(-1.9, 16, 0), (1.9, 16, 0), (1.9, 16, 2.9), (-1.9, 16, 2.9)], mat("parede"), 2, 2)
         quad([(-1.9, -6, 0), (-1.9, 16, 0), (-1.9, 16, 2.9), (-1.9, -6, 2.9)], mat("janela", emis=.75 if tema != "terror" else .015), 10, 1); caixa(1.8, 5, 0, .4, 22, 1.95, mat("armario"), 14, 1); quad([(1.89, -6, 1.9), (1.89, 16, 1.9), (1.89, 16, 2.9), (1.89, -6, 2.9)], mat("parede"), 10, 1)
         for o in cena.collection.objects:
             if o.name.startswith("q") : o.visible_shadow = False
-        for y in range(-4, 16, 4): quad([(-.35, y, 2.88), (.35, y, 2.88), (.35, y + 1.6, 2.88), (-.35, y + 1.6, 2.88)], mat("branco", emis=2.2 if tema != "terror" else .02), 1, 1)
+        for y in range(-4, 16, 4): quad([(-.35, y, 2.88), (.35, y, 2.88), (.35, y + 1.6, 2.88), (-.35, y + 1.6, 2.88)], mat("c_luminaria", emis=2.4 if tema != "terror" else .02), 1, 1); luminaria(cena.collection.objects[-1].data, 0)
 def nevar(f):
     fl = [o for o in bpy.data.objects if o.name.startswith("floco")]
     for o, (x, y, z, v) in zip(fl, NEVE): o.location = (x + .15 * sen(f / 50 + z), y, (z - f * v / 24) % 4); o.keyframe_insert("location", frame=f)
@@ -287,6 +288,7 @@ def p_modelo(N=48):
 QUEM_C = PLANO[2:]; exec(compile(open(os.path.join(AQ, "cenarios_reels.py"), encoding="utf-8").read(), "cenarios_reels.py", "exec")) if PLANO.startswith("c_") else None
 PLANOS = {k[2:]: v for k, v in list(globals().items()) if k.startswith("p_")}
 MODELO = PLANO.startswith("modelo_"); QUEM = PLANO[7:] if MODELO else PLANO[5:]; N = PLANOS["modelo" if MODELO else "cen" if PLANO.startswith("c_") else PLANO[:4] if PLANO[:5] in ("novo_", "look_") else PLANO]()
+if not PLANO.startswith(("c_g47_", "modelo_")): contato(N, PLANO.startswith("c_") and CENAS[QUEM_C][0] == "espelho")
 def curvas(ac):
     return [c for l in ac.layers for st in l.strips for cb in st.channelbags for c in cb.fcurves] if hasattr(ac, "layers") else ac.fcurves
 for ac in bpy.data.actions:

@@ -21,3 +21,8 @@ edicoes/*/
 __pycache__/
 # Local secrets written by `elevenlabs onboard`
 /.env
+
+# arquivos .blend (grandes; os cenários saem do código em blender/cenarios/)
+*.blend
+*.blend1
+

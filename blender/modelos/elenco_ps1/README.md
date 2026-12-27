@@ -1,0 +1,38 @@
+# Elenco PS1
+
+Personagens, monstros, cenários e animações low poly no estilo PS1, tudo gerado por código no Blender 5.3 (Eevee).
+Os `.blend`, os quadros e os vídeos ficam só no PC (fora do git): saem de novo com os comandos abaixo.
+
+## Ordem de uso
+Rodar dentro desta pasta. `blender` = executável do Blender 5.3.
+
+1. `python texturas.py`, `python texturas_monstro.py`, `python texturas_cenarios.py`: texturas em `tex/`. Só os céus: `python ceus.py [nome ...]`.
+2. `blender -b -P personagem.py -- <quem> <roupa> <pasta> [vistas]`: cria `<quem>_<roupa>.blend`. Roupa `base` ou uma das blusas de `guarda_roupa.py`.
+3. `blender -b -P monstro.py -- ...` e `monstro2/4/5.py`: monstros.
+4. `blender -b -P animais.py -- ...`: gato e cachorro.
+5. `blender -b -P anima.py -- <plano> <pasta_quadros> [passo]`: anima e renderiza. O passo 100 dá uma prévia de 1 quadro.
+6. `PS1_ESTILO=musica PS1_SEM_FADE=1 python ../../cenarios/pos.py <quadros> <saida>`: filtro PS1. Nas cenas `c_*`, depois `python acabamento.py <saida> <plano>`.
+7. `python juntar.py <pasta> <saida.mp4> planos...`: junta os planos.
+
+## Planos
+- `b_*`: bastidores. `c_*`: uma cena por cenário. `novo_<quem>`: apresentação. `look_<quem>_<roupa>`: roupa.
+- `modelo_<quem>`: arquivo de trabalho em `personagens/<quem>.blend`, com as ações prontas no Action Editor.
+- Cada `c_*` salva o cenário vazio em `cenarios/<cena>.blend` e a cena animada em `animacoes/`.
+
+## Arquivos
+| Arquivo | O que faz |
+|---|---|
+| `elenco.py` | fichas: cabelo, rosto, roupa, expressões (32 olhos, 32 bocas) |
+| `personagem.py`, `pecas.py` | corpo, cabelo, roupa e acessórios |
+| `guarda_roupa.py`, `blusas.py` | blusas novas e suas peças |
+| `monstro*.py`, `monstro_comum.py` | monstros com malha orgânica |
+| `movimento.py` | motor de movimento: pés e mãos presos no alvo, molas, jeito de cada um |
+| `anima.py`, `bastidores.py` | planos |
+| `cenarios_reels.py`, `cenarios_novos.py`, `detalhes.py` | lugares, cenas e objetos |
+| `visual.py` | relevo PBR, instâncias, bloom, luz volumétrica, névoa e cor |
+| `ceus.py` | céus com nuvem iluminada |
+
+## Regras do estilo
+- Monstro quase nunca aparece inteiro: silhueta, fundo escuro, névoa ou relance.
+- Lugares sombrios. Sem marcas nem logos; os textos das placas são inventados.
+- Os mapas de detalhe são CC0 (Poly Haven), ver `../../cenarios/texturas/LICENCA.md`.

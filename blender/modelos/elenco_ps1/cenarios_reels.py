@@ -336,7 +336,7 @@ def age(b, ac, f, i, N, st, BO=()):
         if ac == "senta_vira":   # os olhos vão antes, o ombro puxa, a mão acha o encosto, a cabeça chega por último e assenta
             o_ = tl(f, [(12, 0), (27, 1.0), (33, 1.0)]); c_ = tl(f, [(14, 0), (25, 1.06), (32, .97), (40, 1)]); q_ = tl(f, [(10, 0), (24, 1)]); m_ = tl(f, [(13, 0), (26, 1)]); me_ = math.sin(math.pi * max(0, min(1, (f - 13) / 13)))
             soma(P, quadril=(0, 0, 13 * q_), peito=(-3 * o_ + 5 * me_, -5 * o_, 37 * o_), cabeca=(9 * me_ - 2 * c_, 5 * c_ - 4 * me_, 50 * c_ - 12 * sen(f / 80 + fa) * c_))
-            if m_ > 0: P["alvo.L"] = dict(em="mundo", t=(-.17, -.735, .895 + .10 * me_), polo=(-1, -.1, -.3), dedos=(.95, -.12, -.20), palma=(-.1, -.1, -1), w=m_, mola=False); P["punho.L"] = .25 * m_
+            if m_ > 0: P["alvo.L"] = dict(em="mundo", t=(-.235, -.865, .80 + .12 * me_), polo=(-.35, -.15, 1), dedos=(-.05, -.22, -1), palma=(.15, 1, -.2), w=m_, mola=False); P["punho.L"] = .25 * m_
         if ac == "beirada" and k > .01: soma(P, cabeca=(0, 7 * k, -8 * k))
     elif ac in ("agacha", "afaga"):
         P = agachar(P, .95, 10, b); soma(P, cabeca=(0, 5 * sen(f / 48), 6 * sen(f / 72)))

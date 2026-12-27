@@ -300,5 +300,5 @@ PASTA = os.path.join(AQ, "personagens" if MODELO else "animacoes"); os.makedirs(
 if MODELO: PASSO = N; r.resolution_x, r.resolution_y = 270, 480   # só uma miniatura de conferência
 if os.environ.get("PS1_MINI"): r.resolution_x, r.resolution_y = 200, 356; cena.eevee.taa_render_samples = 2; cena.eevee.use_raytracing = False; cena.compositing_node_group = None   # conferência de movimento
 if not os.environ.get("PS1_MINI"): bpy.ops.wm.save_as_mainfile(filepath=os.path.join(PASTA, (QUEM if MODELO else PLANO) + ".blend"), compress=True)
-for f in range(1, N + 1, PASSO): cena.frame_set(f); r.filepath = os.path.join(OUT, f"f{f:04d}.png"); bpy.ops.render.render(write_still=True)
+for f in range(int(os.environ.get("PS1_DE", 1)), N + 1, PASSO): cena.frame_set(f); r.filepath = os.path.join(OUT, f"f{f:04d}.png"); bpy.ops.render.render(write_still=True)
 print("PRONTO", PLANO, N)

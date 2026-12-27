@@ -54,7 +54,7 @@ def aplica_efeitos(tema):
     if lugar and lugar not in ("espelho", "piscina", "mar"): nevoa(.0035 if ce else .010, (.92, .95, 1) if ce else (1, .95, .88))   # só entra onde ainda não havia bruma
     for l in bpy.data.lights:   # mapa de sombra na resolução máxima; lâmpada desenha halo na bruma
         l.shadow_maximum_resolution = .001 if l.type == "SUN" else .002; l.use_shadow_jitter = l.type != "SUN"
-        if l.type == "SUN": l.specular_factor = min(l.specular_factor, .10 if lugar == "cobertura" else .3)
+        if l.type == "SUN": l.specular_factor = min(l.specular_factor, .10 if lugar == "cobertura" else .3); l.volume_factor = .3 if lugar == "cobertura" else l.volume_factor   # sol de frente: a névoa não pode virar branco puro
         else: l.volume_factor = 1.8
     e.shadow_ray_count = 3; e.shadow_step_count = 8; e.shadow_resolution_scale = 1.0; e.shadow_pool_size = "1024"
     r.use_motion_blur = True; r.motion_blur_shutter = .42; r.motion_blur_position = "CENTER"; e.motion_blur_steps = 1; e.motion_blur_max = 24   # meio obturador de cinema: borra o gesto, não o rosto parado

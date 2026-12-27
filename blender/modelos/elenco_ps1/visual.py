@@ -95,7 +95,7 @@ def ceu_mat(ce):
     if PLANO.startswith("c_g47_"): return mat(ce, emis=1.0)
     m = mat("c_" + CEU[ce] if ce in CEU else ce, emis=.92); next(n for n in m.node_tree.nodes if n.type == "TEX_IMAGE").interpolation = "Linear"
     nt = m.node_tree; t = next(n for n in nt.nodes if n.type == "TEX_IMAGE"); alvo = next((s for n in nt.nodes for s in n.inputs if s.name in ("Emission Strength", "Strength") and n.type in ("BSDF_PRINCIPLED", "EMISSION")), None)
-    if alvo: bw, mr = nt.nodes.new("ShaderNodeRGBToBW"), nt.nodes.new("ShaderNodeMapRange"); mr.interpolation_type = "SMOOTHSTEP"; mr.inputs[1].default_value = .55; mr.inputs[2].default_value = 1.0; mr.inputs[3].default_value = .92; mr.inputs[4].default_value = 1.9; nt.links.new(t.outputs[0], bw.inputs[0]); nt.links.new(bw.outputs[0], mr.inputs[0]); nt.links.new(mr.outputs[0], alvo)   # céu HDR: nuvem iluminada e sol passam de 1 e brilham de verdade
+    if alvo: bw, mr = nt.nodes.new("ShaderNodeRGBToBW"), nt.nodes.new("ShaderNodeMapRange"); mr.interpolation_type = "SMOOTHSTEP"; mr.inputs[1].default_value = .55; mr.inputs[2].default_value = 1.0; mr.inputs[3].default_value = .92; mr.inputs[4].default_value = 1.15 if PLANO.startswith("c_") and CENAS[QUEM_C][0] == "cobertura" else 1.9; nt.links.new(t.outputs[0], bw.inputs[0]); nt.links.new(bw.outputs[0], mr.inputs[0]); nt.links.new(mr.outputs[0], alvo)   # céu HDR: nuvem iluminada e sol passam de 1 e brilham de verdade
     return m
 POENTE = ("tarde", "laranja", "rosa", "outono", "deserto")
 SEM_FOLHA = ("sakura", "jardim", "bosque", "espelho", "mar", "terraco", "cobertura", "galho", "aptos", "piscina", "margem", "trigo", "trilha", "bonde", "casa", "deserto", "rio")   # lugares sem árvore por perto ou com luz própria
@@ -103,7 +103,7 @@ HORIZONTE = dict(parquinho=(3.2, 5.6), deserto=(2.2, 4.0), ponto=(3.0, 5.2), rua
 def luz_geral(lugar, tema, ce, e1, c1, e2, c2, cw):
     """ao ar livre: sol de lado e baixo (sombra comprida que desenha o chão) + contraluz que recorta cabelo e ombro; dentro: como era"""
     if not ce or PLANO.startswith("c_g47_"): sol(e1, c1, (50, 0, -38)); sol(e2, c2, (-60, 0, 26)); return
-    p = tema in POENTE; c1 = c1 if p else tuple(v * k for v, k in zip(c1, (1.10, .98, .82))); sol(e1 * (2.2 if lugar == "deserto" else .95 if p else 2.0 if tema in ("dia", "cinza") else 1.5), c1, (61, 0, 48 if lugar == "deserto" else -50), 1.0 if p else 3.5); sol(e2 * (.35 if lugar in ("margem", "trigo", "trilha") else 2.0 if p else 1.25), c2, (-70 if p else -58, 0, 28), 1.2)
+    p = tema in POENTE; c1 = c1 if p else tuple(v * k for v, k in zip(c1, (1.10, .98, .82))); sol(e1 * (1.5 if lugar == "deserto" else .95 if p else 1.35 if lugar == "rua" else 2.0 if tema in ("dia", "cinza") else 1.5), c1, (61, 0, 48 if lugar == "deserto" else -50), 1.0 if p else 3.5); sol(e2 * (.35 if lugar in ("margem", "trigo", "trilha") else 2.0 if p else 1.25), c2, (-70 if p else -58, 0, 28), 1.2)
     for o in cena.collection.objects:
         if o.type == "LIGHT": o.data.specular_factor = .3
     if lugar not in SEM_FOLHA: sombra_folhas()

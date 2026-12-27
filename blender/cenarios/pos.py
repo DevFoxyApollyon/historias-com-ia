@@ -16,6 +16,13 @@ CFG = {"musica": dict(blur=1.2, halo=0.45, sat=1.0, lift=(0.04, 0.032, 0.028), g
        "pixel": dict(blur=0.0, halo=0.22, sat=1.08, lift=(0.035, 0.022, 0.03), ganho=0.95),  # concept: pixel nítido, quente
        "psx": dict(blur=0.0, halo=0.3, sat=1.1, lift=(0.02, 0.022, 0.035), ganho=0.96),  # PSX noite (refs @vicestrellaa/@x0ffz): pixel duro
        "terror": dict(blur=1.0, halo=0.25, sat=0.45, lift=(0.015, 0.03, 0.03), ganho=0.78)}[ESTILO]
+# Divide os quadros em processos (PS1_PROC, padrão 4; 1 = desligado). Terror fica em um só: o chiado segue a ordem dos quadros.
+PROC = 1 if ESTILO == "terror" else int(os.environ.get("PS1_PROC", 4))
+if __name__ == "__main__" and "PS1_FATIA" not in os.environ and PROC > 1 and len(os.listdir(src)) > PROC:
+    import subprocess
+    filhos = [subprocess.Popen([sys.executable, os.path.abspath(__file__), *sys.argv[1:]], env={**os.environ, "PS1_FATIA": f"{i}/{PROC}"}) for i in range(PROC)]
+    sys.exit(max([abs(p.wait()) for p in filhos]))
+FATIA = [int(v) for v in os.environ.get("PS1_FATIA", "0/1").split("/")]
 rng = np.random.default_rng(3)
 W, H = 1080, 1920
 yy, xx = np.mgrid[0:H, 0:W]
@@ -23,7 +30,7 @@ BAYER = (np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]
 vinheta = 1 - (((xx / W - 0.5) ** 2) * 0.9 + ((yy / H - 0.5) ** 2) * 0.6)
 linhas = np.where(yy % 3 == 2, 0.8, 1.0)  # linhas de TV bem visíveis, como no reel de referência
 mascara = (vinheta * linhas)[..., None].astype(np.float32)
-for nome in sorted(os.listdir(src)):
+for nome in sorted(os.listdir(src))[FATIA[0]::FATIA[1]]:
     f = int(nome[1:5])
     im = Image.open(os.path.join(src, nome)).convert("RGB")
     arr = np.asarray(im, np.float32) / 255
@@ -66,4 +73,4 @@ for nome in sorted(os.listdir(src)):
         a *= min(1, max(0, (total - f) / 12))  # escurece no fim
         a *= min(1, f / 8)  # entra do preto
     for c in cortes: a *= min(1, abs(f - c + 0.5) / 6)
-    Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)).save(os.path.join(dst, nome))
+    Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)).save(os.path.join(dst, nome), compress_level=1)   # sem perda, só arquivo maior: grava 3x mais rápido

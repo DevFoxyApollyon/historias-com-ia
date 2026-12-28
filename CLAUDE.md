@@ -87,6 +87,11 @@ estilo PS1, feito no Blender; o Remotion só monta legenda, banner, capa e som.
 - **Volume de iluminação sempre (usuário, 28/12/2026), em toda cena de todo vídeo 3D:** névoa de volume, luz que desenha feixe
   (sol, lâmpada, janela, lanterna ou raio na água) e sombra visível. No elenco, `aplica_efeitos` já põe em toda cena `c_*`;
   cena montada de outro jeito chama `nevoa(...)` e `feixe(...)`. Luz que só clareia o personagem se chama `SemHalo...`.
+- **Corpo feminino: cintura mais fina (regra do usuário, 28/12/2026), em todo vídeo:** toda personagem mulher adulta passa por
+  `silhueta.py` (`elenco_ps1/`), que o `personagem.py` já chama no fim. Kit copiado para um vídeo leva o `silhueta.py` junto e chama igual.
+  Vale também para zumbi e figurante mulher. Criança fica como está.
+  A curva é suave, sem degrau; a barra da blusa passa por fora da calça (nunca parece rasgada) e, sobre saia, termina no quadril
+  para a saia aparecer. Conferir de frente, de lado e de costas.
 - **Rosto:** reação que se entende na hora (medo, susto, choro, riso). Não usar olho `louco` nem `espiral` com boca de
   dentes no elenco. Rosto facetado, um pouco quadrado; sorriso torto não.
 - **Água:** quem boia fica com o rosto e o peito para fora, corpo solto e torto (nada de T), cabelo aberto em mechas largas,

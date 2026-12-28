@@ -24,6 +24,7 @@ Rodar dentro desta pasta. `blender` = executável do Blender 5.3.
 |---|---|
 | `elenco.py` | fichas: cabelo, rosto, roupa, expressões (32 olhos, 32 bocas) |
 | `personagem.py`, `pecas.py` | corpo, cabelo, roupa e acessórios |
+| `silhueta.py` | corpo feminino: cintura fina, quadril cheio e barra da blusa; o `personagem.py` chama sozinho, e serve para `.blend` pronto |
 | `guarda_roupa.py`, `blusas.py` | blusas novas e suas peças |
 | `monstro*.py`, `monstro_comum.py` | monstros com malha orgânica |
 | `movimento.py` | motor de movimento: pés e mãos presos no alvo, molas, jeito de cada um |

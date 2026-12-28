@@ -660,6 +660,7 @@ if QUEM == "garoto":   # fone azul do garoto em todas as roupas; a haste passa a
 if BL: PC_ = open(os.path.join(AQ, "pecas.py"), encoding="utf-8").read(); exec(PC_[:PC_.index("\nif ")])   # casca() e anelado() antes das blusas
 if BL: exec(compile(open(os.path.join(AQ, "blusas.py"), encoding="utf-8").read(), "blusas.py", "exec"))   # 16 blusas e a jaqueta da vesper
 exec(compile(open(os.path.join(AQ, "pecas.py"), encoding="utf-8").read(), "pecas.py", "exec"))   # cavaleiro, jaqueta curta e farda
+if MOCA and not (FICHA and FICHA["crianca"]): from silhueta import silhueta; silhueta(arm)   # cintura fina, quadril cheio e barra da blusa por fora da calça
 if "PS1_CABELO" not in os.environ and "PS1_SO_VER" not in os.environ: bpy.ops.file.pack_all(); bpy.ops.wm.save_as_mainfile(filepath=biblioteca.modelo(QUEM, ROUPA))
 print("FACES", QUEM, ROUPA, sum(len(o.data.polygons) for o in bpy.data.objects if o.type == "MESH"))
 

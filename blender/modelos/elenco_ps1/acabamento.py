@@ -61,18 +61,19 @@ def _camada(w, h, seed, q, e, louco=0.):   # um desenho inteiro: nasce traço a 
     x, y = (r.uniform(.1, .9) * w, h * f + t * .3) if lado == "c" else (r.uniform(.1, .9) * w, h * (1 - f) - t * .3) if lado == "b" else (w * f + t * .22, r.uniform(.04, .96) * h) if lado == "e" else (w * (1 - f) - t * .22, r.uniform(.04, .96) * h)
     T = r.choice(MOTIVOS)(r, x, y, t, e); preto = Image.new("L", (w, h)); dp = ImageDraw.Draw(preto)
     if isinstance(T[0], str):   # a mesma frase escrita por cima dela mesma, letra a letra
-        txt = T[0]; tam = round(r.uniform(30, 58) * e); f = fonte(tam, "segoeprb"); c = Image.new("L", (round(f.getlength(txt)) + tam, tam * 7)); dc = ImageDraw.Draw(c); vez = r.randint(2, 5); let = int(q * len(txt) * vez + .99)
+        txt = T[0]; tam = round(r.uniform(30, 58) * e); f = fonte(tam, "segoeprb"); c = Image.new("L", (round(f.getlength(txt)) + tam, tam * 7)); dc = ImageDraw.Draw(c); vez = r.randint(2, 5); giro = r.uniform(-24, 24); let = int(q * len(txt) * vez + .99)
         for v in range(vez):
             u = tam * .3 + r.uniform(-.2, .2) * tam
             for ch in txt[:max(0, let - v * len(txt))]:
                 yy_ = v * tam * .92 + r.uniform(-.08, .08) * tam; dc.text((u, yy_), ch, font=f, fill=235); dc.text((u + r.uniform(-3, 3) * e, yy_ + r.uniform(-3, 3) * e), ch, font=f, fill=130); u += f.getlength(ch)
-        c = c.rotate(r.uniform(-24, 24), Image.BICUBIC, expand=True); m.paste(c, (round(min(max(x - c.width / 2, -c.width * .15), w - c.width * .85)), round(y - c.height / 3))); return m, preto, m.getbbox()
+        c = c.rotate(giro, Image.BICUBIC, expand=True); m.paste(c, (round(min(max(x - c.width / 2, -c.width * .15), w - c.width * .85)), round(y - c.height / 3))); return m, preto, m.getbbox()
+    pingos = [(x + r.gauss(0, t * .5), y + r.gauss(0, t * .5), abs(r.gauss(0, 2)) * e) for _ in range(r.randint(6, 16))]   # sorteados antes dos traços, para não mudarem de lugar
     tot = sum(len(P) - 1 for P, _ in T); resta = q * tot
     for P, g in T:
         if resta <= 0: break
         if g < 0: dp.polygon(P, fill=190); continue
         k = int(min(len(P), math.ceil(resta) + 1)); resta -= len(P) - 1; d.line([(a, b) for a, b in P[:k]], fill=255, width=max(1, round(g * e)), joint="curve"); d.line([(a + r.uniform(-2.2, 2.2) * e, b + r.uniform(-2.2, 2.2) * e) for a, b in P[:k]], fill=150, width=1)   # segundo traço tremido: rabisco, não vetor
-    for _ in range(r.randint(6, 16)): a, b, g = x + r.gauss(0, t * .5), y + r.gauss(0, t * .5), abs(r.gauss(0, 2)) * e; q > .5 and d.ellipse([a - g, b - g, a + g, b + g], fill=230)   # respingos
+    for a, b, g in pingos: q > .5 and d.ellipse([a - g, b - g, a + g, b + g], fill=230)   # respingos
     A, B = m.getbbox(), preto.getbbox(); return m, preto, (min(A[0], B[0]), min(A[1], B[1]), max(A[2], B[2]), max(A[3], B[3])) if A and B else A
 GRAO = {}
 def _veias(w, h, e):   # rachaduras que entram pela borda; cada pedaço guarda a hora em que aparece
@@ -135,7 +136,7 @@ def riscos(im, k, total=36):
     n_, vida = 30, 66
     for n in range(n_):
         if n / n_ > .45 + .55 * lou: continue
-        t0 = k + (n * 7 % n_) * vida / n_; q = t0 % vida / vida; al = min(1, (1 - q) * 5) * .95; m, pr, cxa = _camada(w, h, int(t0 // vida) * 997 + n * 31 + len(N), min(1, q * 2.6 + .10), e, lou); c = 212 if n % 5 < 3 else 7
+        t0 = k + (n * 7 % n_) * vida / n_; q = t0 % vida / vida; al = min(1, (1 - q) * 5) * .95; m, pr, cxa = _camada(w, h, int(t0 // vida) * 997 + n * 31 + len(N), min(1, q * 2.6 + .10), e, .5 * round(2 * max(0, min(1, (k - q * vida) / max(1, total - 1))))); c = 212 if n % 5 < 3 else 7   # o tamanho trava quando o desenho nasce: se crescesse a cada quadro, a tela tremeria
         if cxa: cxa = (max(0, cxa[0]), max(0, cxa[1]), cxa[2], cxa[3]); sl = np.s_[cxa[1]:cxa[3], cxa[0]:cxa[2]]; poe(np.asarray(pr.crop(cxa), np.float32) / 255 * al * min(1, q * 4), 5, sl); poe(np.asarray(m.crop(cxa), np.float32) / 255 * al * (.45 + .55 * (g[sl] > .28)), c, sl)
     if lou > .15:   # rabisco obsessivo girando em volta da cabeça
         r = random.Random(77); m = Image.new("L", (w, h)); d = ImageDraw.Draw(m); vt = 9 * (lou - .15) / .85; P = []

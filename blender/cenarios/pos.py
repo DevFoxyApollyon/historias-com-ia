@@ -24,7 +24,7 @@ if __name__ == "__main__" and "PS1_FATIA" not in os.environ and PROC > 1 and len
     sys.exit(max([abs(p.wait()) for p in filhos]))
 FATIA = [int(v) for v in os.environ.get("PS1_FATIA", "0/1").split("/")]
 rng = np.random.default_rng(3)
-W, H = 1080, 1920
+W, H = (int(v) for v in os.environ.get("PS1_TAM", "1080x1920").split("x"))   # tamanho de saída (banner e foto usam outro)
 yy, xx = np.mgrid[0:H, 0:W]
 BAYER = (np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]], np.float32) + 0.5) / 16
 vinheta = 1 - (((xx / W - 0.5) ** 2) * 0.9 + ((yy / H - 0.5) ** 2) * 0.6)

@@ -1,7 +1,7 @@
 # Céus com nuvem de verdade: densidade por ruído fractal, base reta, luz atravessando a nuvem na direção do sol. Uso: python ceus.py [nome ...]
-import os, sys, numpy as np
+import os, sys, biblioteca, numpy as np
 from PIL import Image
-D = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tex"); S = 768
+D = biblioteca.TEXTURAS; S = 768
 def ruido(rng, n, m):   # ruído suave, repete na horizontal
     g = rng.random((m + 1, n)).astype(np.float32); g = np.concatenate([g, g[:, :1]], 1); x = np.linspace(0, n, S, endpoint=False); y = np.linspace(0, m, S, endpoint=False); i, j = x.astype(int), y.astype(int); u, v = x - i, (y - j)[:, None]; u = u * u * u * (u * (u * 6 - 15) + 10); v = v * v * v * (v * (v * 6 - 15) + 10)
     return (g[j][:, i] * (1 - u) + g[j][:, i + 1] * u) * (1 - v) + (g[j + 1][:, i] * (1 - u) + g[j + 1][:, i + 1] * u) * v

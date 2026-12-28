@@ -17,7 +17,7 @@ def p_b_claquete(N=60):   # ADM bate a claquete, aponta e grita ação; atrás a
         P = andar(f, 26, .9, b=k); k.pose(f, P); x += k.passo * k.e; anda(k, f, x); k.rosto(f, "neutro", "canto"); P = parado(f, .3, b=n); n.pose(f, soma(P, antebraco_L=(-54 + 16 * sen(f / 17), 0, 10 * sen(f / 23)), cabeca=(0, 5 * sen(f / 19), 0))); n.rosto(f, pisca(f, "neutro", (15, 44)), degrau(f, [(0, "a"), (6, "e"), (12, "neutra"), (20, "a"), (25, "sorriso")])); g.pose(f, soma(parado(f, .7, -1, g), cabeca=(5 * sen(f / 18), 0, 0))); g.rosto(f, pisca(f, "neutro", (30,)), "canto"); foco(f, 3.0); camera(f, (-.15, -3.0 + f * .006, 1.55), (0, 0, 1.38), 48, 1.4, 2)
     return N
 def p_b_corre(N=54):   # corre pelo estúdio: o cachorro persegue galopando, a turma foge rindo
-    cenario("estudio", "estudio"); T = [(E("davi", giro=-90), .0, .0, "louco", "grito"), (E("luna", giro=-90), .85, .60, "susto", "a"), (E("ruan", giro=-90), 1.55, -.10, "feliz", "riso")]; c = Boneco("cachorro", "pe", (0, 0), -90, 1.15); v = .096
+    cenario("estudio", "estudio"); T = [(E("davi", giro=-90), .0, .0, "susto", "o"), (E("luna", giro=-90), .85, .60, "susto", "a"), (E("ruan", giro=-90), 1.55, -.10, "feliz", "riso")]; c = Boneco("cachorro", "pe", (0, 0), -90, 1.15); v = .096
     for f in range(1, N + 1):
         x0 = 3.0 - v * f
         for i, (b, dx, y, o, bo) in enumerate(T):   # a passada de cada um define o ciclo; a velocidade é a mesma

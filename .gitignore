@@ -1,5 +1,6 @@
 node_modules/
 out/
+/videos/
 *.mp4
 referencias/**/*.mp4
 *.mov
@@ -26,3 +27,12 @@ __pycache__/
 *.blend
 *.blend1
 
+
+# atalho (junction) para blender/biblioteca/texturas, usado por scripts antigos
+/blender/modelos/elenco_ps1/tex
+
+# foto de perfil e banner dos canais (refeitos por elenco_ps1/perfil.py)
+/perfil/
+
+# nomes de quem pediu música
+/referencias/canais/QUEM-PEDIU.md

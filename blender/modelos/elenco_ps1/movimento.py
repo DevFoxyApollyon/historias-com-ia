@@ -1,6 +1,6 @@
 # Motor de movimento do elenco PS1: pose por ângulos + alvos para mãos e pés (cinemática inversa), molas e jeito de cada um.
 # Usado por anima.py e cenarios_reels.py. Medidas dos alvos: "corpo" = metros do boneco antes da escala, frente = -Y; "mundo" = metros da cena.
-import bpy, os, math, random
+import bpy, os, math, random, biblioteca
 from elenco import NOVOS, moca, OLHOS, BOCAS
 from mathutils import Vector, Matrix, Euler
 from mathutils.bvhtree import BVHTree
@@ -46,7 +46,7 @@ MOLA = dict(cabeca=(15, .50), peito=(14, .60), quadril=(12, .7), braco=(13, .55)
 class Boneco:
     def __init__(s, quem, roupa, pos=(0, 0), giro=0, escala=1):
         cena = bpy.context.scene
-        with bpy.data.libraries.load(os.path.join(AQ, f"{quem}_{roupa}.blend")) as (de, para): para.objects = de.objects
+        with bpy.data.libraries.load(biblioteca.modelo(quem, roupa)) as (de, para): para.objects = de.objects
         for o in para.objects: cena.collection.objects.link(o)
         s.quem = quem; s.a = [o for o in para.objects if o.type == "ARMATURE"][0]; s.a.location = (*pos, 0); s.a.rotation_euler.z = math.radians(giro); s.a.scale = [escala] * 3; s.e = escala; B = s.a.data.bones; s.moca = bool(moca(quem)) and "cab_c" in B; s.qz = B["cabeca"].head_local.z * escala
         s.ordem = []

@@ -1,7 +1,7 @@
-// Monta a "página" do vídeo: out/<musica|games>/<nome>/postagem.txt com Título, Descrição e Hashtags prontos para copiar.
+// Monta a "página" do vídeo: videos/<musica|games|terror>/<nome>/postagem.txt com Título, Descrição e Hashtags prontos para copiar.
 // Lê os blocos de código do roteiro (roteiros/<tipo>/<nome>.md): "## Título", "## Descrição", "## Hashtags".
 // Sem bloco de Título, usa o título da primeira linha do roteiro (# ...).
-// Uso (em templates/): node scripts/postagem.mjs <nome>   |   sem nome: faz para todo roteiro que já tem pasta em out/musica ou out/games
+// Uso (em templates/): node scripts/postagem.mjs <nome>   |   sem nome: faz para todo roteiro que já tem pasta em videos/
 import { existsSync, readdirSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { basename, join, relative } from "node:path";
 import { pastaSaida } from "./_saida.mjs";

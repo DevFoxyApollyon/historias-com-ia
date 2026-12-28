@@ -1,7 +1,7 @@
 # Animações do elenco PS1 (24 qps). Ritmo e montagem tirados dos reels: corte a cada 1 a 2 s, busto sempre no mesmo enquadramento,
 # rosto troca de uma vez, cabeça sempre inclinada, corpo nunca parado. Cada osso segue a pose por uma mola: atrasa, passa um pouco e assenta.
 # Uso: blender -b -P anima.py -- <plano> <pasta_quadros> [passo]   planos: ver PLANOS no fim; novo_<nome> = apresentação de um personagem de elenco.py; look_<quem>_<roupa> = roupa nova do casal; b_* = bastidores; c_<cena> = cenários de cenarios_reels.py; modelo_<nome> = arquivo de trabalho do personagem em personagens/<nome>.blend. Salva animacoes/<plano>.blend
-import bpy, os, sys, math, random; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import bpy, os, sys, math, random; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import biblioteca   # onde cada .blend e textura mora
 from elenco import NOVOS, moca, OLHOS, BOCAS
 from mathutils import Vector, Matrix, Euler
 AQ = os.path.dirname(os.path.abspath(__file__)); a = sys.argv[sys.argv.index("--") + 1:]; PLANO, OUT = a[0], os.path.abspath(a[1]); PASSO = int(a[2]) if len(a) > 2 else 1
@@ -10,7 +10,7 @@ from movimento import *   # motor: poses, alvos de mão e pé, ações
 
 # ---------- cenário: calçada na beira do rio, fim de tarde ----------
 def mat(arq, rep=1, emis=0.0):
-    m = bpy.data.materials.new(arq); m.use_nodes = True; nt = m.node_tree; p = nt.nodes["Principled BSDF"]; t = nt.nodes.new("ShaderNodeTexImage"); t.image = bpy.data.images.load(os.path.join(AQ, "tex", arq + ".png")); t.interpolation = "Closest"
+    m = bpy.data.materials.new(arq); m.use_nodes = True; nt = m.node_tree; p = nt.nodes["Principled BSDF"]; t = nt.nodes.new("ShaderNodeTexImage"); t.image = bpy.data.images.load(os.path.join(biblioteca.TEXTURAS, arq + ".png")); t.interpolation = "Closest"
     nt.links.new(t.outputs[0], p.inputs["Base Color"]); p.inputs["Roughness"].default_value = 1; p.inputs["Specular IOR Level"].default_value = 0
     if emis: nt.links.new(t.outputs[0], p.inputs["Emission Color"]); p.inputs["Emission Strength"].default_value = emis; p.inputs["Base Color"].default_value = (0, 0, 0, 1); nt.links.remove(p.inputs["Base Color"].links[0])
     return m
@@ -172,7 +172,7 @@ def p_detalhe(N=26):    # close extremo nos olhos dela
     return N
 CARAS = dict(lia=(("safado", "canto"), ("dir", "torta")), nix=(("cansado", "triste"), ("nojo", "dentes")), clara=(("dir", "neutra"), ("piscadela", "presa")), yumi=(("nojo", "neutra"), ("bravo", "dentes")), leo=(("cansado", "neutra"), ("safado", "canto")), violeta=(("meio", "onda"), ("vergonha", "tremida")),
     caio=(("neutro", "neutra"), ("susto", "trapezio")), dante=(("safado", "neutra"), ("safado", "presa")), noah=(("dir", "neutra"), ("feliz", "sorriso")), ruan=(("bravo", "triste"), ("bravo", "dentes")), theo=(("neutro", "neutra"), ("vergonha", "onda")), alan=(("esq", "canto"), ("piscadela", "presa")), davi=(("cansado", "neutra"), ("louco", "osso")),
-    enzo=(("neutro", "sorriso"), ("feliz", "riso")), igor=(("cansado", "neutra"), ("nojo", "triste")), ambar=(("esq", "torta"), ("piscadela", "presa")), scarlet=(("neutro", "torta"), ("safado", "presa")), luna=(("cansado", "onda"), ("louco", "osso")), mel=(("neutro", "torta"), ("feliz", "riso")),
+    enzo=(("neutro", "sorriso"), ("feliz", "riso")), igor=(("cansado", "neutra"), ("nojo", "triste")), ambar=(("esq", "torta"), ("piscadela", "presa")), scarlet=(("neutro", "torta"), ("safado", "presa")), luna=(("cansado", "onda"), ("marejado", "osso")), mel=(("neutro", "torta"), ("feliz", "riso")),
     zoe=(("cansado", "neutra"), ("nojo", "triste")), iris=(("dir", "neutra"), ("vergonha", "onda")), morgana=(("meio", "neutra"), ("safado", "canto")), ren=(("cansado", "neutra"), ("susto", "o")), kael=(("neutro", "canto"), ("piscadela", "presa")), nero=(("nojo", "neutra"), ("bravo", "dentes")),
     agente=(("meio", "neutra"), ("bravo", "triste")), bruno=(("cansado", "neutra"), ("bravo", "dentes")), nina=(("esq", "neutra"), ("safado", "canto")), selene=(("neutro", "neutra"), ("neutro", "sorriso")), lis=(("neutro", "o"), ("neutro", "sorriso")),
     rael=(("cansado", "neutra"), ("bravo", "triste")), dario=(("esq", "neutra"), ("safado", "canto")), hiro=(("cansado", "neutra"), ("neutro", "o")), hera=(("cansado", "triste"), ("vergonha", "onda")), raven=(("bravo", "triste"), ("bravo", "dentes")), espia=(("safado", "neutra"), ("piscadela", "canto")),
@@ -297,9 +297,10 @@ for ac in bpy.data.actions:
         for k in c.keyframe_points: k.interpolation = "CONSTANT" if c.data_path in ("energy", "hide_render") or '["' in c.data_path and "pose" not in c.data_path else "LINEAR"
 cena.frame_start, cena.frame_end = 1, N; r = cena.render; r.engine = "BLENDER_EEVEE"; r.resolution_x, r.resolution_y = 540, 960; cena.view_settings.view_transform = "Standard"; cena.eevee.taa_render_samples = 16
 if not PLANO.startswith(("c_g47_", "modelo_")): aplica_visual(TEMA_[0]); aplica_efeitos(TEMA_[0])
-PASTA = os.path.join(AQ, "personagens" if MODELO else "animacoes"); os.makedirs(PASTA, exist_ok=True); os.makedirs(OUT, exist_ok=True); bpy.ops.file.pack_all(); bpy.context.preferences.filepaths.save_version = 0
+PASTA = os.path.join(AQ, "animacoes"); os.makedirs(PASTA, exist_ok=True); os.makedirs(OUT, exist_ok=True); bpy.ops.file.pack_all(); bpy.context.preferences.filepaths.save_version = 0
 if MODELO: PASSO = N; r.resolution_x, r.resolution_y = 270, 480   # só uma miniatura de conferência
+if PLANO.startswith("c_perfil_"): tamanho_perfil(r); cena.eevee.taa_render_samples = 64
 if os.environ.get("PS1_MINI"): r.resolution_x, r.resolution_y = 200, 356; cena.eevee.taa_render_samples = 1; cena.eevee.use_shadows = False; cena.eevee.use_raytracing = False; r.use_motion_blur = False; cena.compositing_node_group = None   # conferência de movimento
-if not os.environ.get("PS1_MINI"): bpy.ops.wm.save_as_mainfile(filepath=os.path.join(PASTA, (QUEM if MODELO else PLANO) + ".blend"), compress=True)
+if not os.environ.get("PS1_MINI"): bpy.ops.wm.save_as_mainfile(filepath=biblioteca.trabalho(QUEM) if MODELO else os.path.join(PASTA, PLANO + ".blend"), compress=True)
 for f in range(int(os.environ.get("PS1_DE", 1)), N + 1, PASSO): cena.frame_set(f); r.filepath = os.path.join(OUT, f"f{f:04d}.png"); bpy.ops.render.render(write_still=True)
 print("PRONTO", PLANO, N)

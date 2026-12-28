@@ -1,5 +1,8 @@
 # As 55 regras de animação do usuário
 
+> **28/12/2026:** o 2D foi abandonado; tudo é 3D PS1 no Blender. O que fala de kit, cartão 2D ou `facing` não vale mais;
+> as regras de atuação, luz, câmera, colisão e cenário continuam valendo.
+
 Parte do CLAUDE.md movida para cá em 10/12/2026 (texto igual), para o CLAUDE.md ficar curto. Ler na hora de animar; conferir cada cena contra elas antes de entregar.
 
 ## Regras de animação (lista do usuário, 05/12/2026) — 55 regras (cada linha do usuário = uma regra)

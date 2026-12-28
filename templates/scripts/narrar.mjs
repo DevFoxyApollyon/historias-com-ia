@@ -1,6 +1,6 @@
 // Gera a narração de um vídeo no ElevenLabs, sempre com a mesma voz e os mesmos ajustes do tipo (scripts/voz.json).
 // Lê o bloco "Texto da narração" do roteiro (roteiros/<tipo>/<nome>.md) e grava:
-//   ../audio/<games|musica>/<nome>/narracao.mp3 e palavras.json ([[ini, fim, "palavra"], ...], igual ao do Whisper)
+//   ../audio/<games|musica|terror>/<nome>/narracao.mp3 e palavras.json ([[ini, fim, "palavra"], ...], igual ao do Whisper)
 //   public/<nome>/narracao.mp3 (para o Remotion)
 // As chaves ficam só no .env / variáveis ELEVENLABS_API_KEY, _2, _3... (nunca no código nem no git).
 // Uso (em templates/):
@@ -49,7 +49,7 @@ if (args[0] === "--vozes") {
 }
 
 const nome = args[0];
-if (!nome) { console.error("uso: node scripts/narrar.mjs <nome> [--tipo games|musica]  |  --vozes"); process.exit(1); }
+if (!nome) { console.error("uso: node scripts/narrar.mjs <nome> [--tipo games|musica|terror]  |  --vozes"); process.exit(1); }
 const raiz = join(process.cwd(), "..");
 
 // roteiro e tipo
@@ -60,7 +60,7 @@ const rot = readdirSync(pastaRot, { withFileTypes: true }).filter((d) => d.isDir
 if (!rot) { console.error(`sem roteiro roteiros/*/${nome}.md`); process.exit(1); }
 const iTipo = args.indexOf("--tipo");
 const pastaDoRot = basename(join(rot, ".."));
-const tipo = iTipo > 0 ? args[iTipo + 1] : pastaDoRot === "musica" ? "musica" : "games";
+const tipo = iTipo > 0 ? args[iTipo + 1] : ["musica", "terror"].includes(pastaDoRot) ? pastaDoRot : "games";
 
 // bloco "Texto da narração" (primeiro bloco de código depois do cabeçalho)
 const linhas = readFileSync(rot, "utf8").split(/\r?\n/);

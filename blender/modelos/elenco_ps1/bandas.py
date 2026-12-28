@@ -7,7 +7,7 @@ if __name__ == "__main__":
     import os, math, random
     from PIL import Image, ImageDraw
     import texturas_base_ps1 as B
-    T = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tex"); R = random.Random(5); S = 4
+    import biblioteca; T = biblioteca.TEXTURAS; R = random.Random(5); S = 4
     def P(cx, cy, r, n, f=0, k=1.0): return [(cx + math.cos(f + math.tau * i / n) * r * (1 if i % 2 == 0 else k), cy + math.sin(f + math.tau * i / n) * r * (1 if i % 2 == 0 else k)) for i in range(n)]
     def arte(n, d):   # quadro de 128 x 180; peito entre y 40 e 125
         L = lambda p, c, w=2: d.line([(x * S, y * S) for x, y in p], fill=c, width=int(w * S), joint="curve"); G = lambda p, c: d.polygon([(x * S, y * S) for x, y in p], fill=c); E = lambda x, y, a, b, c: d.ellipse([(x - a) * S, (y - b) * S, (x + a) * S, (y + b) * S], fill=c)

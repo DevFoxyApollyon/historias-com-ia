@@ -1,9 +1,9 @@
 # Canais das televisões (cena tvs): recorta o elenco nos quadros já renderizados de outras cenas e guarda 8 quadros por canal.
 # Uso: python texturas_tv.py <pasta com um diretório de quadros por cena>  ->  tex/tv_<cena>.png (8 telas de 96x72 lado a lado)
-import sys, os, glob
+import sys, os, glob, biblioteca
 import numpy as np
 from PIL import Image
-P = sys.argv[1]; D = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tex"); W, H, K = 96, 72, 8
+P = sys.argv[1]; D = biblioteca.TEXTURAS; W, H, K = 96, 72, 8
 # cena: (centro x, centro y, largura do recorte, começo e fim em fração da cena)
 CANAIS = dict(b_danca=(285, 330, 330, .1, .5), b_facas=(270, 350, 430, .3, .7), b_corre=(290, 330, 470, .2, .8), b_claquete=(270, 290, 380, .3, .9), b_mascara=(290, 350, 480, .45, .95),
               c_rua=(290, 420, 330, .2, .9), c_comercial=(270, 480, 300, .1, .9), c_escola=(270, 520, 330, .1, .9), c_parquinho=(270, 430, 340, 0, 1), c_outono=(270, 470, 400, 0, 1), c_onibus=(230, 530, 300, 0, 1),

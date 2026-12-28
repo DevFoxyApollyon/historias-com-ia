@@ -30,7 +30,7 @@ def reflexo_planar(lugar):
 def ibl(tema):
     w = cena.world
     if not w or not w.use_nodes: return
-    ce = TEMAS.get(tema, (None,))[0]; n = "estudio" if not ce else (CEU.get(ce) or ce[2:])[4:]; q = os.path.join(AQ, "tex", f"ibl_{n}.hdr"); nt = w.node_tree; bg = nt.nodes["Background"]; cor = list(bg.inputs[0].default_value)
+    ce = TEMAS.get(tema, (None,))[0]; n = "estudio" if not ce else (CEU.get(ce) or ce[2:])[4:]; q = os.path.join(biblioteca.TEXTURAS, f"ibl_{n}.hdr"); nt = w.node_tree; bg = nt.nodes["Background"]; cor = list(bg.inputs[0].default_value)
     if not os.path.exists(q): return
     e = nt.nodes.new("ShaderNodeTexEnvironment"); e.image = bpy.data.images.load(q, check_existing=True); mx = nt.nodes.new("ShaderNodeMix"); mx.data_type = "RGBA"; mx.blend_type = "MULTIPLY"; mx.clamp_result = False; mx.inputs[0].default_value = 1; mx.inputs[7].default_value = cor
     lp = nt.nodes.new("ShaderNodeLightPath"); f = nt.nodes.new("ShaderNodeMix"); f.data_type = "RGBA"; f.inputs[7].default_value = cor; L = nt.links; L.new(e.outputs[0], mx.inputs[6]); L.new(lp.outputs["Is Camera Ray"], f.inputs[0]); L.new(mx.outputs[2], f.inputs[6]); L.new(f.outputs[2], bg.inputs[0]); w.sun_threshold = 0   # a câmera continua vendo a cor lisa
@@ -64,11 +64,13 @@ def sem_cintilar():
 def aplica_efeitos(tema):
     lugar = CENAS[QUEM_C][0] if PLANO.startswith("c_") else ""; ce = TEMAS.get(tema, (None,))[0]; ibl(tema); e = cena.eevee; r = cena.render
     if lugar and lugar not in SEM_PART: particulas("fogo" if lugar == "fogo" else "agua" if tema in ("agua", "fundo") else "poente" if tema in POENTE else "noite" if tema == "noite" else "dia" if ce else "breu" if tema in DENTRO_ESC else "dentro")
-    if lugar and lugar not in ("espelho", "piscina", "mar"): nevoa(.0035 if ce else .010, (.92, .95, 1) if ce else (1, .95, .88))   # só entra onde ainda não havia bruma
+    if lugar: nevoa(.0035 if ce else .010, (.92, .95, 1) if ce else (1, .95, .88))   # só entra onde ainda não havia bruma
     for l in bpy.data.lights:   # mapa de sombra na resolução máxima; lâmpada desenha halo na bruma
         l.shadow_maximum_resolution = .001 if l.type == "SUN" else .002; l.use_shadow_jitter = l.type != "SUN"
         if l.type == "SUN": l.specular_factor = min(l.specular_factor, .10 if lugar == "cobertura" else .3); l.volume_factor = .3 if lugar == "cobertura" else l.volume_factor   # sol de frente: a névoa não pode virar branco puro
         else: l.volume_factor = 1.8
+    for o in cena.collection.objects:   # luz de preenchimento: ilumina o personagem sem virar bola de luz na névoa
+        if o.name.startswith("SemHalo"): o.data.volume_factor = o.data.specular_factor = 0
     e.shadow_ray_count = 3; e.shadow_step_count = 8; e.shadow_resolution_scale = 1.0; e.shadow_pool_size = "1024"
     sem_cintilar()
     r.use_motion_blur = True; r.motion_blur_shutter = .42; r.motion_blur_position = "CENTER"; e.motion_blur_steps = 1; e.motion_blur_max = 24   # meio obturador de cinema: borra o gesto, não o rosto parado

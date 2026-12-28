@@ -2,7 +2,7 @@
 # Uso: blender -b -P monstro.py -- <pasta_quadros> [frente|lado|cabeca ...]
 import bpy, os, sys, math, random
 from mathutils import Vector, Matrix
-AQ = os.path.dirname(os.path.abspath(__file__)); T = os.path.join(AQ, "tex"); a = sys.argv[sys.argv.index("--") + 1:]; OUT, VISTAS = os.path.abspath(a[0]), a[1:]
+AQ = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, AQ); import biblioteca; T = biblioteca.TEXTURAS; a = sys.argv[sys.argv.index("--") + 1:]; OUT, VISTAS = os.path.abspath(a[0]), a[1:]
 random.seed(9); bpy.ops.wm.read_factory_settings(use_empty=True); cena = bpy.context.scene; MATS = {}
 J = dict(quadril=((0, .28, 1.12), (0, .10, 1.36), None), lombo=((0, .10, 1.36), (0, -.12, 1.58), "quadril"), peito=((0, -.12, 1.58), (0, -.42, 1.66), "lombo"), pescoco=((0, -.42, 1.66), (0, -.66, 1.52), "peito"), cabeca=((0, -.66, 1.52), (0, -.90, 1.22), "pescoco"), queixo=((0, -.70, 1.40), (0, -.86, 1.18), "cabeca"))
 for s, L in ((1, ".L"), (-1, ".R")):
@@ -107,7 +107,7 @@ for i in range(3):
     for j in range(n): F.append((i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j))
 obj("Pano", V, F, "pano", ["quadril", "coxa.L", "coxa.R"])
 cano([(.186 + .030 * math.sin(k / 8 * math.pi), .10 + .24 * k / 8, 1.16 - .15 * math.sin(k / 8 * math.pi), .010 + .004 * (k % 2), .010 + .004 * (k % 2)) for k in range(9)], "metal", "quadril", 4, "Corrente")
-bpy.ops.file.pack_all(); bpy.ops.wm.save_as_mainfile(filepath=os.path.join(AQ, "criatura_base.blend")); print("FACES criatura", sum(len(o.data.polygons) for o in bpy.data.objects if o.type == "MESH"))
+bpy.ops.file.pack_all(); bpy.ops.wm.save_as_mainfile(filepath=biblioteca.modelo("criatura")); print("FACES criatura", sum(len(o.data.polygons) for o in bpy.data.objects if o.type == "MESH"))
 def sol(e, cor, rot): l = bpy.data.lights.new("s", "SUN"); l.energy = e; l.color = cor; o = bpy.data.objects.new("s", l); o.rotation_euler = [math.radians(g) for g in rot]; cena.collection.objects.link(o)
 if VISTAS:
     sol(1.5, (.80, .88, 1), (62, 0, -52)); sol(4.2, (.80, .22, .20), (-62, 0, 34)); w = bpy.data.worlds.new("w"); cena.world = w; w.use_nodes = True; w.node_tree.nodes["Background"].inputs[0].default_value = (.16, .16, .22, 1)

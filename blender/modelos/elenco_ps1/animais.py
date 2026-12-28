@@ -1,7 +1,7 @@
 # Gato e cachorro filhotes em estilo PS1: textura, malha e esqueleto. Gera gato_sentado, gato_pe, cachorro_sentado e cachorro_pe (.blend)
 # Uso: python animais.py (texturas), depois blender -b -P animais.py -- <gato|cachorro> <sentado|pe> <pasta_quadros> [frente|lado|cabeca ...]
 # Rosto: propriedades "olhos" e "boca" do esqueleto, mesma ordem de OLHOS e BOCAS do elenco
-import os, sys, math; AQ = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, AQ); T = os.path.join(AQ, "tex")
+import os, sys, math; AQ = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, AQ); import biblioteca; T = biblioteca.TEXTURAS
 from elenco import OLHOS, BOCAS, NF
 try: import bpy
 except ImportError: bpy = None
@@ -142,7 +142,7 @@ for s, L in ((1, ".L"), (-1, ".R")):   # orelhas em pé, com o lado de dentro ro
 if G:   # bigodes
     for s in (1, -1):
         for k in range(3): a = CB + Vector((s * .034, -.112, -.040 - k * .008)); b = CB + Vector((s * .150, -.110, -.022 - k * .026)); obj("Bigode", [tuple(a + Vector((0, 0, .0014))), tuple(a - Vector((0, 0, .0014))), tuple(b)], [(0, 1, 2)], [(.5, .5)] * 3, "branco", "cabeca")
-bpy.ops.file.pack_all(); bpy.ops.wm.save_as_mainfile(filepath=os.path.join(AQ, f"{QUEM}_{POSE}.blend")); print("FACES", QUEM, POSE, sum(len(o.data.polygons) for o in bpy.data.objects if o.type == "MESH"))
+bpy.ops.file.pack_all(); bpy.ops.wm.save_as_mainfile(filepath=biblioteca.modelo(QUEM, POSE)); print("FACES", QUEM, POSE, sum(len(o.data.polygons) for o in bpy.data.objects if o.type == "MESH"))
 if VISTAS:
     def sol(e, cor, rot): l = bpy.data.lights.new("s", "SUN"); l.energy = e; l.color = cor; o = bpy.data.objects.new("s", l); o.rotation_euler = [math.radians(a) for a in rot]; cena.collection.objects.link(o)
     sol(2.3, (1, .90, .78), (52, 0, -38)); sol(2.2, (1, .72, .52), (-62, 0, 28)); w = bpy.data.worlds.new("w"); cena.world = w; w.use_nodes = True; w.node_tree.nodes["Background"].inputs[0].default_value = (.60, .56, .66, 1); w.node_tree.nodes["Background"].inputs[1].default_value = .85

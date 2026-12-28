@@ -1,6 +1,7 @@
 # <Título>
 
-- **Tipo:** musica | curiosidade | original
+- **Tipo:** musica | games | curiosidade | terror | original
+- **Animação:** higgsfield | remotion  (higgsfield = clipes gerados pelo usuário com os prompts abaixo)
 - **Duração alvo:** 30-60 s (com música mixada: abaixo de 60 s)
 - **Crédito no canto (só música):** ARTISTA / MÚSICA
 - **Fontes (curiosidade):** links + data/numero conferidos
@@ -19,6 +20,16 @@
 | # | tempo (s) | etiqueta amarela | legenda (frase curta, nossas palavras) | o que os bonecos fazem (expressão) | cenário/paleta | plano | transição p/ próxima |
 |---|-----------|------------------|-----------------------------------------|------------------------------------|----------------|-------|----------------------|
 | 1 | 0.0-3.0 | | | | | | |
+
+## Prompts Higgsfield (um por plano, prontos para copiar)
+<!-- Só quando Animação = higgsfield. Cada prompt = [ESTILO] + [PROMPT BASE do personagem] de personagens/ELENCO.md, sem
+mudar uma palavra, + ação + câmera + luz/cenário + duração (5 ou 10 s), 9:16. Em inglês. Use a ref.png do personagem
+como imagem de referência. Um bloco de código por cena, com o número da cena. -->
+
+**Cena 1 (0.0-5.0 s, 5 s)**
+```
+<estilo> <prompt base> <ação>. Camera: <plano e movimento>. Lighting: <luz>. Setting: <cenário>. 5 seconds, vertical 9:16.
+```
 
 ## Texto da narração (pronto para copiar)
 <!-- bloco de código: só o texto corrido, uma frase por linha, sem etiquetas nem marcações -->

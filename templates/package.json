@@ -3,8 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "estudio": "npx remotion studio src/index.ts",
-    "fotos": "node scripts/bridge-stills.mjs"
+    "estudio": "npx remotion studio src/index.ts"
   },
   "dependencies": {
     "@react-three/fiber": "9.8.2",

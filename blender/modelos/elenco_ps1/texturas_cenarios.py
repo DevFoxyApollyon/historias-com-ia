@@ -1,7 +1,7 @@
 # Texturas pixeladas dos cenários (cenarios_reels.py). Uso: python texturas_cenarios.py
-import os, numpy as np
+import os, biblioteca, numpy as np
 from PIL import Image, ImageDraw
-D = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tex"); rng = np.random.default_rng(11)
+D = biblioteca.TEXTURAS; rng = np.random.default_rng(11)
 def base(w, h, cor, var=5, p=4):
     a = np.ones((h, w, 3), np.float32) * np.array(cor, np.float32) + rng.normal(0, var, (h // p + 1, w // p + 1)).repeat(p, 0).repeat(p, 1)[:h, :w, None] + rng.normal(0, var * .5, (h, w, 1)); im = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)); return im, ImageDraw.Draw(im)
 def sv(im, n): im.save(os.path.join(D, "c_" + n + ".png"))

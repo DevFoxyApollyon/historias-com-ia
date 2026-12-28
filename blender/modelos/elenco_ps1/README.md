@@ -6,8 +6,8 @@ Os `.blend`, os quadros e os vídeos ficam só no PC (fora do git): saem de novo
 ## Ordem de uso
 Rodar dentro desta pasta. `blender` = executável do Blender 5.3.
 
-1. `python texturas.py`, `python texturas_monstro.py`, `python texturas_cenarios.py`: texturas em `tex/`. Só os céus: `python ceus.py [nome ...]`. Luzes: `python texturas_luz.py`.
-2. `blender -b -P personagem.py -- <quem> <roupa> <pasta> [vistas]`: cria `<quem>_<roupa>.blend`. Roupa `base` ou uma das blusas de `guarda_roupa.py`.
+1. `python texturas.py`, `python texturas_monstro.py`, `python texturas_cenarios.py`: texturas em `blender/biblioteca/texturas/`. Só os céus: `python ceus.py [nome ...]`. Luzes: `python texturas_luz.py`.
+2. `blender -b -P personagem.py -- <quem> <roupa> <pasta> [vistas]`: cria o arquivo em `biblioteca/personagens/<quem>/` (roupa `base`) ou `biblioteca/roupas/`. Roupa `base` ou uma das blusas de `guarda_roupa.py`.
 3. `blender -b -P monstro.py -- ...` e `monstro2/4/5.py`: monstros.
 4. `blender -b -P animais.py -- ...`: gato e cachorro.
 5. `blender -b -P anima.py -- <plano> <pasta_quadros> [passo]`: anima e renderiza. O passo 100 dá uma prévia de 1 quadro.
@@ -16,8 +16,8 @@ Rodar dentro desta pasta. `blender` = executável do Blender 5.3.
 
 ## Planos
 - `b_*`: bastidores. `c_*`: uma cena por cenário. `novo_<quem>`: apresentação. `look_<quem>_<roupa>`: roupa.
-- `modelo_<quem>`: arquivo de trabalho em `personagens/<quem>.blend`, com as ações prontas no Action Editor.
-- Cada `c_*` salva o cenário vazio em `cenarios/<cena>.blend` e a cena animada em `animacoes/`.
+- `modelo_<quem>`: arquivo de trabalho em `biblioteca/personagens/<quem>/<quem>.blend`, com as ações prontas no Action Editor.
+- Cada `c_*` salva o cenário vazio em `biblioteca/cenarios/<cena>.blend` e a cena animada em `animacoes/`.
 
 ## Arquivos
 | Arquivo | O que faz |
@@ -37,13 +37,23 @@ Rodar dentro desta pasta. `blender` = executável do Blender 5.3.
 | `bandas.py` | 12 camisetas de música com arte própria (roupa `banda_<nome>`), sem logotipo de artista |
 | `ceus.py` | céus com nuvem iluminada |
 | `contato.py` | sombra embaixo dos pés, ondas e rastro na água acompanhando cada passo, pingos do sapato, refletores do estúdio, luminárias |
-| `vida.py` | mãos do cenário articuladas, televisões com o elenco, nado, criança cega andando com a bengala, passos na água |
-| `texturas_tv.py` | recorta quadros das cenas prontas e monta os canais das televisões (`tex/tv_*.png`) |
+| `vida.py` | mãos do cenário articuladas, televisões com o elenco, criança cega andando com a bengala, passos na água |
+| `mergulho.py` | piscina com água, luz ondulando e cabelo aberto; afogamento e resgate; porão com portas |
+| `acabamento.py` | por cima do filtro: riscos desenhados à mão, preto e branco, visor de câmera noturna |
+| `texturas_tv.py` | recorta quadros das cenas prontas e monta os canais das televisões (`tv_*.png`) |
 | `confere_colisao.py` | confere se o fone entra no cabelo ou na cabeça e se o crânio aparece: `blender -b <arquivo>.blend -P confere_colisao.py` |
 | `texturas_natureza.py`, `texturas_ibl.py` | folhas, pétalas, rocha e mapas de normais; mapas de luz HDR feitos dos nossos céus (rodar depois de `ceus.py`) |
 | `texturas_luz.py` | texturas das luzes e dos objetos da sala, do trigal e da margem |
 
+## Biblioteca
+- `biblioteca.py` sabe o lugar de cada coisa em `blender/biblioteca/`. Todo script pega os caminhos dele.
+- `objetos.py` faz um `.blend` e uma foto por objeto, carro e moto: `blender -b -P objetos.py -- <nome>`; `python objetos.py` lista os nomes.
+- Peça pronta numa cena: `biblioteca.traz("bicicleta", x, y, giro)`; carro: `biblioteca.traz("van", x, y, giro, de="carros")`.
+- `python biblioteca.py` refaz a lista em `blender/biblioteca/LEIA-ME.md`. Rodar depois de criar algo.
+
 ## Regras do estilo
+- Volume de iluminação em toda cena: névoa, feixe de luz e sombra. `aplica_efeitos` já faz nas `c_*`.
+- Quem entra ou sai passa por uma porta; quem boia fica com o rosto para fora da água.
 - Monstro quase nunca aparece inteiro: silhueta, fundo escuro, névoa ou relance.
 - Lugares sombrios. Sem marcas nem logos; os textos das placas são inventados.
 - Os mapas de detalhe são CC0 (Poly Haven), ver `../../cenarios/texturas/LICENCA.md`.

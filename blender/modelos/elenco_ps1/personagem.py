@@ -4,10 +4,10 @@
 #   personagens novos: nomes em elenco.py, roupa sempre "base" (ex. lia base)
 #   vistas: rosto, meio, corpo, costas, perfil, ou "olhos/boca" (ex. susto/dentes)
 # Rosto no .blend: propriedades "olhos" e "boca" do esqueleto (0 a 11), na ordem de OLHOS e BOCAS; dá para animar com keyframe constante.
-import bpy, os, sys, math, random; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import bpy, os, sys, math, random; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import biblioteca
 from elenco import NOVOS, moca, OLHOS, BOCAS, NF, MAIS_CASAL, ROSTOS
 from mathutils import Vector, Matrix
-AQ = os.path.dirname(os.path.abspath(__file__)); T = os.path.join(AQ, "tex")
+AQ = os.path.dirname(os.path.abspath(__file__)); T = biblioteca.TEXTURAS
 args = sys.argv[sys.argv.index("--") + 1:]; QUEM, ROUPA = args[0], args[1]; MOCA = bool(moca(QUEM)); FICHA = NOVOS.get(QUEM); MAIS = FICHA["mais"] if FICHA else MAIS_CASAL.get((QUEM, args[1]), ()); OUT = os.path.abspath(args[2]); VISTAS = args[3:]
 random.seed(4); bpy.ops.wm.read_factory_settings(use_empty=True); cena = bpy.context.scene
 QX = 1.385 if MOCA else 1.398; ZC = QX + .185   # queixo e centro da cabeça (antes de alongar as pernas)
@@ -660,7 +660,7 @@ if QUEM == "garoto":   # fone azul do garoto em todas as roupas; a haste passa a
 if BL: PC_ = open(os.path.join(AQ, "pecas.py"), encoding="utf-8").read(); exec(PC_[:PC_.index("\nif ")])   # casca() e anelado() antes das blusas
 if BL: exec(compile(open(os.path.join(AQ, "blusas.py"), encoding="utf-8").read(), "blusas.py", "exec"))   # 16 blusas e a jaqueta da vesper
 exec(compile(open(os.path.join(AQ, "pecas.py"), encoding="utf-8").read(), "pecas.py", "exec"))   # cavaleiro, jaqueta curta e farda
-if "PS1_CABELO" not in os.environ and "PS1_SO_VER" not in os.environ: bpy.ops.file.pack_all(); bpy.ops.wm.save_as_mainfile(filepath=os.path.join(AQ, f"{QUEM}_{ROUPA}.blend"))
+if "PS1_CABELO" not in os.environ and "PS1_SO_VER" not in os.environ: bpy.ops.file.pack_all(); bpy.ops.wm.save_as_mainfile(filepath=biblioteca.modelo(QUEM, ROUPA))
 print("FACES", QUEM, ROUPA, sum(len(o.data.polygons) for o in bpy.data.objects if o.type == "MESH"))
 
 # ---------- fichas (só imagem) ----------

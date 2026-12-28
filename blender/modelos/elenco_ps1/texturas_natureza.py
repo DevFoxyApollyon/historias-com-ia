@@ -1,8 +1,8 @@
 # Texturas de natureza.py: folhas e pétalas (v_*), cascas, rocha, musgo, laje e os mapas de normais (n_*). Uso: python texturas_natureza.py
-import os, glob
+import os, glob, biblioteca
 import numpy as np
 from PIL import Image
-AQ = os.path.dirname(os.path.abspath(__file__)); T = os.path.join(AQ, "tex"); DET = os.path.join(AQ, "..", "..", "cenarios", "texturas", "ps1"); r = np.random.default_rng(31)
+AQ = os.path.dirname(os.path.abspath(__file__)); T = biblioteca.TEXTURAS; DET = os.path.join(AQ, "..", "..", "cenarios", "texturas", "ps1"); r = np.random.default_rng(31)
 def grava(n, a): Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)).save(os.path.join(T, n + ".png"))
 def mancha(w, h, c, v=.06, b=2): g = np.kron(r.normal(0, v, (h // b, w // b, 1)), np.ones((b, b, 1))); return np.array(c, float)[None, None] / 255 * (1 + g) + r.normal(0, v * .25, (h, w, 1))
 for n, c in dict(sakura=(246, 178, 200), sakura2=(252, 220, 230), bordo=(196, 52, 34), bordo2=(226, 104, 42), ipe=(248, 200, 40), ipe2=(255, 226, 104), jacaranda=(142, 104, 204), jacaranda2=(178, 146, 226), ginkgo=(232, 190, 60), ginkgo2=(206, 196, 84), betula=(148, 176, 78), betula2=(188, 194, 92), salgueiro=(126, 160, 74), salgueiro2=(158, 184, 92), carvalho=(66, 104, 48), carvalho2=(96, 136, 60), samambaia=(74, 128, 58),

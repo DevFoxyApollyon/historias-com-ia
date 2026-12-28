@@ -8,6 +8,7 @@
 - **Pedidos de música (usuário, 26/12/2026):** todo pedido de música nos comentários do Instagram vai para
   `referencias/canais/PEDIDOS.md`, e o **topo da fila é sempre o próximo vídeo de música**. Atualizar a fila (como fazer
   está no arquivo) antes de escolher a próxima música e depois de cada vídeo postado; música feita vai para "Atendidos".
+  **Quem pediu é sempre marcado no primeiro comentário do post** (usuário, 28/12/2026); os nomes ficam em `referencias/canais/QUEM-PEDIU.md` (só no PC).
 
 - Postar sempre no melhor horário: música no Instagram ("História de música: postar no Instagram"), games no YouTube
   ("História de games: postar no YouTube").
@@ -41,81 +42,84 @@
   (`templates/src/videos/texto.ts`). Nunca escrever o texto da narração dentro do código.
 
 ## Entrega: uma versão só (usuário, 05/12/2026)
-- **História de música:** só `out/musica/<nome>/<nome>_com_musica.mp4` (narração + música por baixo, ~-16 dB sob a voz, sobe no
+- **História de música:** só `videos/musica/<nome>/<nome>_com_musica.mp4` (narração + música por baixo, ~-16 dB sob a voz, sobe no
   final). Não fazer mais a versão sem música.
-- **Games:** só `out/games/<nome>/<nome>_sem_musica.mp4` (só a narração; nada de música por baixo).
+- **Games:** só `videos/games/<nome>/<nome>_sem_musica.mp4` (só a narração; nada de música por baixo).
 - Como: renderize o vídeo mudo uma vez, renderize o áudio (composição `<Nome>Audio` com `musica: true` na música, `false` nos games,
-  `--codec aac`) e junte com o ffmpeg do Remotion: `-map 0:v:0 -map 1:a:0 -c copy`. Exemplo completo: `videos/lovely3d/`.
+  `--codec aac`) e junte com o ffmpeg do Remotion: `-map 0:v:0 -map 1:a:0 -c copy`. O `entregar.mjs` faz tudo isso.
 - Os áudios vão em `templates/public/<nome>/` (fora do git) para o Remotion ler.
-- **Página do vídeo:** `out/<tipo>/<nome>/postagem.txt` (tipo = `musica` ou `games`) com Título, Descrição e Hashtags do roteiro, prontos para colar.
-  Gere com `node scripts/postagem.mjs <nome>` (em `templates/`; sem nome = todos os vídeos de `out/musica` e `out/games`).
+- **Página do vídeo:** `videos/<tipo>/<nome>/postagem.txt` (tipo = `musica`, `games` ou `terror`) com Título, Descrição e Hashtags do roteiro, prontos para colar.
+  Gere com `node scripts/postagem.mjs <nome>` (em `templates/`; sem nome = todos os vídeos de `videos/`).
 - **Tudo num comando:** `node scripts/entregar.mjs <Nome> <pasta>` (em `templates/`) faz os renders, a junção e a postagem.
 - **Render na GPU (11/12/2026):** `entregar.mjs`, `folha.mjs` e `templates/remotion.config.js` usam `gl: "angle"` (RX 580):
   ~6x mais rápido que o software, imagem igual. Nunca `--gl=vulkan` (escurece e faz faixas no céu). Antes do render
   inteiro, `--ate=10` (prévia de 10 s) para pegar erro cedo. Não ler o log do render: só a última linha.
   `node scripts/medir-render.mjs <Nome> <pasta>` compara os modos se trocar de máquina ou de placa.
-- **Pastas de `out/` (fora do git, só no PC):** `out/musica/<nome>/`, `out/games/<nome>/` (games e curiosidade) e
-  `out/cenarios/` (testes e folhas de cenário). O tipo sai da pasta do roteiro (`templates/scripts/_saida.mjs`).
+- **Pasta `out/` (fora do git, só no PC):** prévias, quadros, testes e folhas de cenário (`out/cenarios/`). O tipo sai da pasta do roteiro (`templates/scripts/_saida.mjs`).
+- **Pasta `videos/` (usuário, 28/12/2026; fora do git, só no PC):** `videos/games/`, `videos/musica/` e `videos/terror/`, na raiz e
+  fora de `out/`, com uma pasta por vídeo (mp4, `capa.png`, `postagem.txt`). O primeiro é `videos/games/resident-evil-0/`
+  (versão 3D PS1); na música, `videos/musica/aiaia/`. **`out/` vai ser descontinuada (usuário, 28/12/2026):** todo vídeo
+  aprovado vai para `videos/<tipo>/<nome>/`. Os scripts de
+  `templates/scripts/` já gravam em `videos/`; só a prévia (`--ate`) sai em `out/`. Os vídeos antigos ficam em `out/<tipo>/<nome>/` (usuário, 28/12/2026).
 
-## Estilo de animação (padrão)
-- **Bonecos 2D chapados num mundo 3D** (three.js + Remotion), personalizados para cada história: cenário, luz, câmera e bonecos próprios.
-- Partir de `templates/src/videos/pisa/` (2D em 3D) e copiar para `templates/src/videos/<nome>/`. Guia do estilo: `referencias/estudo-estilo/STYLE_BIBLE.md`.
-- O 2D puro em SVG (`videos/lovely/`) fica só como versão rápida, se o usuário pedir.
+## Animação pelo Higgsfield (usuário, 26/12/2026)
+- Os clipes podem ser feitos pelo usuário no **Higgsfield** (gerador de vídeo por IA), em plano com **uso comercial**.
+  Não há acesso ao Higgsfield daqui: Claude escreve o roteiro e os prompts, o usuário gera e devolve os clipes.
+- Personagens e prompt base de cada um: `personagens/ELENCO.md` (fichas e imagens de referência em `personagens/<nome>/`).
+  Todo prompt de plano começa com o bloco de estilo e o prompt base do personagem, copiados sem mudar (consistência).
+- O roteiro ganha a coluna **prompt Higgsfield** (`roteiros/MODELO.md`): um prompt por plano, em inglês, com ação,
+  câmera, luz, duração (5 ou 10 s) e proporção 9:16. Mostrar no chat o roteiro e os prompts prontos para copiar.
+- Clipes recebidos vão para `templates/public/<nome>/clipes/` (fora do git); a montagem (legenda, banner, capa, áudio)
+  continua no Remotion. Posts seguem com `isAiGenerated: true`.
 
-### Estilo próprio (personagens "fofo" redondos) — padrão (confirmado de novo em 04/12/2026)
-O usuário testou o corpo anime natural e o estilo HQ e achou "bugado"/diferente das referências: o padrão é o redondo.
-- Cabeça grande, tronco curto e largo, perna curta: `build: "chibi"` (automático com `fofo: true`); olhos ovais,
-  bochecha rosada, cabelo em tufos com franja, textura de lápis leve, `Acabamento` por cima do 3D.
-- Os testes natural/HQ foram apagados a pedido do usuário: não criar nem mostrar de novo.
-- **Sem sentar** em nenhum estilo (o usuário pediu para tirar): em pé ou andando; banco/cadeira = em pé na frente.
-- Fundos **pintados**: céu de pincelada (`ceuTex`), copas de folhas em cartões cruzados (`arvore`), chão com risquinhos e
-  folhas (`chaoTex`), partículas `folhas`/`vagalumes`. Luz quente de contra-luz sempre que der.
-- Roupa sempre com detalhe: costura/punho/barra canelada, gola, estampa simples (`onda`, `estrela`, `listras`, `coracao`;
-  nunca logo), tênis com sola e faixa, calça `jeans`/`barra`, cachecol `xadrez` no frio.
-
-### Kit e regras de animação: ler só na hora de animar
-- Kit completo (itens 1-38: expressões, planos, paletas, cenários, transições, fone, choro, estilo nandupal, ferramentas
-  de IA): `docs/kit.md`. As 55 regras do usuário: `docs/regras-55.md`. Lista completa (520): `regras-animacao.md`, só as
-  categorias da cena (andar 06-07, pulo 08, luta 09, rosto 10, roupa 11, cenário 12/28, câmera 13, 2D no 3D 14, fala 19,
-  luz 20, atuação 25, vilão 32; conferência 29).
-- **Colisão do fone e da cabeça (usuário, 27/12/2026), em todo vídeo e estilo:** o fone nunca entra no cabelo, no queixo, no
+## Estilo de animação: só 3D PS1 em Blender (usuário, 28/12/2026)
+O estilo 2D (bonecos chapados no Remotion) foi abandonado e apagado a pedido do usuário. Todo vídeo novo é 3D low-poly
+estilo PS1, feito no Blender; o Remotion só monta legenda, banner, capa e som.
+- Código dos personagens, cenários e ações: `blender/modelos/elenco_ps1/` (ver o `README.md` de lá). Filtro PS1: `blender/cenarios/pos.py`.
+- **Biblioteca (usuário, 28/12/2026): tudo é reutilizável e tem lugar fixo** em `blender/biblioteca/` (`LEIA-ME.md` tem a lista):
+  `personagens/`, `monstros/`, `animais/`, `roupas/`, `cenarios/`, `objetos/`, `carros/`, `motos/`, `texturas/`.
+  Antes de criar, procurar lá e reusar. O que for novo (personagem, roupa, cenário, objeto, carro, moto, textura) é salvo na
+  aba certa, com foto, no mesmo dia.
+- **Todo ator e todo objeto criado fica guardado no Blender (usuário, 28/12/2026):** personagem, monstro, bicho, roupa, arma,
+  móvel, árvore, carro, moto e cenário têm cada um o seu `.blend` na biblioteca, mesmo feito para uma cena só. Vídeo não está
+  entregue enquanto faltar guardar algo dele. Objeto: função + linha em `elenco_ps1/objetos.py` e `blender -b -P objetos.py -- <nome>`;
+  ator: `personagem.py`/`monstro*.py`/`animais.py` + `foto.py`; cenário: salvo sozinho ao renderizar a cena. No fim, `python biblioteca.py`. Os caminhos saem de `elenco_ps1/biblioteca.py`; nunca escrever caminho de textura à mão.
+- **Volume de iluminação sempre (usuário, 28/12/2026), em toda cena de todo vídeo 3D:** névoa de volume, luz que desenha feixe
+  (sol, lâmpada, janela, lanterna ou raio na água) e sombra visível. No elenco, `aplica_efeitos` já põe em toda cena `c_*`;
+  cena montada de outro jeito chama `nevoa(...)` e `feixe(...)`. Luz que só clareia o personagem se chama `SemHalo...`.
+- **Rosto:** reação que se entende na hora (medo, susto, choro, riso). Não usar olho `louco` nem `espiral` com boca de
+  dentes no elenco. Rosto facetado, um pouco quadrado; sorriso torto não.
+- **Água:** quem boia fica com o rosto e o peito para fora, corpo solto e torto (nada de T), cabelo aberto em mechas largas,
+  luz ondulando no fundo. Embaixo d'água as cabeças nunca se encostam e a mão segura no pulso.
+- **Ninguém atravessa parede:** quem entra ou sai passa por um vão de porta que aparece na cena.
+- **Monstros:** grotescos, quase nunca de frente nem perto. Poses variadas, nada duro, nada flutuando, nada piscando.
+- **Riscos preto e branco = perder a sanidade (usuário, 28/12/2026):** começam poucos, na borda, e vão fechando em volta do
+  rosto: rostos com dentes, olhos que abrem no escuro, mãos compridas vindo da borda, frases repetidas, veias, rabisco girando
+  e o fundo entortando (`acabamento.py`). Tudo nasce traço a traço, bem detalhado; o rosto fica livre. Nunca só linhas soltas.
+- Regras do usuário e lista de animação: `docs/regras-55.md` e `regras-animacao.md` (só as categorias da cena).
+- **Colisão do fone e da cabeça (usuário, 27/12/2026), em todo vídeo:** o fone nunca entra no cabelo, no queixo, no
   capuz nem na gola, e o crânio nunca aparece por cima ou pela franja do cabelo. Vale parado, virando o rosto, olhando para
   baixo e de ponta-cabeça. Fone no pescoço fica folgado, abaixo do queixo e por fora da gola; fone na orelha passa por cima
-  do cabelo. Bonecos PS1: rodar `blender -b <cena>.blend -P blender/modelos/elenco_ps1/confere_colisao.py` antes do render;
+  do cabelo. Rodar `blender -b <cena>.blend -P blender/modelos/elenco_ps1/confere_colisao.py` antes do render;
   se imprimir `COLISAO` ou `CRANIO`, corrigir. Bicho e pessoa sempre apoiados: patas e pés encostam no chão, galho ou banco.
-- **Nunca esquecer (bugs que já aconteceram):** sem sentar; sem `maos: "cruzados"`; sem mascote/pet; nunca atravessar
-  objeto nem outro boneco (31, 34); close com a cabeça inteira, câmera a ≥ 1,3 m do adulto e ≥ 2,5 m da criança (33);
-  `reach` com ≥ 0,8 m entre os dois (35); de costas só indo embora com a câmera recuando (32); nunca corte seco entre
-  cenários (9, 25); fone no pescoço passa atrás da nuca e, ouvindo música, vai na orelha (15b); choro de anime em 3
-  tempos, nunca a lágrima-palito; estilo nandupal: segura e estala, 2+ impactos, 1 fundo de emoção, 3 closes (37);
-  nada de gerador de vídeo por IA nem licença não comercial (38).
 
-### Fluxo rápido (usuário, 10/12/2026: gastar menos e entregar mais rápido, mesma qualidade)
-Tudo em `templates/`. Nomes do kit (expressões, mãos, campos, funções): `docs/api.md`. Cenários com lugares e câmeras:
-`docs/cenarios.md`. Abrir o código do kit só se o catálogo não responder (`node scripts/catalogo.mjs` regenera os dois).
-1. `node scripts/novo-video.mjs <pasta> <Nome>` cria `src/videos/<nome>/<Nome>.tsx` no molde `comum/Historia.tsx` e
-   registra no Root. Com o roteiro pronto, as cenas já saem da tabela "## Cenas" (cenário, etiqueta, quem, expressões e
-   mãos entre crases, plano, transição, banner, refrão), com os tempos casados na narração real. Ajustar o rascunho
-   (dados, não TSX novo); close desenhado (foto, celular, poça) entra no `por_cima` da cena.
-2. `node scripts/texto.mjs <Nome>` gera `public/<pasta>/texto.json` (legendas do Texto da narração no tempo das palavras,
-   etiquetas das cenas). Não montar legenda à mão nem abrir o `palavras.json`.
-3. `node scripts/conferir.mjs <Nome>` antes de qualquer imagem: colisão, distância da câmera, fora do quadro, troca de
-   cenário sem transição, expressão parada por 3 legendas, poses de mão, impactos/fundos/closes, banner e cartões.
-4. `node scripts/folha.mjs <Nome> <t1> <t2> ...` junta os quadros numa imagem só (`out/_folhas/<Nome>.png`, escala 0,2):
-   abrir só a folha. Close em HD: `--rosto` (recorte da parte de cima do quadro) em vez do quadro inteiro.
-5. `node scripts/entregar.mjs <Nome> <pasta>` em segundo plano: vídeo mudo + áudio + junção + `postagem.txt`.
-Vídeos antigos (sem molde) seguem como estão.
+### Fluxo rápido
+1. Roteiro aprovado e áudios prontos. 2. Um quadro de cada cena no Blender, visto já com o filtro. 3. Prévia pequena do
+   movimento (`PS1_MINI=1`). 4. Render final, no máximo 2 cenas ao mesmo tempo (GPU RX 580). 5. Em `templates/`:
+   `node scripts/texto.mjs <pasta>` (legendas no tempo das palavras), `node scripts/folha.mjs <Nome> <t1> <t2> ...` (confere
+   numa folha só) e `node scripts/entregar.mjs <Nome> <pasta>` (vídeo, som, junção e `postagem.txt`).
+   Montagens de exemplo: `templates/src/videos/re0ps1/` (games) e `templates/src/videos/aiaia/` (música).
 
 ### Modelo e leitura
-- Roteiro e peças novas do kit: modelo forte. Render, capa, postagem, commit e ajustes pequenos: modelo mais barato e
+- Roteiro, personagem e cenário novos: modelo forte. Render, capa, postagem, commit e ajustes pequenos: modelo mais barato e
   esforço baixo. Uma sessão por vídeo (vídeo novo = sessão nova).
 - Ler sob demanda: `referencias/canais/CANAIS.md` e `docs/roteiro.md` só ao escrever o roteiro; `referencias/ferramentas-ia/REPOS.md` só ao
-  escolher ferramenta; `docs/*` e `regras-animacao.md` só na hora de animar.
+  escolher ferramenta; `docs/*`, `regras-animacao.md` e `blender/biblioteca/LEIA-ME.md` só na hora de animar.
 - Prompt de abertura curto: `PROMPT-ABERTURA.md`.
 
 
-## Personagens: dois tipos de história
-Cada roteiro diz no topo se é **música** (`roteiros/musica/`) ou **games** (`roteiros/games/`).
+## Personagens: três tipos de história
+Cada roteiro diz no topo se é **música** (`roteiros/musica/`), **games** (`roteiros/games/`) ou **terror** (`roteiros/terror/`).
 
 ### História de música: casal só se a música for de casal (usuário, 09/12/2026)
 - **Antes do roteiro, decidir do que a música fala.** Se é de amor, namoro, término ou saudade de alguém amado → o **casal**.
@@ -123,10 +127,9 @@ Cada roteiro diz no topo se é **música** (`roteiros/musica/`) ou **games** (`r
   ansiedade, crescer) → **outra história**, sem o casal: o **garoto** como protagonista (o mesmo de sempre, vira série)
   com quem a música pede (pai, mãe, amigo, irmão, criança, chefe, um rival, uma sombra/monstro como metáfora).
   A garota só aparece se a música pedir alguém assim, e não como par romântico.
-- Mesmo tema da música, vida comum: casa, garagem, escola, hospital, parque, trabalho (cenários do kit, ver `kitvida.ts`).
-- Música de outra época ou gênero (ação, medieval, futurista): o personagem troca de roupa conforme a época com
-  `roupaDeEpoca(o, "medieval" | "futurista" | "acao")`, mantendo rosto, cabelo e um detalhe azul no garoto;
-  cenários de época em `kitepocas.ts` (castelo, vilaMedieval, florestaTochas, cidadeFutura, nave, laboratorio).
+- Mesmo tema da música, vida comum: casa, garagem, escola, hospital, parque, trabalho (ver `blender/biblioteca/cenarios/`).
+- Música de outra época ou gênero (ação, medieval, futurista): o personagem troca de roupa conforme a época,
+  mantendo rosto, cabelo e um detalhe azul no garoto; roupa e cenário novos entram na biblioteca.
 - Estudo que embasa a regra: `referencias/canais/CANAIS.md` → "Referência externa: @animasolutions_".
 
 ### História de música: personagens fixos (sempre os mesmos)
@@ -135,14 +138,13 @@ Cada roteiro diz no topo se é **música** (`roteiros/musica/`) ou **games** (`r
 - Só muda a roupa por cima quando a cena pede (cachecol, casaco na neve), nunca o moletom preto, o fone azul nem o cabelo preto.
 - **Outros personagens** (um segundo garoto, outra garota, figurantes): roupa e estilo livres, escolhidos por história,
   mas sempre bem diferentes dos dois principais (nada de moletom preto, fone azul nem cabelo preto meio grande).
-- Kit: `comum/musica.ts` → `GAROTO`, `GAROTA` (rosto fixo: `seed` 3 e 5), `EXTRAS` (amigo, amiga, rival, mae, pai,
-  crianca, chefe) e `roupaDeClima(o, "frio" | "neve" | "chuva" | "verao" | "festa" | "noite")`.
+- Modelos: `blender/biblioteca/personagens/garoto/` e `garota/`; roupas em `blender/biblioteca/roupas/`.
 
 ### História de música: postar no Instagram (usuário, 25/12/2026)
 - **Horário:** `getBestTimeToPostByNetwork` do Metricool (marca 9242311, `instagram`, próximos 7 dias, America/Sao_Paulo).
-  Se não responder: **10h** (mais forte qua–sex); segunda opção 18h.
+  Se não responder: **10h** (mais forte qua–sex); segunda opção 12h–13h (revisto em 26/12/2026).
 - **1 reel por dia** (a bio promete "Reel novo todo dia"). Com mais de um pronto, guardar para os dias seguintes.
-- **Antes de agendar**, mostrar no chat: `out/musica/<nome>/<nome>_com_musica.mp4`, data/hora, título, legenda e hashtags
+- **Antes de agendar**, mostrar no chat: `videos/musica/<nome>/<nome>_com_musica.mp4`, data/hora, título, legenda e hashtags
   do `postagem.txt`, e esperar o "ok" do usuário para aquele post.
 - **Subir:** `instagram_upload_video` do Windsor (conta 17841480890923568) abre o seletor no chat; o usuário escolhe o mp4 e
   volta um link (vale 30 min, até 10 downloads). Logo em seguida, `createScheduledPost` do Metricool com `instagramData.type`
@@ -154,21 +156,17 @@ Cada roteiro diz no topo se é **música** (`roteiros/musica/`) ou **games** (`r
 
 ### História de games: roupas copiadas do jogo
 - Os bonecos usam a **roupa, as cores e o cabelo do personagem do jogo** (ex.: jaqueta, colete, uniforme, arma na mão),
-  sempre no traço do canal (boneco 2D chapado, contorno preto). Não usar o casal fixo da música.
+  sempre no estilo do canal (3D low-poly PS1). Não usar o casal fixo da música.
 - Nada de logos nem arte oficial do jogo copiada; o visual é desenhado por nós. Única exceção: o quadrado do banner de games
   (ver "Banner e capa").
 - Figurantes e inimigos também seguem o visual do jogo.
-- Kit: `comum/games.ts` → `ARQUETIPOS` (soldado, policial, aventureira, heroi, sobrevivente, cavaleiro, piloto,
-  sobreviventeGarota, agente, loira, guerreira; `manga` = manga longa de outra cor) e
-  `vestirDeJogo(base, { cores e peças do personagem })`. Peças: `colete`, `coldre`, `luvas`, `ombreira`, `barba`,
-  `cinturao`, `mochila`, `aberta`, `gola`, `cachecol`, `glasses`; penteados `tufos`, `espetado`, `rabo`, `long`, `bob`.
-  Mesmo estilo próprio (`fofo: true`).
+- O personagem adaptado do jogo é modelado por nós e guardado na biblioteca, como os outros.
 
 ### História de games: postar no YouTube (usuário, 25/12/2026)
 - **Horário:** `getBestTimeToPostByNetwork` do Metricool (marca 9242311, `youtube`, próximos 7 dias, America/Sao_Paulo).
   Se não responder: **16h** (mais forte ter–qui); segunda opção 10h.
 - **1 Short por dia.** Com mais de um pronto, guardar para os dias seguintes.
-- **Antes de agendar**, mostrar no chat: `out/games/<nome>/<nome>_sem_musica.mp4`, data/hora, título (até 100 caracteres),
+- **Antes de agendar**, mostrar no chat: `videos/games/<nome>/<nome>_sem_musica.mp4`, data/hora, título (até 100 caracteres),
   descrição e tags do `postagem.txt`, e esperar o "ok" do usuário para aquele post.
 - **Subir:** o Windsor só tem seletor de arquivo no Instagram, então usar o mesmo `instagram_upload_video` (conta
   17841480890923568) para ter o link. Com ele, `createScheduledPost` do Metricool (`youtubeData`: `type` `short`,
@@ -178,10 +176,32 @@ Cada roteiro diz no topo se é **música** (`roteiros/musica/`) ou **games** (`r
   `videoThumbnailUrl` no `createScheduledPost`. Sem isso a rede usa um quadro do vídeo (erro de 25/12/2026, the cure).
 - **Depois:** registrar data/hora e link na tabela de `referencias/canais/CANAIS.md`.
 
+### História de terror (categoria nova, usuário 26/12/2026)
+- Pastas: `roteiros/terror/<nome>.md`, `audio/terror/<nome>/`, saída em `videos/terror/<nome>/` (o `_saida.mjs` e o
+  `narrar.mjs` já reconhecem o tipo; voz `terror` no `voz.json`, mais lenta e estável que a de games).
+- Regras de personagem, entrega (com ou sem música) e rede de postagem ainda não foram decididas: perguntar ao usuário
+  no primeiro vídeo de terror e registrar aqui.
+- Cenários de terror: os lugares PS1 em `blender/cenarios/` (beco, corredor amarelo, metrô, cinema escuro, sala de TVs)
+  servem de base.
+
+## Cenários PS1 em Blender (26/12/2026)
+- O projeto ps1-anime (bonecos PS1) foi apagado a pedido do usuário; só os cenários ficaram, em `blender/cenarios/`:
+  `cenarios_ps1.py` (23 lugares: rua, corredor, beco, escola, tvs, agua, quarto, estacao, ponto, terraco, praia,
+  escritorio, sala, parque, loja, neve, biblioteca, fliperama, quadra, cozinha, metro, cinema, estufa),
+  `rua_noite.py`, `pos.py` (filtro PS1) e `texturas/` (CC0, Poly Haven).
+- Uso: `blender -b -P cenarios_ps1.py -- <saida> <lugar> [lugar ...]` (passe os lugares: montar os 23 juntos é lento demais).
+  Blender 5.3, Eevee (RX 580). Saída de teste em `out/cenarios/ps1/`.
+
+## Usado e não usado
+- `roteiros/_nao_usados/` e `out/_nao_usados/`: roteiros sem vídeo entregue, versões antigas e testes. Não apagar sem pedir.
+- O 2D antigo (templates, kit, docs) foi apagado em 28/12/2026. Os vídeos 2D prontos continuam em `out/`.
+
 ## Marca
 - **Não usar @FoxFrame** (nem nenhuma outra marca de canal) em vídeos, textos ou arquivos deste repositório.
-- Foto de perfil, capas de destaque e banner do YouTube: `templates/src/videos/perfil/Perfil.tsx`, render com
-  `node scripts/perfil.mjs` (sai em `out/perfil/`, com o `GUIA.md` de nome, bio, playlists e fixados).
+- **Foto de perfil, banner e textos dos canais (usuário, 28/12/2026):** o ADM é sempre o rosto principal, com uma versão para
+  games, uma para música e uma para terror. Cenas em `elenco_ps1/perfil_cenas.py`; montagem e textos em `elenco_ps1/perfil.py`,
+  que grava em `perfil/youtube/<tipo>/` e `perfil/instagram/<tipo>/` (fora do git). Quem troca no canal é o usuário.
+- O administrador do canal é a raposa (`blender/biblioteca/personagens/adm/`; `adm_mascara/` = com a máscara).
 
 ## Regras de conteúdo e forma da narração: ler `docs/roteiro.md` ao escrever o roteiro
 Resumo do que nunca muda: contar a história que a própria música canta (nunca a letra nem tradução verso por verso),

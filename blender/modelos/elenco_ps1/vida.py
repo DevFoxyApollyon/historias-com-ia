@@ -46,7 +46,7 @@ def _canal(nome, passo, n=8):
         i = (f - 1) // passo; s.default_value = ((abs((i + 3) % (2 * n - 2) - (n - 1))) / n, 0, 0) if n > 1 else (R.randrange(16) / 16, R.randrange(16) / 16, 0); s.keyframe_insert("default_value", frame=f)   # vai e volta, sem pulo
     return m
 def l_tvs(t):   # parede curva de televisões no escuro: o elenco vivendo as outras cenas
-    chao("c_treva", 12, -8, 12, 0, 8, 8); C = sorted(os.path.basename(a)[:-4] for a in __import__("glob").glob(os.path.join(AQ, "tex", "tv_*.png"))); R = random.Random(4); fila = []; M_ = {}; TELAS = {}
+    chao("c_treva", 12, -8, 12, 0, 8, 8); C = sorted(os.path.basename(a)[:-4] for a in __import__("glob").glob(os.path.join(biblioteca.TEXTURAS, "tv_*.png"))); R = random.Random(4); fila = []; M_ = {}; TELAS = {}
     for j in range(8):
         for i in range(-6, 7):
             a = i * .186 + (j % 2) * .07; r = 5.2; x, y = r * math.sin(a), -1.0 + r * math.cos(a); g = -math.degrees(a); z = .22 + j * .67; k = R.random(); M = Matrix.Rotation(math.radians(g), 3, "Z"); cx(x, y, z, .86, .42, .60, "escuro", R=(0, 0, g)); cx(*(Vector((x, y, z + .03)) + M @ Vector((.36, -.215, 0))), .06, .02, .05, "metal", R=(0, 0, g))
@@ -66,27 +66,9 @@ LUGARES["tvs"] = l_tvs
 def _corpo(b, f, rot, loc): b.a.rotation_euler = [math.radians(v) for v in rot]; b.a.location = loc; b.a.keyframe_insert("rotation_euler", frame=f); b.a.keyframe_insert("location", frame=f)
 def _pernada(P, f, p, forca, dobra_=26):   # pernas alternadas: a coxa puxa, a canela e o pé vêm atrás
     for L, q, d in ((".L", 1, 0), (".R", -1, .5)): P["coxa" + L] = (-8 - forca * sen(f / p + d), -q * 5, 0); P["canela" + L] = (dobra_ * .8 + dobra_ * .7 * sen(f / p + d + .22), 0, 0); P["pe" + L] = (34 + 16 * sen(f / p + d + .36), 0, 0)
-def nada(b, ac, f, N):
-    t = f / N
-    if ac == "afunda":   # ela desce devagar, acorda e estica a mão para ele
-        k = tl(f, [(N * .35, 0), (N * .75, 1)]); a = sen(f / 38); P = dict(quadril=(5 * sen(f / 44), 5 * sen(f / 52), 0), peito=(-9 + 7 * sen(f / 44 + .1), 4 * a, 9 * sen(f / 50)), cabeca=(-12 + 8 * sen(f / 44 + .2) - 8 * k, 11 * sen(f / 50 + .15), 10 * sen(f / 46)), vento=20, livre=True); _pernada(P, f, 34, 17)
-        P["braco.L"] = (-16 + 18 * sen(f / 38 + .1), -(66 + 26 * a), 14 * a); P["antebraco.L"] = (-20 - 16 * sen(f / 38 - .15), -10, 0); P["mao.L"] = (18 * sen(f / 38 - .3), 0, 0)
-        P["braco.R"] = (-20 - 26 * k, 88 + 14 * sen(f / 38 + .25) + 50 * k, 0); P["antebraco.R"] = (-24 + 18 * k - 8 * a, 6, 0); P["mao.R"] = (14 * sen(f / 30), 0, 0); P["punho.R"] = -.2 * k; P["punho.L"] = .1 + .1 * a
-        _corpo(b, f, (-14 + 5 * sen(f / 60), -24 + 9 * sen(f / 70 + .1), 8 * sen(f / 80)), (.42 + .05 * sen(f / 60), 0, -.42 - .20 * t + .03 * sen(f / 30)))
-    elif ac == "mergulha":   # ele nada até ela: braçada, pernada e a mão que alcança
-        r = f / 30; al = tl(f, [(N * .30, .25), (N * .80, 1)]); P = dict(quadril=(4 * sen(f / 15), 7 * sen(r), 0), peito=(-8 + 6 * sen(r + .1), 0, 14 * sen(r)), cabeca=(-20 + 5 * sen(r + .2), 0, -8 * sen(r)), vento=16, livre=True); _pernada(P, f, 15, 24, 20)
-        P["braco.L"] = (-128 - 30 * al + 10 * sen(f / 26), -14 - 10 * (1 - al) * sen(r), 0); P["antebraco.L"] = (-26 + 20 * al, 0, 0); P["punho.L"] = -.2; P["mao.L"] = (10 * sen(f / 24), 0, 0)
-        P["braco.R"] = (-62 + 72 * sen(r), 26 + 16 * cos_(r), 0); P["antebraco.R"] = (-30 - 22 * cos_(r), 0, 0)
-        _corpo(b, f, (10 + 4 * sen(r), 152 + 5 * sen(f / 44), 6 * sen(r)), (-.86 + .10 * t, .2, 3.36 - .20 * t + .02 * sen(f / 15)))
-    else:   # boia: braços abrem e fecham empurrando a água, pernas soltas, o corpo sobe e desce
-        a = sen(f / 36); P = dict(quadril=(3 * a, 4 * sen(f / 50), 0), peito=(-7 + 4 * a, 0, 6 * sen(f / 44)), cabeca=(-8 + 4 * a, 12 * sen(f / 58), 8 * sen(f / 50)), vento=14, livre=True); _pernada(P, f, 30, 11, 18)
-        for L, q in ((".L", 1), (".R", -1)): w = sen(f / 36 + (q < 0) * .12); P["braco" + L] = (-8 + 10 * w, -q * (72 + 26 * w), 0); P["antebraco" + L] = (-14 - 12 * sen(f / 36 - .15), -q * 10, 0); P["mao" + L] = (16 * sen(f / 36 - .28), 0, 0)
-        _corpo(b, f, (-90 + 2 * a, 3 * sen(f / 50), -4 + 10 * t), (.03 * sen(f / 60), -.85, .16 + .022 * a))
-    b.pose(f, P, 0, False)
 _age = age
 def age(b, ac, f, i, N, st, BO=()):
     fa = i * .31
-    if ac in ("boia", "afunda", "mergulha"): return nada(b, ac, f, N)
     if ac == "tateia":   # a criança cega anda sozinha, ouvindo o caminho
         P = andar(f + 5, 26, .62, .4, b=b); P["vento"] = 5; v = tl(f, [(N * .35, 0), (N * .5, 1)]); soma(P, cabeca=(-3 + 3 * sen(f / 40), 9 * sen(f / 52) + 6 * v, -8 * sen(f / 44) - 16 * v), peito=(3, 0, 0)); bengala(P, b, f); b.pose(f, P); g = b.a.rotation_euler.z; st[0] += math.sin(g) * b.passo * b.e; st[1] -= math.cos(g) * b.passo * b.e; b.v_ = b.passo * b.e; return anda(b, f, *st)
     if ac == "acompanha":   # o gato anda do lado, no passo de quem ele segue, e olha para cima

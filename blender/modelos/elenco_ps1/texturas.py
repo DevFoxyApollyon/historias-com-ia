@@ -1,9 +1,9 @@
 # Texturas pixeladas do elenco PS1 (rosto por expressão, cabelo, moletom, jeans, tênis). Uso: python texturas.py
-import os, numpy as np
+import os, biblioteca, numpy as np
 from PIL import Image, ImageDraw
 from guarda_roupa import BLUSAS, DECOTES, PRETO as FITA_P
 from elenco import NOVOS, moca, NF, OLHOS as NO, BOCAS as NB, ROSTOS
-D = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tex"); os.makedirs(D, exist_ok=True)
+D = biblioteca.TEXTURAS; os.makedirs(D, exist_ok=True)
 rng = np.random.default_rng(7)
 def blocos(w, h, cor, var, passo=(8, 4)):
     """cor base com manchas quadradas, como textura de PS1"""

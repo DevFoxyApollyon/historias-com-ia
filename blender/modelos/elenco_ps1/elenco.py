@@ -93,3 +93,9 @@ ROSTOS = dict(
 MAIS_CASAL = {("garoto", "viajante"): ("curta", "manto", "ataduras", "luvas", "bolsa", "cinto", "fivelas"), ("garoto", "branca"): ("jogger",), ("garoto", "ziper"): ("corrente",),
               ("garota", "ombro"): ("ombro", "meiacalca", "polaina", "contas"), ("garota", "rock"): ("decote", "gargantilha", "braceletes", "cinto", "correntinha"), ("garota", "vermelho"): ("cinto",)}
 def moca(q): return NOVOS[q]["moca"] if q in NOVOS else q == "garota"
+
+# --- Little Dark Age: avô do conserto e beto, o amigo ruivo de jaqueta amarela (roupas em texturas_avo_beto.py) ---
+NOVOS["avo"] = P(0, CASTANHO, ((214, 212, 206), (30, 30, 30)), "lateral", ("t_cardiga_avo", "cardiga_avo", "reto", "bege", "couro", "sueter"), ("barba", "oculos"), largo=1.06)
+NOVOS["beto"] = P(0, VERDE, ((186, 84, 34), (60, 30, 14)), "fofo", ("t_beto", "manga_beto", "barra", "jeans", "branco", "jaqueta"), ())
+ROSTOS["avo"] = R_("caido", .92, .80, 0, 0, -2, .9, 1.2, (1.7, .8, -1.5, 0), (1, 0, 0), ROSADA, (1.05, 1.05, 1.02), 1.5, ())
+ROSTOS["beto"] = R_("largo", 1, 1.05, 0, 0, 0, 1.05, 0, (1.3, 1, -1, .5), (1.2, 0, 0), ROSADA, (1.02, 1.04, .98), 1.05, ("sardinhas",))

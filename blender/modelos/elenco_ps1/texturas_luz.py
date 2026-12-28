@@ -1,8 +1,8 @@
 # Texturas das luzes: difusor da softbox, lente do refletor e luminária de tubo. Uso: python texturas_luz.py
-import os
+import os, biblioteca
 import numpy as np
 from PIL import Image
-T = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tex"); r = np.random.default_rng(4)
+T = biblioteca.TEXTURAS; r = np.random.default_rng(4)
 def grava(n, a): Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)).save(os.path.join(T, n + ".png"))
 y, x = np.mgrid[-1:1:96j, -1:1:96j]; d = np.hypot(x, y); an = np.arctan2(y, x)
 f = .42 + .62 * np.exp(-(d / .55) ** 2); f *= 1 - .20 * (np.abs(np.sin(an * 4)) < .05) * (d > .12); f *= 1 - .10 * (np.abs(d - .62) < .02); f += r.normal(0, .012, f.shape)   # tecido com varetas e centro quente

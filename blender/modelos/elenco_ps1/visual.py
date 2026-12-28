@@ -18,7 +18,7 @@ def relevo(m, arq):
     else: p.inputs["Roughness"].default_value = ru
     nm = None
     if det:   # mapa de normais tirado da própria textura de detalhe (texturas_natureza.py)
-        ni = nt.nodes.new("ShaderNodeTexImage"); ni.image = bpy.data.images.load(os.path.join(AQ, "tex", "n_" + det + ".png"), check_existing=True); ni.image.colorspace_settings.name = "Non-Color"; L.new(mp.outputs[0], ni.inputs[0]); nm = nt.nodes.new("ShaderNodeNormalMap"); nm.inputs["Strength"].default_value = bu * .9; L.new(ni.outputs[0], nm.inputs["Color"])
+        ni = nt.nodes.new("ShaderNodeTexImage"); ni.image = bpy.data.images.load(os.path.join(biblioteca.TEXTURAS, "n_" + det + ".png"), check_existing=True); ni.image.colorspace_settings.name = "Non-Color"; L.new(mp.outputs[0], ni.inputs[0]); nm = nt.nodes.new("ShaderNodeNormalMap"); nm.inputs["Strength"].default_value = bu * .9; L.new(ni.outputs[0], nm.inputs["Color"])
     b = nt.nodes.new("ShaderNodeBump"); b.inputs["Strength"].default_value = bu; b.inputs["Distance"].default_value = .02; L.new(altura, b.inputs["Height"]); L.new(b.outputs[0], p.inputs["Normal"]); nm and L.new(nm.outputs[0], b.inputs["Normal"]); p.inputs["Specular IOR Level"].default_value = es if not mo else .6; p.inputs["Metallic"].default_value = me; return m
 mat_liso = mat
 def mat(arq, rep=1, emis=0.0): m = mat_liso(arq, rep, emis); return m if emis else relevo(m, arq)

@@ -1,7 +1,7 @@
 # Texturas da criatura: pele preta úmida com veias, osso sujo rachado, carne, pano podre. Uso: python texturas_monstro.py
-import os, numpy as np
+import os, biblioteca, numpy as np
 from PIL import Image, ImageDraw
-D = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tex"); rng = np.random.default_rng(13)
+D = biblioteca.TEXTURAS; rng = np.random.default_rng(13)
 def ruido(cor, v, n=128):
     a = np.ones((n, n, 3), np.float32) * np.array(cor, np.float32)
     for p, f in ((16, 1), (8, .8), (4, .6)): a += rng.normal(0, v * f, (n // p, n // p, 1)).repeat(p, 0).repeat(p, 1)

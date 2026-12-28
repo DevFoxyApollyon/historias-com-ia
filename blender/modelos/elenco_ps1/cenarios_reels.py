@@ -1,5 +1,5 @@
 # Cenários no estilo dos reels de referência + uma cena do elenco em cada um. Carregado dentro de anima.py (usa mat, camera, Boneco, sentar...).
-# Uso: blender -b -P anima.py -- c_<cena> <out> [passo]; salva também o cenário vazio em cenarios/<cena>.blend
+# Uso: blender -b -P anima.py -- c_<cena> <out> [passo]; salva também o cenário vazio em blender/biblioteca/cenarios/<cena>.blend
 TX = {}   # malha acumulada por material: um objeto por textura deixa o arquivo leve
 def q4(V, m, u=1, v=1, emis=0.0):
     L = TX.setdefault((m, emis), ([], [], [])); n = len(L[0]); L[0].extend(tuple(p) for p in V); L[1].append(tuple(range(n, n + 4))); L[2].extend(((0, 0), (u, 0), (u, v), (0, v)))
@@ -251,7 +251,7 @@ CENAS.update(
     bonde=("bonde", "mata", 40, ((.10, -3.0, 1.35), (-.05, 1.2, 1.12), 27, (-.002, .012, 0)), [("vesper", "base", -.12, .1, 6, "olha", [(0, "cansado", "neutra"), (14, "dir", "cantinho"), (28, "neutro", "sorriso")]), ("jade", "base", .98, 2.92, 0, "senta", [(0, "fechado", "neutra"), (22, "neutro", "neutra")]), ("gato", "sentado", .55, .2, -14, "bicho", [(0, "neutro", "neutra")])]),
     ruina=("ruina", "azul", 40, ((-.7, -5.2, 1.15), (-.2, 0, 1.75), 27, (0, .012, 0)), [("toni", "base", -.55, .3, 0, "anda", [(0, "neutro", "neutra"), (20, "esq", "onda")]), ("vera", "base", .28, .9, 0, "anda", [(0, "cansado", "neutra"), (16, "neutro", "sorriso")])]),
     viaduto=("viaduto", "azul", 38, ((.5, -5.0, 1.05), (.1, 1, 1.95), 28, (-.006, .010, 0)), [("jade", "base", .25, .2, -12, "alto", [(0, "neutro", "neutra"), (18, "brilho", "o")]), ("cachorro", "sentado", -.55, .1, 14, "bicho", [(0, "neutro", "riso")])]),
-    avenida=("avenida", "nublado", 44, ((.2, -5.0, 1.25), (0, 0, 1.85), 28, (0, .010, 0)), [("maya", "base", .1, .3, 0, "anda", [(0, "neutro", "cantinho"), (18, "louco", "gargalhada")]), ("colosso", "base", -4.6, 40, 60, "vulto", [])]),
+    avenida=("avenida", "nublado", 44, ((.2, -5.0, 1.25), (0, 0, 1.85), 28, (0, .010, 0)), [("maya", "base", .1, .3, 0, "anda", [(0, "neutro", "cantinho"), (18, "feliz", "riso")]), ("colosso", "base", -4.6, 40, 60, "vulto", [])]),
     deserto=("deserto", "deserto", 40, ((-1.5, -5.2, 1.2), (-1.35, 0, 1.55), 30, (.004, .010, 0)), [("ruan", "base", -1.85, .2, 0, "anda", [(0, "desdem", "neutra"), (20, "cansado", "bico")]), ("cachorro", "pe", -1.0, -.1, 0, "bicho_frente", [(0, "neutro", "ofego")])]),
     mirante=("mirante", "pinhal", 42, ((-.3, -4.4, 1.35), (.35, 1, 1.95), 29, (0, .010, 0)), [("violeta", "base", -.45, .3, 160, "alto", [(0, "neutro", "neutra")]), ("mascarado", "base", 2.6, 12.6, -10, "vulto", [])]),
     cobertura=("cobertura", "poente", 42, ((.3, -4.6, 1.35), (0, 1, 1.45), 30, (-.004, .010, 0)), [("garota", "uniforme", .42, .6, -12, "olha", [(0, "neutro", "sorriso"), (16, "corado", "canto")]), ("garoto", "moletom", -.42, .7, 14, "olha", [(0, "neutro", "neutra"), (20, "esq", "sorriso")])]),
@@ -273,7 +273,7 @@ def vive(b, f):   # criatura respirando, mandíbula e membros soltos
         if n in b.R: p = b.a.pose.bones[n]; R = b.R[n]; p.rotation_quaternion = (R.inverted() @ Euler([math.radians(w) for w in g]).to_matrix() @ R).to_quaternion(); p.keyframe_insert("rotation_quaternion", frame=f)
 # uma cena curta por roupa nova, nos lugares novos, cada uma com um par de expressões diferente
 _LU = (("ruina", "azul"), ("cobertura", "poente"), ("avenida", "nublado"), ("deserto", "deserto"), ("santuario", "ruinas"), ("bonde", "mata"), ("viaduto", "azul"), ("espelho", "espelho"))
-_EX = (("neutro", "sorriso", "coracao", "gelatina"), ("cansado", "neutra", "desdem", "bico"), ("dir", "neutra", "piscadela", "lingua"), ("neutro", "neutra", "brilho", "gargalhada"), ("sombrio", "reta", "furia", "rangida"), ("esq", "onda", "corado", "cantinho"), ("neutro", "bico", "espiral", "zigzag"), ("panico", "o", "risada", "gargalhada"))
+_EX = (("neutro", "sorriso", "coracao", "gelatina"), ("cansado", "neutra", "desdem", "bico"), ("dir", "neutra", "piscadela", "lingua"), ("neutro", "neutra", "brilho", "gargalhada"), ("sombrio", "reta", "furia", "rangida"), ("esq", "onda", "corado", "cantinho"), ("neutro", "bico", "esq", "sorriso"), ("panico", "o", "risada", "gargalhada"))
 from guarda_roupa import BLUSAS as BL_
 for k_, (n_, b_) in enumerate([(n, b) for n, b in BL_.items() if n not in ("vesper", "dama", "maya")]):
     e_ = _EX[(k_ * 3) % 8]; CENAS["roupa_" + n_] = (*_LU[k_ % 8], 24, ((-.22, -4.0, 1.22), (0, 0, 1.02), 46, (.004, .008, 0)), [(b_["quem"], n_, 0, .1, 0, ("olha", "acena", "danca", "conversa")[k_ % 4], [(0, e_[0], e_[1]), (11, e_[2], e_[3])])])
@@ -343,6 +343,8 @@ def age(b, ac, f, i, N, st, BO=()):
         if ac == "mergulha": P["braco.L"] = (-150 + 5 * s, -14, 0); P["antebraco.L"] = (-8, 0, 0); P["braco.R"] = (-30, 40, 0)
     b.pose(f, P, dy, chao_)
 exec(compile(open(os.path.join(AQ, "vida.py"), encoding="utf-8").read(), "vida.py", "exec"))   # mãos vivas, TVs com o elenco, nado, bengala
+exec(compile(open(os.path.join(AQ, "mergulho.py"), encoding="utf-8").read(), "mergulho.py", "exec"))   # piscina, afogamento e porão
+exec(compile(open(os.path.join(AQ, "perfil_cenas.py"), encoding="utf-8").read(), "perfil_cenas.py", "exec"))   # foto e banner dos canais
 def pousa(b):   # desce o bicho até as patas encostarem no que está embaixo (malha de verdade, sem flutuar)
     from mathutils.bvhtree import BVHTree; bpy.context.view_layer.update(); dep = bpy.context.evaluated_depsgraph_get(); T = [BVHTree.FromObject(o, dep) for o in cena.collection.objects if o.type == "MESH" and o.name.startswith("cen_tronco")]; H = []
     for o in [o for o in bpy.data.objects if o.type == "MESH" and (o.parent == b.a or any(m.type == "ARMATURE" and m.object == b.a for m in o.modifiers))]:
@@ -351,13 +353,14 @@ def pousa(b):   # desce o bicho até as patas encostarem no que está embaixo (m
 def p_cen():
     global N_
     lugar, tema, N, CA, EL = CENAS[QUEM_C]; cenario(lugar, tema); 
+    if QUEM_C.startswith("perfil_"): luz_perfil()
     if QUEM_C == "outono": folhas_(60, "c_outono", .5, 1.1, .03)
     if QUEM_C == "corredor_sol": folhas_(40, "rosinha", .4, .9, .02)
-    cam.location = (0, -6, 1.5); cam.rotation_euler = (math.radians(88), 0, 0); cam.data.lens = 32; p_ = os.path.join(AQ, "cenarios"); os.makedirs(p_, exist_ok=True); bpy.ops.file.pack_all(); bpy.context.preferences.filepaths.save_version = 0
+    cam.location = (0, -6, 1.5); cam.rotation_euler = (math.radians(88), 0, 0); cam.data.lens = 32; p_ = biblioteca.aba("cenarios"); bpy.ops.file.pack_all(); bpy.context.preferences.filepaths.save_version = 0
     if (PASSO == 1 or QUEM_C.startswith("g47_")) and not QUEM_C.startswith("roupa_"): bpy.ops.wm.save_as_mainfile(filepath=os.path.join(p_, QUEM_C + ".blend"), copy=True, compress=True)   # cenário vazio, pronto para outra história
     BO = []
     for i, (q, ro, x, y, g, ac, ex) in enumerate(EL):
-        if os.environ.get("PS1_RASCUNHO") and not os.path.exists(os.path.join(AQ, f"{q}_{ro}.blend")): q, ro = "garoto", "moletom"   # prévia do lugar antes de gerar o elenco
+        if os.environ.get("PS1_RASCUNHO") and not os.path.exists(biblioteca.modelo(q, ro)): q, ro = "garoto", "moletom"   # prévia do lugar antes de gerar o elenco
         b = Boneco(q, ro, (x, y), g, {"cachorro": 1.1, "colosso": 3.4, "mascarado": 1.15}.get(q, 1.0)) if q in ("gato", "cachorro", "criatura", "devorador", "estatica", "vigilia", "tecela", "insepulto", "hospede", "mascarado", "colosso") else E(q, ro, x, y, g); b.quem = q; BO.append((b, ac, ex, [x, y]))
         if ac == "guarda": na_mao(b, "facao")
         if QUEM_C == "galho": pousa(b)

@@ -12,12 +12,12 @@ Pasta: C:\Users\joaov\Documents\historias-monetizadas — Git: github.com/DevFox
 2. O CLAUDE.md já está carregado: siga ele. Leia os outros arquivos só quando a tarefa pedir.
 3. Me diga em 2-3 linhas o que foi feito por último e espere meu pedido.
 
-Lembretes: roteiro primeiro e espere meu ok; vídeo novo pelo molde (novo-video.mjs → texto.mjs → conferir.mjs →
-folha.mjs → entregar.mjs); nomes do kit em docs/api.md e docs/cenarios.md; commit e push só das suas mudanças;
+Lembretes: roteiro primeiro e espere meu ok; só 3D PS1 em Blender; reusar blender/biblioteca/ e guardar lá
+tudo que for novo; volume de luz em toda cena; montagem: texto.mjs → folha.mjs → entregar.mjs; commit e push só das suas mudanças;
 nunca peça nem escreva a chave do ElevenLabs.
 ```
 
 ## Por tipo de tarefa
 - **Roteiro de música/games:** acrescente "Leia referencias/canais/CANAIS.md e docs/roteiro.md antes do roteiro."
-- **Animar:** acrescente "Leia docs/api.md, docs/cenarios.md e, se precisar de regra, docs/kit.md e docs/regras-55.md."
+- **Animar:** acrescente "Leia blender/biblioteca/LEIA-ME.md, blender/modelos/elenco_ps1/README.md e, se precisar de regra, docs/regras-55.md."
 - **Render, capa, postagem, commit:** use o modelo mais barato e esforço baixo; não precisa ler nada além do CLAUDE.md.

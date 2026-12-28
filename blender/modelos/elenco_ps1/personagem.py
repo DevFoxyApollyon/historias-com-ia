@@ -597,7 +597,20 @@ if "mascararaposa" in MAIS:   # contorno de raposa: abas largas em cima, queixo 
         obj("OrelhaMascara", [at(0, -1, -.012), at(0, 1, -.012), at(0, .5, .062), at(0, -.5, .062), at(.55, -.72, -.010), at(.55, .72, -.010), at(.55, 0, .040), at(1, .10 * s, 0)], [(0, 1, 5, 4), (1, 2, 6, 5), (3, 0, 4, 6), (2, 3, 6), (4, 5, 7), (5, 6, 7), (6, 4, 7)], [(.05, .5)] * 8, "branca", "cabeca")
         obj("DentroMascara", [at(.05, -.60, -.018), at(.05, .60, -.018), at(.52, .44, -.016), at(.86, .06 * s, -.008), at(.52, -.44, -.016)], [(0, 1, 2, 3, 4)], [(.5, .5)] * 5, "escuro", "cabeca"); V, F, U = tubo([(c.x, c.y + .018, c.z + .040, .074, .050), (c.x, c.y + .018, c.z + .010, .080, .056)], 8); obj("BaseOrelha", V, F, U, "laranja", "cabeca")
 if "fonelaranja" in MAIS:
-    for s in (1, -1): disco((s * .195, .02, QX + .13), (s, 0, 0), ((-.02, .062), (.012, .066), (.030, .050)), "laranja", "Fone", "cabeca"); disco((s * .226, .02, QX + .13), (s, 0, 0), ((-.002, .030), (.006, .024)), "escuro", "FoneMiolo", "cabeca")
+    # a concha encosta na orelha, o arco faz uma curva limpa e o cabelo embaixo deles amassa (nada atravessa); daqui para cima Z(z) = z + DL
+    zf = QX + .13; H_ = [o for o in bpy.data.objects if o.type == "MESH" and o.name.split(".")[0] in ("Cabelo", "Couro")]; xf = .232; zb = zf + .05; zt = max(v.co.z - DL for o in H_ for v in o.data.vertices if abs(v.co.y - .02) < .08 and abs(v.co.x) < .10) + .004
+    AR_ = lambda t: (math.copysign(abs(math.cos(t)) ** .72, math.cos(t)) * (xf + .008), zb + (zt - zb) * abs(math.sin(t)) ** .72)
+    def raio_(a):   # distância do arco ao centro (0, zb) na direção a
+        P = [AR_(math.pi * k / 60) for k in range(61)]; return math.hypot(*(lambda p: (p[0], p[1] - zb))(min(P, key=lambda p: abs(math.atan2(p[1] - zb, p[0]) - a))))
+    for o in H_:
+        for v in o.data.vertices:
+            x, y, z = v.co.x, abs(v.co.y - .02), v.co.z - DL; m_ = max(0, min(1, (.17 - y) / .07)); m_ = m_ * m_ * (3 - 2 * m_)
+            if m_ <= 0: continue
+            if z < zb + .05 and z > zf - .20: lim = xf - .034 + max(0, zf - .09 - z) * .5; x = x + (math.copysign(lim, x) - x) * m_ if abs(x) > lim else x
+            if z > zb and CORTE != "coque": r = math.hypot(x, z - zb); a = math.atan2(z - zb, x); lim = raio_(a) - .034; k = 1 + (lim / r - 1) * m_ if r > lim else 1; x, z = x * k, zb + (z - zb) * k
+            v.co.x, v.co.z = x, z + DL
+    for s in (1, -1): disco((s * xf, .02, zf), (s, 0, 0), ((-.02, .062), (.012, .066), (.030, .050)), "laranja", "Fone", "cabeca"); disco((s * (xf + .031), .02, zf), (s, 0, 0), ((-.002, .030), (.006, .024)), "escuro", "FoneMiolo", "cabeca")
+    if CORTE != "coque": arame([(x, .02, z) for x, z in (AR_(math.pi * k / 24) for k in range(25))], .011, "escuro", "cabeca", "FoneArco")
 if "machado" in MAIS:
     arame([(-.13, .34, 1.05), (-.215, .30, 1.56)], .014, "madeira", "peito", "Cabo"); o = [(-.196, 1.555), (-.186, 1.465), (-.325, 1.42), (-.350, 1.60)]; V = [(x, y, z) for y in (.285, .315) for x, z in o]; obj("Lamina", V, [(0, 1, 2, 3), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], PL, "placa", "peito"); arame([(-.322, .30, 1.41), (-.352, .30, 1.605)], .013, "metal", "peito", "Fio")
 if "besta" in MAIS:   # arma presa na mochila

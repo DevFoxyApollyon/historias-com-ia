@@ -48,6 +48,19 @@ def particulas(tipo, caixa_=(-2.6, 2.6, -2.6, 6.5, .05, 3.0)):   # nós de geome
     a1.inputs[1].default_value = 2.4; L.new(ix.outputs[0], a1.inputs[0]); a2.inputs[1].default_value = 3.2; L.new(seg, a2.inputs[0]); L.new(a1.outputs[0], a2.inputs[2]); L.new(a2.outputs[0], sn.inputs[0]); ab.inputs[1].default_value = .5 if pisca else .12; ab.inputs[2].default_value = .55 if pisca else .9; L.new(sn.outputs[0], ab.inputs[0]); L.new(next(s for s in rv.outputs if s.type == "VALUE"), mu.inputs[0]); L.new(ab.outputs[0], mu.inputs[1])
     L.new(en.outputs[0], sp.inputs["Geometry"]); L.new(so.outputs[0], sp.inputs["Offset"]); L.new(sp.outputs[0], ip.inputs["Points"]); L.new(es.outputs[0], ip.inputs["Instance"]); L.new(mu.outputs[0], ip.inputs["Scale"]); L.new(ip.outputs[0], sm.inputs["Geometry"]); L.new(sm.outputs[0], sa.inputs[0]); o.modifiers.new("Particulas", "NODES").node_group = g
 SEM_PART = ("espelho", "mirante", "piscina", "galho"); DENTRO_ESC = ("breu", "escuro", "penumbra", "terror", "pb", "vermelho")
+def sem_cintilar():
+    """textura pontuda vista de longe cintila quando a câmera anda: de 3,5 m a 8 m o pixel duro vira textura filtrada e o relevo enfraquece"""
+    def boneco(o): return any(m.type == "ARMATURE" for m in o.modifiers) or (o.parent and (o.parent.type == "ARMATURE" or boneco(o.parent)))
+    fora = {m.name for o in bpy.data.objects if o.type == "MESH" and boneco(o) for m in o.data.materials if m}
+    for m in bpy.data.materials:
+        if m.name in fora or not m.use_nodes or m.name.startswith(("tv_", "c_tv")): continue
+        nt = m.node_tree; T = [n for n in nt.nodes if n.type == "TEX_IMAGE" and n.interpolation == "Closest" and n.outputs[0].links]; B = [n for n in nt.nodes if n.type in ("BUMP", "NORMAL_MAP")]
+        if not T: continue
+        cd, mr = nt.nodes.new("ShaderNodeCameraData"), nt.nodes.new("ShaderNodeMapRange"); mr.interpolation_type = "SMOOTHSTEP"; mr.inputs[1].default_value, mr.inputs[2].default_value = 3.5, 8; nt.links.new(cd.outputs["View Distance"], mr.inputs[0])
+        for t in T:
+            l = nt.nodes.new("ShaderNodeTexImage"); l.image = t.image; l.interpolation = "Linear"; l.extension = t.extension; de = t.inputs[0].links[0].from_socket if t.inputs[0].links else None; de and nt.links.new(de, l.inputs[0]); mx = nt.nodes.new("ShaderNodeMix"); mx.data_type = "RGBA"; nt.links.new(mr.outputs[0], mx.inputs[0]); V = [k.to_socket for k in t.outputs[0].links]; nt.links.new(t.outputs[0], mx.inputs[6]); nt.links.new(l.outputs[0], mx.inputs[7]); [nt.links.new(mx.outputs[2], v) for v in V]
+        for b in B:
+            f = nt.nodes.new("ShaderNodeMapRange"); k = b.inputs["Strength"].default_value; f.inputs[3].default_value, f.inputs[4].default_value = k, k * .2; nt.links.new(mr.outputs[0], f.inputs[0]); nt.links.new(f.outputs[0], b.inputs["Strength"])
 def aplica_efeitos(tema):
     lugar = CENAS[QUEM_C][0] if PLANO.startswith("c_") else ""; ce = TEMAS.get(tema, (None,))[0]; ibl(tema); e = cena.eevee; r = cena.render
     if lugar and lugar not in SEM_PART: particulas("fogo" if lugar == "fogo" else "agua" if tema in ("agua", "fundo") else "poente" if tema in POENTE else "noite" if tema == "noite" else "dia" if ce else "breu" if tema in DENTRO_ESC else "dentro")
@@ -57,6 +70,7 @@ def aplica_efeitos(tema):
         if l.type == "SUN": l.specular_factor = min(l.specular_factor, .10 if lugar == "cobertura" else .3); l.volume_factor = .3 if lugar == "cobertura" else l.volume_factor   # sol de frente: a névoa não pode virar branco puro
         else: l.volume_factor = 1.8
     e.shadow_ray_count = 3; e.shadow_step_count = 8; e.shadow_resolution_scale = 1.0; e.shadow_pool_size = "1024"
+    sem_cintilar()
     r.use_motion_blur = True; r.motion_blur_shutter = .42; r.motion_blur_position = "CENTER"; e.motion_blur_steps = 1; e.motion_blur_max = 24   # meio obturador de cinema: borra o gesto, não o rosto parado
     reflexo_planar(lugar); e.fast_gi_method = "GLOBAL_ILLUMINATION"; e.fast_gi_distance = 1.2; e.fast_gi_thickness_near = .25   # luz que rebate + oclusão curta
     g = cena.compositing_node_group; gl = next((n for n in g.nodes if n.type == "GLARE"), None) if g else None

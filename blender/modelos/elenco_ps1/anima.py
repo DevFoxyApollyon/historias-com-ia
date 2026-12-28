@@ -299,7 +299,7 @@ cena.frame_start, cena.frame_end = 1, N; r = cena.render; r.engine = "BLENDER_EE
 if not PLANO.startswith(("c_g47_", "modelo_")): aplica_visual(TEMA_[0]); aplica_efeitos(TEMA_[0])
 PASTA = os.path.join(AQ, "personagens" if MODELO else "animacoes"); os.makedirs(PASTA, exist_ok=True); os.makedirs(OUT, exist_ok=True); bpy.ops.file.pack_all(); bpy.context.preferences.filepaths.save_version = 0
 if MODELO: PASSO = N; r.resolution_x, r.resolution_y = 270, 480   # só uma miniatura de conferência
-if os.environ.get("PS1_MINI"): r.resolution_x, r.resolution_y = 200, 356; cena.eevee.taa_render_samples = 2; cena.eevee.use_raytracing = False; r.use_motion_blur = False; cena.compositing_node_group = None   # conferência de movimento
+if os.environ.get("PS1_MINI"): r.resolution_x, r.resolution_y = 200, 356; cena.eevee.taa_render_samples = 1; cena.eevee.use_shadows = False; cena.eevee.use_raytracing = False; r.use_motion_blur = False; cena.compositing_node_group = None   # conferência de movimento
 if not os.environ.get("PS1_MINI"): bpy.ops.wm.save_as_mainfile(filepath=os.path.join(PASTA, (QUEM if MODELO else PLANO) + ".blend"), compress=True)
 for f in range(int(os.environ.get("PS1_DE", 1)), N + 1, PASSO): cena.frame_set(f); r.filepath = os.path.join(OUT, f"f{f:04d}.png"); bpy.ops.render.render(write_still=True)
 print("PRONTO", PLANO, N)

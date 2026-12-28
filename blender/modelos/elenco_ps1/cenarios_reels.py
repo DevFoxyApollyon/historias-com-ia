@@ -76,8 +76,12 @@ def ponte_(y, z=4.2, m="cinza"):
     for zz, e in ((z, .30), (z + 2.2, .14)): cx(0, y, zz, 90, 1.2, e, m, 30, 1)
     for i in range(-15, 16): x = i * 3.0; cx(x, y - .5, z, .12, .12, 2.6, m, R=(0, 32, 0)); cx(x + 3, y - .5, z, .12, .12, 2.6, m, R=(0, -32, 0))
     for i in range(-4, 5): cx(i * 10, y, -2, 1.3, 1.3, z + 2, m, 1, 3)
+def galho_(a, b, r0, r1, m="tronco", n=9):   # galho redondo e torto, com nós
+    a, b = Vector(a), Vector(b); d = b - a; q = d.to_track_quat("Z", "Y").to_matrix(); A = []; k = 9; R = random.Random(int(a.x * 100))
+    for i in range(k + 1): t = i / k; c = a.lerp(b, t) + Vector((0, .02 * math.sin(t * 7), .012 * math.sin(t * 9 + 1))); r = (r0 + (r1 - r0) * t) * (1 + .10 * R.uniform(-1, 1)); A.append([c + q @ Vector((math.cos(math.tau * j / n) * r, math.sin(math.tau * j / n) * r, 0)) for j in range(n)])
+    for i in range(k): [q4([A[i][j], A[i][(j + 1) % n], A[i + 1][(j + 1) % n], A[i + 1][j]], m, .4, .5) for j in range(n)]
 def l_galho(t):   # gato na árvore: galho em primeiro plano, copa e casa atrás
-    chao("c_concreto", 40, -10, 60, -3.4); cx(.45, .30, -3.4, .34, .34, 5.2, "tronco", 1, 5, R=(0, 6, 0)); cx(.70, .22, -.13, .16, .16, 2.0, "tronco", 1, 3, R=(0, -92, 0)); cx(.8, .3, .1, .16, .16, 2.0, "tronco", 1, 3, R=(0, 34, 0)); cx(-.75, .22, -.05, .09, .09, .9, "tronco", 1, 2, R=(0, -60, 0))
+    chao("c_concreto", 40, -10, 60, -3.4); cx(.45, .30, -3.4, .34, .34, 5.2, "tronco", 1, 5, R=(0, 6, 0)); [galho_((.95, .20, -.10), (-1.45, .16, -.20), .15, .10), galho_((-.62, .17, -.17), (-1.05, .30, .28), .055, .02), galho_((-.95, .16, -.18), (-1.3, .02, -.42), .045, .015)]; cx(.8, .3, .1, .16, .16, 2.0, "tronco", 1, 3, R=(0, 34, 0)); cx(-.75, .22, -.05, .09, .09, .9, "tronco", 1, 2, R=(0, -60, 0))
     for x, y, z, r in ((-1.0, 1.9, 1.0, 1.0), (.4, 2.4, 1.6, 1.3), (1.6, 1.8, .7, .9), (-.9, 1.2, -.9, .5), (1.4, 1.1, -.8, .5), (-.2, 3.0, .6, 1.0)): copa(x, y, z, r)
     cx(2.5, 9, -3.4, 7, 4, 4.6, "c_casa_b", 2, 1); monta()
 def l_aptos(t):   # terraço com blocos de apartamento
@@ -234,7 +238,7 @@ CENAS = dict(
     mercado=("mercado", "claro", 34, ((-.2, -4.6, 1.5), (0, 0, 1.3), 32, (0, .012, 0)), [("clara", "base", -.5, .2, 14, "conversa", [(0, "neutro", "a"), (8, "neutro", "e"), (14, "feliz", "riso")]), ("nina", "base", .5, .3, -14, "conversa", [(0, "neutro", "sorriso"), (18, "neutro", "a")]), ("cachorro", "sentado", 0, -.5, 0, "bicho", [(0, "neutro", "riso")])]),
     fogo=("fogo", "breu", 34, ((.1, -4.4, 1.3), (0, .4, 1.15), 34, (0, .01, 0)), [("luna", "base", .15, 1.7, 40, "aquece", [(0, "cansado", "neutra")]), ("ruan", "base", -1.0, .6, 200, "aquece", [(0, "neutro", "neutra")]), ("nero", "base", .85, 2.3, 30, "olha", [(0, "neutro", "canto")])]),
     maos=("maos", "penumbra", 36, ((0, -4.4, 1.7), (0, 2, 2.0), 28, (0, .02, 0)), [("adm_mascara", "base", 0, .5, 0, "olha", [(0, "neutro", "neutra")])]),
-    piscina=("piscina", "agua", 40, ((0, 0, 4.6), (0, .01, 0), 38, (0, 0, -.008)), [("garota", "uniforme", 0, -.85, 0, "boia", [(0, "fechado", "sorriso"), (26, "neutro", "sorriso")])]),
+    piscina=("piscina", "agua", 40, ((0, -.42, 4.6), (0, .02, 0), 38, (0, 0, -.008)), [("garota", "uniforme", 0, -.85, 0, "boia", [(0, "fechado", "sorriso"), (26, "neutro", "sorriso")])]),
     tvs=("tvs", "escuro", 38, ((0, -4.6, 1.5), (0, 1, 1.75), 30, (0, .015, 0)), [("selene", "base", 0, .6, 180, "agacha", [(0, "neutro", "neutra")])]),
     vermelha=("vermelha", "vermelho", 34, ((0, -4.6, 1.1), (0, 0, 1.15), 32, (0, -.03, 0)), [("agente", "base", 0, 1.4, 0, "corre", [(0, "susto", "grito"), (18, "bravo", "dentes")])]),
     sala=("sala", "sala", 54, ((-1.30, -2.55, 1.34), (.10, .42, .98), 30, (.003, .006, 0)), [("garoto", "uniforme", 0, -.18, 180, "senta_vira", [(0, "neutro", "neutra"), (13, "esq", "neutra"), (24, "neutro", "neutra")]), ("violeta", "base", -1.15, 1.24, 180, "senta", [(0, "neutro", "neutra")]), ("caio", "base", 1.15, 1.24, 180, "senta", [(0, "neutro", "neutra")]), ("yumi", "base", -1.15, 2.84, 180, "senta", [(0, "neutro", "neutra")]), ("enzo", "base", 1.15, 2.84, 180, "senta", [(0, "neutro", "neutra")])]),
@@ -338,6 +342,12 @@ def age(b, ac, f, i, N, st, BO=()):
         if ac == "afunda": P["braco.R"] = (-20, 132 + 5 * s, 0); P["antebraco.R"] = (-8, 6, 0)
         if ac == "mergulha": P["braco.L"] = (-150 + 5 * s, -14, 0); P["antebraco.L"] = (-8, 0, 0); P["braco.R"] = (-30, 40, 0)
     b.pose(f, P, dy, chao_)
+exec(compile(open(os.path.join(AQ, "vida.py"), encoding="utf-8").read(), "vida.py", "exec"))   # mãos vivas, TVs com o elenco, nado, bengala
+def pousa(b):   # desce o bicho até as patas encostarem no que está embaixo (malha de verdade, sem flutuar)
+    from mathutils.bvhtree import BVHTree; bpy.context.view_layer.update(); dep = bpy.context.evaluated_depsgraph_get(); T = [BVHTree.FromObject(o, dep) for o in cena.collection.objects if o.type == "MESH" and o.name.startswith("cen_tronco")]; H = []
+    for o in [o for o in bpy.data.objects if o.type == "MESH" and (o.parent == b.a or any(m.type == "ARMATURE" and m.object == b.a for m in o.modifiers))]:
+        e = o.evaluated_get(dep); me = e.to_mesh(); H += [e.matrix_world @ v.co for v in me.vertices]; e.to_mesh_clear()
+    z = min(p.z for p in H); D = [p.z - h.z for p in H if p.z < z + .05 for t_ in T for h in [t_.ray_cast(p + Vector((0, 0, .5)), Vector((0, 0, -1)))[0]] if h]; b.a.location.z -= min(D) + .012 if D else 0; print("POUSA", len(D), round(min(D), 3) if D else "sem apoio")
 def p_cen():
     global N_
     lugar, tema, N, CA, EL = CENAS[QUEM_C]; cenario(lugar, tema); 
@@ -350,6 +360,7 @@ def p_cen():
         if os.environ.get("PS1_RASCUNHO") and not os.path.exists(os.path.join(AQ, f"{q}_{ro}.blend")): q, ro = "garoto", "moletom"   # prévia do lugar antes de gerar o elenco
         b = Boneco(q, ro, (x, y), g, {"cachorro": 1.1, "colosso": 3.4, "mascarado": 1.15}.get(q, 1.0)) if q in ("gato", "cachorro", "criatura", "devorador", "estatica", "vigilia", "tecela", "insepulto", "hospede", "mascarado", "colosso") else E(q, ro, x, y, g); b.quem = q; BO.append((b, ac, ex, [x, y]))
         if ac == "guarda": na_mao(b, "facao")
+        if QUEM_C == "galho": pousa(b)
         if ac == "boia": b.a.rotation_euler.x = math.radians(-90); b.a.location.z = .16
         if ac == "afunda": b.a.rotation_euler = (math.radians(-14), math.radians(-24), 0); b.a.location.z = -.35
         if ac == "mergulha": b.a.rotation_euler = (math.radians(10), math.radians(152), 0); b.a.location.z = 3.15

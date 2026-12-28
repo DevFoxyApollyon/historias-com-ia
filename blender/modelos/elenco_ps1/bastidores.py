@@ -76,6 +76,9 @@ def p_b_facas(N=88):   # duelo coreografado: corte e esquiva, golpe por cima blo
             q.pose(f, P); q.rosto(f, pisca(f, degrau(f, [(0, "neutro"), (14, "susto"), (26, "neutro"), (35, "susto"), (62, "feliz")]), (8,)), degrau(f, [(0, "neutra"), (14, "o"), (26, "tremida"), (35, "a"), (62, "riso")]))
         camera(f, (.20 - .005 * f, -5.6 + .006 * f, 1.10), (0, 0, 1.06), 49, 1.6 + 5 * max(0, tl(f, [(38, 0), (39, 1), (45, 0)])), -3)
     return N
+def bengala(P, b, f, w=1.0, p=13, frente=.32):   # a ponta varre de um lado para o outro, um toque por passo; a outra mão tateia o ar
+    s = sen(f / (2 * p)); h = b.hz / .68; P["alvo.R"] = dict(em="corpo", t=(-.17 + .055 * s * w, -.15, .47 * h), dedos=(.30 * s * w - (.32 - frente) * .5, -frente, -1), palma=(1, 0, .2 * s), polo=(-1, .5, -.5), mola=False); P["punho.R"] = .8
+    P["alvo.L"] = dict(em="peito", t=(.13 + .035 * sen(f / 34), -.25 - .02 * sen(f / 23), b.oz - .24 + .035 * sen(f / 29)), dedos=(-.1, -1, .30 + .2 * sen(f / 21)), palma=(0, -.25, -1), polo=(1, .2, -.8), w=w); P["punho.L"] = -.1 + .12 * sen(f / 17); return P
 def p_b_senta(N=84):   # pausa: sentam no banco, a criança faz carinho no cachorro, ele faz carinho no gato
     cenario("estudio", "estudio"); caixa(0, .62, 0, 2.5, .56, .435, mat("madeira"), 5, 1); G = [(E("garoto", "moletom", -.52, .24, 4), 0, 0), (E("hera", "base", .08, .24, 0), .3, 0), (E("selene", "base", .72, .24, -6), .6, 6)]; l = E("lis", "base", -.12, -.70, 74); d = Boneco("cachorro", "sentado", (.42, -.66), -72, 1.1); g = Boneco("gato", "sentado", (-.93, .60), 16, 1.0); g.a.location.z = .435
     for f in range(1, N + 1):
@@ -87,14 +90,16 @@ def p_b_senta(N=84):   # pausa: sentam no banco, a criança faz carinho no cacho
             elif i == 1: k = tl(f, [(18, 0), (28, 1), (56, 1), (66, 0)]); ge = sen(f / 19); soma(P, cabeca=(3 + 5 * k * sen(f / 13), 6 * k, 20 * k), peito=(0, 0, 6 * k)); P["alvo.L"] = dict(em="peito", t=(.16 + .03 * ge, -.27, b.oz - .20 + .05 * ge), dedos=(.1, -.8, .55), palma=(-.4, .3, 1), polo=(1, .2, -.8), w=k) if k > .01 else P["alvo.L"]; b.rosto(f, pisca(f, degrau(f, [(0, "cansado"), (24, "dir"), (58, "cansado")]), (12, 44)), degrau(f, [(0, "triste")] + [(26 + j * 4, "a e neutra o a e".split()[j % 6]) for j in range(7)] + [(56, "sorriso")]))
             else: k = tl(f, [(40, 0), (50, 1)]); h = abs(sen(f / 10)) * k; soma(P, cabeca=(-3 + 6 * h, -6 * k, -16 * k), peito=(4 * h, 0, -4 * k)); P["alvo.R"] = dict(em="peito", t=(-.035, -.185, b.oz + .075), dedos=(.45, .15, 1), palma=(.1, 1, 0), polo=(-1, .1, -1), w=k) if k > .01 else P["alvo.R"]; P["punho.R"] = .2; b.rosto(f, "neutro", degrau(f, [(0, "neutra"), (34, "sorriso"), (48, "riso")]))
             b.pose(f, P)
-        P = agachar(parado(f, .5, b=l), .95, 8, l); soma(P, peito=(8, 0, 4), cabeca=(-2, 6, -4)); afagar(P, l, d, f, ".L", 1, 30, (-.06, .05)); P["alvo.R"] = dict(em="corpo", t=(-.20, -.10, .44 * l.hz / .68), dedos=(0, -.25, -1), palma=(1, 0, 0), polo=(-1, .5, -.5)); P["punho.R"] = .8; l.pose(f, P); l.rosto(f, degrau(f, [(0, "neutro"), (20, "fechado"), (23, "neutro"), (34, "feliz")]), degrau(f, [(0, "o"), (18, "sorriso"), (36, "riso")])); camera(f, (-.12 + .002 * f, -5.5 + .010 * f, 1.20), (-.10, .1, .74), 50, 1.2, 2)
+        ac_ = tl(f, [(16, 0), (30, 1)]); P = parado(f, .5, b=l); s_ = sen(f / 26) * (1 - ac_); soma(P, peito=(5 + 9 * ac_, 0, 4), cabeca=(-4 + 10 * ac_, 9 * sen(f / 48) + 4 * ac_, 14 * s_ - 4)); bengala(P, l, f, 1 - ac_, frente=-.34)   # em pé: tateia com a bengala, ouve o cachorro e acha a cabeça dele
+        if ac_ > .01: afagar(P, l, d, f, ".L", ac_, 30, (-.06, .05))
+        l.pose(f, P); l.rosto(f, degrau(f, [(0, "neutro"), (20, "fechado"), (23, "neutro"), (34, "feliz")]), degrau(f, [(0, "o"), (18, "sorriso"), (36, "riso")])); camera(f, (-.12 + .002 * f, -5.5 + .010 * f, 1.20), (-.10, .1, .74), 50, 1.2, 2)
     return N
 def p_b_monstros(N=66):   # o estúdio fica no escuro: a luz falha e, por um instante, dá para ver quem está parado atrás
     cenario("estudio", "terror"); m = E("mel", "base", -.34, .10, 12); a = E("yumi", "base", .42, .28, -14); na_mao(m, "pincel"); v = Boneco("vigilia", "base", (.05, 3.0), 0, 1.12); h = Boneco("mascarado", "base", (-1.9, 3.6), 14, 1.1); nevoa(.03, (.75, .82, 1), manchas=.05, y0=-4, y1=4.3, x=8, h=5)
     F_ = bpy.data.lights.new("lanterna", "SPOT"); F_.energy = 210; F_.color = (1, .88, .66); F_.spot_size = math.radians(46); F_.spot_blend = .8; o = bpy.data.objects.new("lanterna", F_); o.location = (.9, -2.6, 2.3); o.rotation_euler = (Vector((0, .2, 1.1)) - o.location).to_track_quat("-Z", "Y").to_euler(); cena.collection.objects.link(o)
     R_ = bpy.data.lights.new("contraluz", "POINT"); R_.color = (.62, .74, 1); R_.shadow_soft_size = .1; o = bpy.data.objects.new("contraluz", R_); o.location = (.4, 4.1, 2.9); cena.collection.objects.link(o)
     for f in range(1, N + 1):
-        fal = f in (24, 25, 28) or 36 <= f < 41 or f in (44, 45); F_.energy = 12 if fal else 210; R_.energy = 150 if 36 <= f < 41 or f in (24, 44) else 0; F_.keyframe_insert("energy", frame=f); R_.keyframe_insert("energy", frame=f); vive_(v, f); vive_(h, f)
+        fal = 34 <= f < 43; F_.energy = 12 if fal else 210; R_.energy = 150 if 35 <= f < 42 else 0; F_.keyframe_insert("energy", frame=f); R_.keyframe_insert("energy", frame=f); vive_(v, f); vive_(h, f)
         su = tl(f, [(24, 0), (29, 1)]); vi = tl(f, [(46, 0), (54, 1)])
         for b, s, i in ((m, 1, 0), (a, -1, 1)):
             P = parado(f, .3 * i, s, b); t = 1.0 * sen(f / 6) * vi; soma(P, cabeca=(4 - 10 * su, 6 * s * su, s * (22 - 14 * su) + s * 52 * vi + t), peito=(-3 * su, 0, s * 20 * vi)); P["altura"] -= .035 * su

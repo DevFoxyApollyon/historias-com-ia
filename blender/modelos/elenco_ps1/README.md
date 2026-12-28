@@ -36,7 +36,10 @@ Rodar dentro desta pasta. `blender` = executável do Blender 5.3.
 | `efeitos.py` | verniz, chão molhado, luz HDR, partículas, borrão de movimento, sombras, oclusão de ambiente, ruído, reflexo planar, curva de cor e dispersão da lente |
 | `bandas.py` | 12 camisetas de música com arte própria (roupa `banda_<nome>`), sem logotipo de artista |
 | `ceus.py` | céus com nuvem iluminada |
-| `contato.py` | sombra embaixo dos pés, ondas na água ao pisar, refletores do estúdio, luminárias |
+| `contato.py` | sombra embaixo dos pés, ondas e rastro na água acompanhando cada passo, pingos do sapato, refletores do estúdio, luminárias |
+| `vida.py` | mãos do cenário articuladas, televisões com o elenco, nado, criança cega andando com a bengala, passos na água |
+| `texturas_tv.py` | recorta quadros das cenas prontas e monta os canais das televisões (`tex/tv_*.png`) |
+| `confere_colisao.py` | confere se o fone entra no cabelo ou na cabeça e se o crânio aparece: `blender -b <arquivo>.blend -P confere_colisao.py` |
 | `texturas_natureza.py`, `texturas_ibl.py` | folhas, pétalas, rocha e mapas de normais; mapas de luz HDR feitos dos nossos céus (rodar depois de `ceus.py`) |
 | `texturas_luz.py` | texturas das luzes e dos objetos da sala, do trigal e da margem |
 

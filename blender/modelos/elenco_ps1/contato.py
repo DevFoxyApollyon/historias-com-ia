@@ -29,6 +29,9 @@ def contato(N, agua=False):
         for f, (z, P) in enumerate(H[o], 1):
             for i, s in enumerate(S): h = max(0, P[i].z - z - z0[i]); k = max(0, 1 - h / .22); r = e * (.09 if bi else .15) * (1 + h * 1.5); _chave(s, f, .92 * k, (P[i].x, P[i].y, z + .012 + i * .0006), (r, r * 1.35, 1))
             c = sum(P, Vector()) / len(P); _chave(C, f, .66, (c.x, c.y + .02, z + .010), (e * (.30 if bi else .40), e * (.42 if bi else .34), 1))
+def _gota(m, f0, p):   # pinga do sapato molhado
+    s = random.uniform(.005, .009); x, y, z = p.x + random.uniform(-.03, .03), p.y + random.uniform(-.05, .03), max(.03, p.z - .03); o = _obj("pingo", [(-s, 0, 0), (s, 0, 0), (0, 0, s * 3.2), (0, -s, 0), (0, s, 0)], [(0, 1, 2), (3, 4, 2)], m); _chave(o, f0 - 1, 0, (x, y, z)); n = max(2, round((z / .0085) ** .5))
+    for t in range(n + 1): _chave(o, f0 + t, .9 if t < n else 0, (x, y, max(0, z - .0085 * t * t)))
 def ondas(H, PES, N):
     claro, escuro, gota = _mistura("onda_clara", (.80, .90, 1.0)), _mistura("onda_escura", (.02, .04, .10)), _mistura("respingo", (.92, .97, 1.0)); B = []
     for o in H:
@@ -36,6 +39,17 @@ def ondas(H, PES, N):
             Z = [p[i].z for _, p in H[o]]; chao = min(Z); alto = [z > chao + .030 for z in Z]; pisa = [k for k in range(1, N) if alto[k - 1] and not alto[k]]
             if pisa: B += [(k + 1, H[o][k][1][i], 1.0) for k in pisa]
             else: B += [(f, H[o][max(0, min(N - 1, f - 1))][1][i], .55) for f in range(-14 + i * 9, N, 19)]   # parado: o corpo respira e a água responde
+    R = []   # rastro: anel pequeno a cada poucos quadros por onde o pé passa rente à água, ao sair dela, e gotas que caem do pé erguido
+    for o in H:
+        for i in range(len(PES[o])):
+            C = [p[i] for _, p in H[o]]; chao = min(c.z for c in C)
+            for k in range(2, N - 1):
+                v = (C[k] - C[k - 1]); v.z = 0; baixo = C[k].z < chao + .085; sai = C[k].z > chao + .03 >= C[k - 1].z
+                if sai: R.append((k + 1, C[k - 1], .60, .52, 26)); [_gota(gota, k + 1 + j * 2, C[min(N - 1, k + j * 2)]) for j in range(1, 7)]
+                elif baixo and v.length > .012 and (k + i) % 2 == 0: R.append((k + 1, C[k], .34, .26, 16))
+    for n, (f0, p, a, raio, D) in enumerate(R):
+        o = _anel("rastro", claro, .07); _chave(o, f0 - 1, 0)
+        for t in range(0, D + 1, 2): q = t / D; r = .03 + raio * (1 - (1 - q) ** 1.6); _chave(o, f0 + t, a * (1 - q) ** 1.3, (p.x, p.y, .003 + n * .00007), (r, r, 1))
     for n, (f0, p, k) in enumerate(B):
         for j in range(4 if k == 1 else 2):   # anéis que abrem e somem; cada um com um fio escuro por fora
             for m, d, a, la in ((claro, 0, .72, .04), (escuro, .045, .40, .05)):

@@ -78,6 +78,11 @@ O usuário testou o corpo anime natural e o estilo HQ e achou "bugado"/diferente
   de IA): `docs/kit.md`. As 55 regras do usuário: `docs/regras-55.md`. Lista completa (520): `regras-animacao.md`, só as
   categorias da cena (andar 06-07, pulo 08, luta 09, rosto 10, roupa 11, cenário 12/28, câmera 13, 2D no 3D 14, fala 19,
   luz 20, atuação 25, vilão 32; conferência 29).
+- **Colisão do fone e da cabeça (usuário, 27/12/2026), em todo vídeo e estilo:** o fone nunca entra no cabelo, no queixo, no
+  capuz nem na gola, e o crânio nunca aparece por cima ou pela franja do cabelo. Vale parado, virando o rosto, olhando para
+  baixo e de ponta-cabeça. Fone no pescoço fica folgado, abaixo do queixo e por fora da gola; fone na orelha passa por cima
+  do cabelo. Bonecos PS1: rodar `blender -b <cena>.blend -P blender/modelos/elenco_ps1/confere_colisao.py` antes do render;
+  se imprimir `COLISAO` ou `CRANIO`, corrigir. Bicho e pessoa sempre apoiados: patas e pés encostam no chão, galho ou banco.
 - **Nunca esquecer (bugs que já aconteceram):** sem sentar; sem `maos: "cruzados"`; sem mascote/pet; nunca atravessar
   objeto nem outro boneco (31, 34); close com a cabeça inteira, câmera a ≥ 1,3 m do adulto e ≥ 2,5 m da criança (33);
   `reach` com ≥ 0,8 m entre os dois (35); de costas só indo embora com a câmera recuando (32); nunca corte seco entre

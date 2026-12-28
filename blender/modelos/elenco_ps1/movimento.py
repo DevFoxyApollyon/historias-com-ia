@@ -233,7 +233,7 @@ def mirar(P, q=1, alvo=(0, -6, 1.3), b=None, recuo=0, baixa=0):
     P["altura"] = P.get("altura", 0) - .035 * q; P["joelho"] = 8; return soma(P, quadril=(3 * q, 0, -14 * q), peito=((7 - 6 * recuo) * q, 0, 4 * q), cabeca=((-6 - 5 * recuo) * q + 6 * baixa * q, 3 * q * (1 - baixa), 10 * q), **{"ombro_L": (0, 0, .012 * q), "ombro_R": (0, 0, .014 * q)})
 def afagar(P, b, bicho, f, L=".R", q=1, rap=30, curso=(-.075, .035), alto=.0):
     """carinho: a palma acompanha a malha da cabeça do bicho, da testa à nuca, e levanta um pouco na volta. Pose do bicho antes"""
-    k = 1 if L == ".L" else -1; u = (f / rap) % 1; vai = u < .62; t = u / .62 if vai else 1 - (u - .62) / .38; t = t * t * (3 - 2 * t); sobe = 0 if vai else .045 * math.sin((u - .62) / .38 * math.pi)
+    k = 1 if L == ".L" else -1; u = (f / rap) % 1; vai = u < .62; t = u / .62 if vai else 1 - (u - .62) / .38; t = t * t * (3 - 2 * t); sobe = 0 if vai else .016 * math.sin((u - .62) / .38 * math.pi)
     cb = bicho.C["cabeca"]; ce = bicho.F["cabeca"].z - cb.z; y = curso[0] + (curso[1] - curso[0]) * t; pt, n = bicho.toque("cabeca", (0, y, .60), (0, y, 0)); D = pt - b.mundo(b.C["braco" + L]); D.z = 0; D.normalize(); D = (D - n * D.dot(n)).normalized()
     P["alvo" + L] = dict(em="mundo", t=pt + n * (.026 * b.e + sobe + alto) - D * .085 * b.e, dedos=D - n * .10, palma=-n, polo=(k * .8, .4, -.5), w=q, mola=False); P["punho" + L] = .02 + .16 * t; return P
 def quatro(f, c=14, amp=1.0, pulo=0):   # trote: patas em diagonal
